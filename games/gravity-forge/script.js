@@ -2330,6 +2330,7 @@ class Game {
     this.runTime = 0;          // ms of current run
     this.runStarted = false;
     this.runDeaths = 0;
+    this.completionTimer = null;
     this._hudDirty = true;
     this._lastHint = 0;
     this._deathFlashEl = null;
@@ -2542,16 +2543,20 @@ class Game {
   }
 
   _completeLevel() {
-    window.reportEduGameProgress?.('level_complete', this.levelIdx + 1);
+    const engine = this.engine;
+    const idx = this.levelIdx;
+    const ms = this.runTime;
+    const deaths = this.runDeaths;
+    const stars = this._starsFor(ms);
+    const bestBefore = this.save.data.best[idx];
+    const newBest = bestBefore === undefined || ms < bestBefore;
+    this.save.recordResult(idx, ms, stars, deaths);
+    window.reportEduGameProgress?.('level_complete', idx + 1);
+
     // a little beat so the portal sparkle is visible
-    setTimeout(() => {
-      const idx = this.levelIdx;
-      const stars = this._starsFor(this.runTime);
-      const bestBefore = this.save.data.best[idx];
-      const newBest = !(idx in this.save.data.best) || this.runTime < this.save.data.best[idx];
-      this.save.recordResult(idx, this.runTime, stars, this.runDeaths);
-      this.save.save();
-      this._showComplete(idx, this.runTime, stars, bestBefore, newBest, this.runDeaths);
+    this.completionTimer = setTimeout(() => {
+      if (this.engine !== engine || (this.state !== 'play' && this.state !== 'pause')) return;
+      this._showComplete(idx, ms, stars, bestBefore, newBest, deaths);
     }, 500);
   }
 
@@ -2565,6 +2570,7 @@ class Game {
 
   restartLevel() {
     if (!this.engine) return;
+    clearTimeout(this.completionTimer);
     this.engine.restart();
     this.runTime = 0;
     this.runStarted = false;
@@ -2622,10 +2628,11 @@ class Game {
 
   _updateMenuStats() {
     const d = this.save.data;
+    const completed = this.save.completedCount();
     document.getElementById('menu-stars').textContent = `★ ${this.save.totalStars()} / ${LEVELS.length * 3}`;
     document.getElementById('menu-deaths').textContent = `☠ ${d.totalDeaths}`;
-    document.getElementById('menu-progress').textContent = `${this.save.completedCount()} / ${LEVELS.length}`;
-    document.getElementById('btn-continue').textContent = d.unlocked >= LEVELS.length
+    document.getElementById('menu-progress').textContent = `${completed} / ${LEVELS.length}`;
+    document.getElementById('btn-continue').textContent = completed === LEVELS.length
       ? '▶ Play Again' : '▶ Continue';
   }
 
