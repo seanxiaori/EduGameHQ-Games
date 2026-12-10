@@ -8,7 +8,11 @@ let $ = (selector) => document.querySelector(selector);
 let setLocalStorage = (key, value) => localStorage.setItem('edu:13-steps:' + key, value);
 let getLocalStorage = (key, defaultValue = null) => {
   const value = localStorage.getItem('edu:13-steps:' + key);
-  return value ? JSON.parse(value) : defaultValue;
+  try {
+    return value ? JSON.parse(value) : defaultValue;
+  } catch {
+    return defaultValue;
+  }
 };
 
 let min = Math.min;
@@ -759,7 +763,8 @@ let musicplayer = new CPlayer();
 
 let isSoundActive = getLocalStorage('isSoundActive') === false ? false : true;
 let levelSelectionIndex = 1; // Index of the currently selected level
-let totalLevelNumber = encodedLevels.length - 1; // Total number of levels
+const campaignLevelCount = encodedLevels.length - 1;
+let totalLevelNumber = campaignLevelCount; // Includes a shared level when present.
 const levelsPerRow = 4; // Define how many levels per row
 const levelPreviewImageListize = 50; // Size of each level preview on the grid
 const levelSpacing = 10; // Space between level previews
@@ -1238,17 +1243,40 @@ function resetLevel() {
 }
 
 function endLevel() {
-  window.reportEduGameProgress?.('level_complete', currentLevel);
   keyStack = [];
-  let completedLevelList = getLocalStorage('completedLevelList') || [];
-  if (!completedLevelList.includes(currentLevel)) {
-    completedLevelList.push(currentLevel);
-    setLocalStorage('completedLevelList', JSON.stringify(completedLevelList));
+  if (isCampaignLevel(currentLevel)) {
+    const completed = getCompletedCampaignLevels();
+    completed.add(currentLevel);
+    const nextLevel = currentLevel === campaignLevelCount ? 1 : currentLevel + 1;
+    setLocalStorage('completedLevelList', JSON.stringify([...completed]));
+    setLocalStorage('currentLevel', nextLevel);
+    levelSelectionIndex = nextLevel;
+    window.reportEduGameProgress?.('level_complete', currentLevel);
+  } else {
+    levelSelectionIndex = savedCampaignLevel() ?? 1;
   }
-  let nextLevel = (currentLevel + 1) % totalLevelNumber; // If the current level is the last one, go back to the first one
-  setLocalStorage('currentLevel', nextLevel);
-  levelSelectionIndex = nextLevel;
   switchMode('levelSelector');
+}
+
+function isCampaignLevel(level) {
+  return Number.isInteger(level) && level >= 1 && level <= campaignLevelCount;
+}
+
+function getCompletedCampaignLevels() {
+  const saved = getLocalStorage('completedLevelList');
+  return new Set(Array.isArray(saved) ? saved.filter(isCampaignLevel) : []);
+}
+
+function savedCampaignLevel() {
+  const saved = getLocalStorage('currentLevel');
+  if (saved === null || isCampaignLevel(saved)) return saved;
+
+  // Older saves can point at the editor or a room from a shared link.
+  const completed = getCompletedCampaignLevels();
+  for (let level = 1; level <= campaignLevelCount; level++) {
+    if (!completed.has(level)) return level;
+  }
+  return 1;
 }
 
 /**
@@ -1781,7 +1809,7 @@ function undoLastAction() {
 function handleGameKeydown(key) {
   if (key && !keyStack.includes(key) && ['up', 'down', 'left', 'right'].includes(key)) {
     keyStack.push(key);
-    window.reportEduGameProgress?.('level_start', currentLevel);
+    if (isCampaignLevel(currentLevel)) window.reportEduGameProgress?.('level_start', currentLevel);
   }
 }
 
@@ -3411,6 +3439,7 @@ function drawLevelSelectorScreen() {
 
   const gridStartX = 50; // X-coordinate for the start of the grid
   const gridStartY = 20; // Y-coordinate for the start of the grid
+  const completed = getCompletedCampaignLevels();
 
   for (let i = 1; i <= totalLevelNumber; i++) {
     const isHighlighted = i === levelSelectionIndex;
@@ -3418,11 +3447,11 @@ function drawLevelSelectorScreen() {
     const x = gridStartX + ((i - 1) % levelsPerRow) * (levelPreviewImageListize + levelSpacing);
     const y = gridStartY + Math.floor((i - 1) / levelsPerRow) * (levelPreviewImageListize / 2 + levelSpacing);
 
-    drawLevelPreview(i, x, y, levelPreviewImageListize, isHighlighted);
+    drawLevelPreview(i, x, y, levelPreviewImageListize, isHighlighted, completed.has(i));
   }
 
   // if all levels are completed, display a message
-  if (getLocalStorage('completedLevelList')?.length >= totalLevelNumber) {
+  if (completed.size === campaignLevelCount) {
     writeText({
       ctx: ctx,
       x: 75,
@@ -3459,7 +3488,7 @@ function drawLevelSelectorScreen() {
  * @param {number} size - The size of the preview
  * @param {boolean} isHighlighted - Whether the preview is highlighted
  */
-function drawLevelPreview(levelIndex, x, y, size, isHighlighted) {
+function drawLevelPreview(levelIndex, x, y, size, isHighlighted, isCompleted) {
   // Draw the level preview image
   const previewCanvas = levelPreviewImageList[levelIndex];
   ctx.drawImage(previewCanvas, x * zoomFactor, y * zoomFactor, size * zoomFactor, (size / 2) * zoomFactor);
@@ -3481,8 +3510,7 @@ function drawLevelPreview(levelIndex, x, y, size, isHighlighted) {
   });
 
   // If level is completed, draw a star tile bottom right
-  const completedLevelList = getLocalStorage('completedLevelList') || [];
-  if (completedLevelList.includes(levelIndex)) {
+  if (isCompleted) {
     drawTile(TILE_DATA['star'].tiles[0], TILE_DATA['star'].colors, x / 16 - 0.3, y / 16 - 0.5, { scale: 0.8 });
   }
 }
@@ -3541,7 +3569,7 @@ const menuOptions = [
 let currentMenuIndex = canContinue() ? 0 : 1; // Index of the currently selected menu item
 
 function canContinue() {
-  return getLocalStorage('currentLevel') !== null;
+  return savedCampaignLevel() !== null;
 }
 
 function drawBackground() {
@@ -3602,7 +3630,7 @@ function handleMenuAction(action) {
 
   switch (action) {
     case 'continue':
-      currentLevel = parseInt(getLocalStorage('currentLevel'));
+      currentLevel = savedCampaignLevel() ?? 1;
       switchMode('game');
       break;
     case 'newGame':
