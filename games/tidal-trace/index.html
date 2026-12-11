@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-edu-game="tidal-trace">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#143540">
+  <title>Tidal Trace | EduGameHQ</title>
+  <link rel="stylesheet" href="./chart.css">
+  <script src="../edugamehq-progress.js" defer></script>
+  <script src="./chart.js" defer></script>
+</head>
+<body>
+  <main class="station">
+    <section class="log" aria-labelledby="title">
+      <header class="masthead">
+        <span class="station-mark" aria-hidden="true">⌖</span>
+        <p>EduGameHQ <span>Original</span></p>
+      </header>
+      <div class="brief">
+        <p class="round" id="round"></p>
+        <h1 id="title">Tidal <br>Trace</h1>
+        <p class="instructions">Study the marked buoys. When the chart goes dark, place them back on the grid.</p>
+        <p class="current" id="current"></p>
+      </div>
+      <div class="workflow">
+        <p class="status" id="status" role="status"></p>
+        <div class="actions">
+          <button class="primary" id="action" type="button">Study chart</button>
+          <button class="review" id="review" type="button" hidden>Review chart</button>
+        </div>
+        <label class="pace" id="pace-label"><input id="untimed" type="checkbox"> Untimed study</label>
+      </div>
+      <p class="controls">Click a square or use <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> and <kbd>Space</kbd>. Press <kbd>Enter</kbd> to check.</p>
+    </section>
+
+    <section class="chart" aria-label="Buoy chart">
+      <header class="chart-heading">
+        <span>Buoy chart</span>
+        <span id="chart-phase">Chart at rest</span>
+      </header>
+      <div class="chart-face">
+        <div class="column-labels" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+        <div class="row-labels" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+        <div class="cells" id="cells" role="group" aria-label="Buoy positions"></div>
+      </div>
+      <footer class="chart-footer">
+        <span id="selection">0 marked</span>
+        <span><span class="north" aria-hidden="true">↑</span> North</span>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
