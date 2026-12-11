@@ -1,0 +1,168 @@
+:root {
+  color-scheme: light;
+  --paper: #efe7d2;
+  --ink: #192d31;
+  --muted-ink: #475a55;
+  --depth: #143540;
+  --chart-line: #547983;
+  --foam: #dcece5;
+  --flare: #ffb082;
+  --label: ui-monospace, "IBM Plex Mono", "Courier New", monospace;
+  font-family: system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--depth); color: var(--ink); }
+p, h1 { margin: 0; }
+button { font: inherit; }
+button, input { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #c55136; outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.station {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.83fr) minmax(0, 1.17fr);
+}
+
+.log {
+  background: var(--paper);
+  padding: clamp(1.25rem, 3.6vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.85rem, 2.55vh, 1.55rem);
+  justify-content: center;
+}
+
+.masthead, .round, .chart-heading, .chart-footer, .column-labels, .row-labels {
+  font: 700 clamp(0.67rem, 1vw, 0.8rem)/1.3 var(--label);
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+}
+
+.masthead { display: flex; align-items: center; gap: 0.6rem; }
+.masthead p span { margin-left: 0.35rem; color: var(--muted-ink); }
+.station-mark { color: #94391f; font-family: Georgia, serif; font-size: 1.65rem; line-height: 0.8; }
+.round { color: #94391f; margin-bottom: 0.5rem; }
+h1 {
+  font: 700 clamp(3.3rem, 7.05vw, 7.4rem)/0.83 Georgia, serif;
+  letter-spacing: -0.085em;
+  margin-left: -0.055em;
+  margin-bottom: clamp(0.85rem, 2.4vh, 1.5rem);
+}
+.instructions { max-width: 33ch; font-size: clamp(0.87rem, 1.35vw, 1.04rem); line-height: 1.45; }
+.current { font-size: 0.8rem; line-height: 1.45; margin-top: 0.65rem; color: var(--muted-ink); }
+.workflow { border-top: 1px solid #ada590; padding-top: 0.9rem; }
+.status { font-size: 0.9rem; line-height: 1.4; min-height: 2.52rem; max-width: 35ch; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem; margin: 0.5rem 0; }
+.primary, .review { min-height: 2.55rem; border-radius: 0.25rem; padding: 0.45rem 0.7rem; font-size: 0.83rem; font-weight: 700; }
+.primary { color: #fff8e7; border: 1px solid var(--ink); background: var(--ink); }
+.primary:hover { background: #2d4f50; }
+.primary:disabled { background: #697570; border-color: #697570; cursor: default; }
+.review { border: 1px solid #827c6a; color: var(--ink); background: transparent; }
+.review:hover { background: #e5d9bd; }
+.pace, .controls { font-size: 0.75rem; line-height: 1.6; color: var(--muted-ink); }
+.pace { display: inline-flex; gap: 0.3rem; align-items: center; }
+.pace input { margin: 0; accent-color: var(--depth); width: 0.95rem; height: 0.95rem; }
+.controls kbd { color: var(--ink); font: 700 0.74rem var(--label); }
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(0.55rem, 2vh, 1.1rem);
+  padding: clamp(1.25rem, 3.1vw, 2.6rem);
+  color: var(--foam);
+  background:
+    repeating-radial-gradient(ellipse at 105% 115%, transparent 0 26px, #a0d6ce15 27px 28px, transparent 29px 48px),
+    radial-gradient(ellipse at 78% 93%, #235563, var(--depth) 68%);
+}
+
+.chart-heading, .chart-footer, .chart-face {
+  width: min(100%, 30rem, max(17rem, calc(100vh - 9.5rem)));
+}
+.chart-heading, .chart-footer { display: flex; justify-content: space-between; gap: 0.5rem; align-items: center; }
+.chart-heading { border-bottom: 1px solid var(--chart-line); padding-bottom: 0.65rem; }
+#chart-phase { color: #bcddd8; text-align: right; }
+.chart-footer { border-top: 1px solid var(--chart-line); padding-top: 0.65rem; color: #bcddd8; }
+.north { color: var(--flare); font-size: 1rem; }
+.chart-face {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.45rem;
+}
+.column-labels { grid-column: 2; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+.row-labels { display: grid; grid-template-rows: repeat(4, 1fr); align-items: center; text-align: center; }
+.cells {
+  display: grid;
+  grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+  aspect-ratio: 1;
+  border: 1px solid var(--chart-line);
+  background: var(--chart-line);
+  gap: 1px;
+}
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: #1d4350;
+  color: var(--flare);
+}
+.cell:nth-child(3n) { background: #214a57; }
+.cell:nth-child(5n) { background: #24505d; }
+.cell:disabled { cursor: default; opacity: 1; }
+.cell:not(:disabled):hover { background: #2a5964; }
+.cell:focus-visible { z-index: 1; outline: 3px solid #fff1af; outline-offset: -4px; }
+.cell::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  background: #a4c5c273;
+  border-radius: 50%;
+}
+.cell[data-mark]::before {
+  width: 29%;
+  aspect-ratio: 1;
+  height: auto;
+  border: 2px solid currentColor;
+  background: currentColor;
+  background-clip: content-box;
+  padding: 4px;
+}
+.cell[data-mark]::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 21px #ffb08235; pointer-events: none; }
+.cell[data-mark="selected"] { color: #fde3aa; }
+.cell[data-mark="correct"] { color: #a4e1bd; }
+
+@media (max-width: 600px) {
+  .station { grid-template-columns: 1fr; }
+  .log { padding: 1rem 1.15rem; gap: 0.65rem; }
+  h1 { font-size: clamp(2.8rem, 13.3vw, 4rem); line-height: 0.95; letter-spacing: -0.07em; margin-bottom: 0.55rem; }
+  h1 br { display: none; }
+  .status { min-height: 0; }
+  .chart { padding: 0.85rem 1.15rem 1.05rem; gap: 0.55rem; }
+  .chart-heading, .chart-face, .chart-footer { width: min(100%, 23rem); }
+}
+
+@media (min-width: 601px) and (max-height: 550px) {
+  .log { padding: 1rem clamp(1rem, 3vw, 2.5rem); gap: 0.75rem; }
+  h1 { font-size: clamp(2.9rem, 10.9vh, 4.7rem); margin-bottom: 0.6rem; }
+  .instructions { font-size: 0.83rem; }
+  .current { margin-top: 0.35rem; }
+  .workflow { padding-top: 0.55rem; }
+  .status { font-size: 0.8rem; min-height: 2.25rem; }
+  .chart { padding-block: 0.85rem; }
+}
+
+@media (min-width: 601px) and (max-height: 400px) {
+  .log { padding-block: 0.7rem; gap: 0.45rem; }
+  h1 { font-size: 2.65rem; line-height: 1; margin-bottom: 0.35rem; }
+  .status { min-height: 1.9rem; }
+  h1 br { display: none; }
+}
