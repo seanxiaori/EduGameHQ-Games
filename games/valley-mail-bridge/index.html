@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valley Mail Bridge</title><style>*{box-sizing:border-box}
+:root{font-family:'Avenir Next',system-ui,sans-serif;font-size:16px;color:#173c47;background:#f8f4e5;line-height:1.35}
+body{margin:0;padding:0 0 24px;background:radial-gradient(#e8e2ce 1px, transparent 1px) 0 0/19px 19px;min-height:100vh}
+main{margin:auto;max-width:810px;background:#fffdf4;padding:0 10px 20px;box-shadow:0 9px 45px #483a1712;border-radius:0 0 24px 24px}
+h1{font-family:ui-rounded,system-ui;font-weight:900;letter-spacing:-.03em;font-size:clamp(19px,4vw,31px);margin:0;line-height:1.12}
+header,nav,.row,.tray,#meter{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:5px 2px}
+header{justify-content:space-between;gap:4px 10px}
+h1:before{content:'✉';color:#ce4629;margin-inline-end:7px}
+a{color:#186356;font-weight:850;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+button,select,summary{font:inherit;font-weight:750;background:#fff8e4;color:inherit;cursor:pointer;border:2px solid #dcd6bb;border-radius:14px;padding:6px 12px;min-height:46px;min-width:44px;overflow-wrap:anywhere;max-width:100%;touch-action:manipulation;box-shadow:0 2px #dcd6bb}
+button:enabled:active{transform:translateY(1px);box-shadow:none}
+:focus-visible{outline:3px solid #70419d;outline-offset:-3px}
+button:disabled,select:disabled{cursor:default;opacity:.57}
+[hidden]{display:none!important}
+#notice{margin:0;padding:7px;background:#ffedaa;border-radius:10px;font-weight:700}
+#lang{font-size:14px;width:110px}
+#slots{padding-inline:clamp(0px,50% - var(--min),var(--inset))!important}
+.band{padding-inline:var(--inset)}
+.band:before{position:absolute;left:3%;content:attr(data-n);font-weight:850}
+#track{display:flex;justify-content:center;gap:4px;align-items:center;margin:4px auto}
+#track b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;border:2px solid;background:#e0f0db}
+#track b.over{background:#ffb896}
+#track b.edge{background:#ffdf83}
+#advance{background:#17695e;color:#fff;min-width:120px}
+@media(max-width:440px){#lang{width:98px}h1{font-size:17px}}
+
+nav{border-block:1px dashed #d8ceb2;justify-content:center}
+nav select{flex:auto;font-size:.93rem}
+#route{font-variant-numeric:tabular-nums;letter-spacing:3px;text-align:center}
+#weights{padding:4px 0}
+.band{position:relative;display:flex;align-items:center;min-height:31px;text-align:center;background:#eee9d5;border-radius:12px;border:2px solid transparent}
+.band.current{background:#e0f0db;border-color:#78aa89}
+.band span{flex:1;font-weight:800;display:flex;gap:4px;align-items:center;justify-content:center}
+.band i{border-radius:50%;width:11px;height:11px;background:#efaf38;border:2px solid #7b4424}
+.band i:first-child{background:#204754;border-color:#204754}
+.band .here{background:#fff;border-radius:10px;box-shadow:0 0 0 2px #19414b;height:28px}
+#caption{font-size:14px;display:flex;justify-content:space-between;gap:4px;padding:2px 5px;font-weight:750}
+#limit{color:#992d2b}
+#valley{width:100%;display:block;border-radius:20px 20px 0 0;overflow:hidden}
+#slots{display:grid;gap:1px;padding:4px 0;background:#236778;border-radius:0 0 15px 15px}
+#slots button{font-size:1.15rem;font-weight:900;padding:0;border:2px dashed #789e9a;border-radius:12px;box-shadow:none;background:#eef5e6;min-height:49px}
+#slots .filled{background:#ffcc64;border:3px solid #78482d}
+#slots button[data-picked],.tray button[data-picked]{background:#194551;color:#fff;border-color:#f6ae39}
+#slots button.aim{background:#99dfcd;border-color:#164836}
+#slots button:disabled{opacity:.8}
+.tray,#meter{text-align:center;justify-content:center}
+#meter{font-weight:750;background:#f4eed9;border-radius:12px;margin:6px 0;min-height:48px;font-size:1rem}
+#meter[data-type=stop]{background:#ffded0;color:#7f2919}
+#meter[data-type=land]{background:#d5f4d9;color:#0d5c45}
+#meter small{display:block;font-size:.9rem}
+.piece,.filled{touch-action:none;user-select:none;-webkit-user-select:none}
+.piece{background:#ffde85;display:flex;align-items:center;gap:6px;border-color:#ad702a;box-shadow:0 2px #ad702a}
+.piece svg{width:30px;height:33px}
+.piece.first:after{content:'☝';font-size:24px;animation:pick 1.8s ease-in-out 2}
+@keyframes pick{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.piece.first:after{animation:none}}
+#run,#play,#second{background:#b63c22;color:#fff9e3;border-color:#942c1c;box-shadow:0 3px #762a1e;font-size:1.06rem;flex:auto}
+#step[aria-pressed=true]{background:#1b675c;color:white;border-color:#124b46}
+#ghost{position:fixed;pointer-events:none;font-size:30px;background:#ffca55;padding:6px 12px;border-radius:16px;transform:translate(-50%,-115%);z-index:3}
+summary{box-shadow:none;background:none;border:none;padding:12px 3px}
+details,p,figure{margin:10px 4px}
+details p{line-height:1.55}
+footer{text-align:center}
+textarea,iframe,img{display:block;width:100%;border:0;border-radius:16px}
+textarea{padding:10px;background:#f2eedb;font:14px monospace;height:135px;margin-bottom:10px}
+iframe{height:960px}
+figcaption{margin:10px auto;font-weight:650}
+@media(max-width:540px){
+ main{padding-inline:3px}
+ button,select,nav select{font-size:14px;padding:5px 7px}
+ header,nav,.tray{gap:5px}
+ .band i{width:9px;height:9px}
+ .band span{gap:1px}
+ #meter{font-size:14px}
+ #meter small{font-size:13px}
+ #slots button{font-size:1rem}
+ #valley{border-radius:14px 14px 0 0}
+}
+</style>
+<main><header><h1 data-t="title"></h1><select id="lang"></select></header>
+<p id="notice" hidden></p>
+
+<nav><select id="mode"></select><select id="route" dir="ltr"></select><button id="new" data-t="new"></button></nav>
+<div id="caption"><span id="captionText"></span><span id="limit" data-t="line"></span></div>
+<div id="weights" dir="ltr"></div>
+<svg id="valley" viewBox="0 0 800 390" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="slots" dir="ltr"></div>
+<div id="track" dir="ltr"></div><div id="meter" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="tray"><button id="p0" class="piece"></button><button id="p1" class="piece"></button>
+<button id="undo" data-t="undo"></button><button id="run"></button><button id="second" data-t="second"></button></div>
+<div class="row"><button id="step" data-t="step"></button><button id="advance"></button><b id="goal" role="status" aria-atomic="true"></b></div>
+<div id="ghost" hidden>⬍</div>
+<details ><summary data-t="help"></summary><p data-t="guide"></p><p data-t="weights"></p><p data-t="hint"></p><p data-t="toy"></p></details>
+
+<footer><a id="brand" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">EduGameHQ</a></footer></main>
+<script>
+'use strict'
+const dictionary={"en":{"mail.title":"Valley Mail Bridge","mail.lang":"Language","mail.temp":"Temporary play. Progress clears on reload.","mail.local":"Saving is off. You can still play.","mail.pick":"Pick a pier, then tap a numbered slot.","mail.move":"Choose an empty slot.","mail.ready":"Ready to test! You can still move a pier.","mail.pier":"Pier","mail.slot":"Pier slot {i}","mail.occupied":"Pier in slot {i}","mail.test":"Test drive","mail.retry":"Test again","mail.undo":"Undo","mail.step":"Step by step","mail.next":"Next step","mail.pause":"Pause","mail.resume":"Resume","mail.drive":"Crossing…","mail.sent":"Mail delivered!","mail.stop":"Over the line! Move a pier and try again.","mail.touch":"On the line. Keep going!","mail.safe":"Below the line.","mail.support":"On a support.","mail.read":"Truck space {i} · Weight {w} · Bend {b}","mail.between":"Supports at {l} and {r}","mail.old":"Last drive · Bend {b}","mail.add":"Pick up bags × {n}","mail.drop":"Drop off bags × {n}","mail.load":"Weight by space","mail.line":"Limit 4","mail.free":"Free play","mail.pair":"Two trips","mail.short":"Short bridge","mail.long":"Long bridge","mail.trip":"Trip {n}","mail.second":"Start trip 2","mail.goal":"Deliver both loads. At the end of trip 2, try to occupy as few new pier slots as possible compared with the end of trip 1.","mail.moves":"New pier slots occupied at the end of trip 2 compared with the end of trip 1 · {n}","mail.new":"Start over","mail.route":"Choose a load","mail.help":"How to play","mail.guide":"Drag a pier or tap it and a slot. To move it, pick it up again. With a keyboard, press Enter to pick up, use left and right to aim, then Enter to place or Escape to cancel.","mail.weights":"The truck weighs one unit. Each bag adds one. Read the dots from left to right. Bags change between spaces.","mail.hint":"Watch where the road dips. A bend of 4 is fine. Any deeper and the truck stops. The dashed curve shows your last drive at this spot with the same load.","mail.toy":"This is a toy model. Try changing the distance between supports.","mail.age":"Ages 6–8 · Early primary · Engineering simulation","mail.about":"Can you get the mail across? Build a bridge, watch it bend under the truck and move the piers to test your idea.","mail.before":"Space 1 with two bags. The pier is at 3. The bridge bends 6, past the line.","mail.after":"Same load at space 1. With the pier at 2 the bend is 3. The dashed curve shows the old bend of 6.","mail.play":"Play","mail.embed":"Embed this game","mail.copy":"Copy HTML","mail.copied":"Copied!","mail.manual":"Select the code and copy it by hand.","mail.fail":"Could not start. Try again.","mail.home":"Back to EduGameHQ","mail.beforeCaption":"First test drive","mail.afterCaption":"Testing again after moving the pier","mail.back":"Back to game details"},"es":{"mail.title":"El puente postal del valle","mail.lang":"Idioma","mail.temp":"Partida temporal. Si recargas la página, se borra el progreso.","mail.local":"El guardado está desactivado. Puedes seguir jugando.","mail.pick":"Elige un pilar y luego toca un hueco numerado.","mail.move":"Elige un hueco vacío.","mail.ready":"¡Listo para probar! Aún puedes mover un pilar.","mail.pier":"Pilar","mail.slot":"Hueco {i} para el pilar","mail.occupied":"Pilar en el hueco {i}","mail.test":"Probar el puente","mail.retry":"Probar otra vez","mail.undo":"Deshacer","mail.step":"Casilla a casilla","mail.next":"Siguiente casilla","mail.pause":"Pausa","mail.resume":"Continuar","mail.drive":"Cruzando…","mail.sent":"¡Correo entregado!","mail.stop":"¡Pasó la línea! Mueve un pilar y prueba otra vez.","mail.touch":"Llegó justo a la línea. ¡Puedes seguir!","mail.safe":"El puente aún no llega a la línea.","mail.support":"Sobre un apoyo.","mail.read":"Camión en casilla {i} · Peso {w} · Hundimiento {b}","mail.between":"Apoyos en {l} y {r}","mail.old":"Último recorrido · Hundimiento {b}","mail.add":"Cargar sacos × {n}","mail.drop":"Descargar sacos × {n}","mail.load":"Peso por casilla","mail.line":"Límite 4","mail.free":"Juego libre","mail.pair":"Dos viajes","mail.short":"Puente corto","mail.long":"Puente largo","mail.trip":"Viaje {n}","mail.second":"Empezar el segundo viaje","mail.goal":"Entrega las dos cargas. Al final del viaje 2, intenta usar la menor cantidad posible de ranuras para pilares que estaban vacías al final del viaje 1.","mail.moves":"Ranuras para pilares ocupadas al final del viaje 2 y vacías al final del viaje 1 · {n}","mail.new":"Empezar de nuevo","mail.route":"Elige una carga","mail.help":"Cómo jugar","mail.guide":"Arrastra un pilar o tócalo y luego toca un hueco. Para moverlo, vuelve a cogerlo. Con el teclado, pulsa Intro para cogerlo, usa las flechas izquierda y derecha para apuntar y pulsa Intro para colocarlo o Esc para cancelar.","mail.weights":"El camión pesa una unidad. Cada saco suma una más. Lee los puntos de izquierda a derecha. Los sacos se cargan o descargan entre casillas.","mail.hint":"Mira dónde se hunde el puente. Si se hunde 4, puede seguir. Si se hunde más, el camión se para. La curva de rayas muestra cómo se hundió en este punto la última vez con la misma carga.","mail.toy":"Es un modelo de juguete. Prueba a cambiar la distancia entre los apoyos.","mail.age":"De 6 a 8 años · Primeros cursos de primaria · Simulación de ingeniería","mail.about":"¿Puedes llevar el correo al otro lado? Monta el puente, mira cómo se hunde con el camión y mueve los pilares para probar tu idea.","mail.before":"Casilla 1 con dos sacos. El pilar está en el hueco 3. El puente se hunde 6 y pasa la línea.","mail.after":"La misma carga en la casilla 1. Con el pilar en el hueco 2, el puente se hunde 3. La curva de rayas muestra el hundimiento anterior de 6.","mail.play":"Jugar","mail.embed":"Insertar este juego","mail.copy":"Copiar HTML","mail.copied":"¡Copiado!","mail.manual":"Selecciona y copia el código a mano.","mail.fail":"No se pudo iniciar el juego. Inténtalo de nuevo.","mail.home":"Volver a EduGameHQ","mail.beforeCaption":"Primera prueba","mail.afterCaption":"Nueva prueba tras mover el pilar","mail.back":"Volver a los detalles del juego"},"pt-BR":{"mail.title":"Ponte do Correio no Vale","mail.lang":"Idioma","mail.temp":"Partida temporária. Ao recarregar a página, você perde o progresso.","mail.local":"O jogo não está salvando. Você ainda pode jogar.","mail.pick":"Escolha um pilar e toque num encaixe numerado.","mail.move":"Escolha um encaixe vazio.","mail.ready":"Tudo pronto para testar! Você ainda pode mover um pilar.","mail.pier":"Pilar","mail.slot":"Encaixe {i} para o pilar","mail.occupied":"Pilar no encaixe {i}","mail.test":"Testar a ponte","mail.retry":"Testar de novo","mail.undo":"Desfazer","mail.step":"Uma casa por vez","mail.next":"Próxima casa","mail.pause":"Pausar","mail.resume":"Continuar","mail.drive":"Atravessando…","mail.sent":"Cartas entregues!","mail.stop":"Passou da linha! Mova um pilar e tente de novo.","mail.touch":"Chegou bem na linha. Pode continuar!","mail.safe":"A ponte ainda não chegou à linha.","mail.support":"Sobre um apoio.","mail.read":"Caminhão na casa {i} · Peso {w} · Curvatura {b}","mail.between":"Apoios em {l} e {r}","mail.old":"Última travessia · Curvatura {b}","mail.add":"Carregar sacos × {n}","mail.drop":"Descarregar sacos × {n}","mail.load":"Peso em cada casa","mail.line":"Limite 4","mail.free":"Jogo livre","mail.pair":"Duas viagens","mail.short":"Ponte curta","mail.long":"Ponte longa","mail.trip":"Viagem {n}","mail.second":"Começar a segunda viagem","mail.goal":"Entregue as duas cargas. No fim da viagem 2, tente ocupar o mínimo de encaixes para pilares que estavam vazios no fim da viagem 1.","mail.moves":"Encaixes para pilares ocupados no fim da viagem 2 e vazios no fim da viagem 1 · {n}","mail.new":"Recomeçar","mail.route":"Escolher uma carga","mail.help":"Como jogar","mail.guide":"Arraste um pilar ou toque nele e depois num encaixe. Para mover o pilar, pegue-o de novo. No teclado, aperte Enter para pegar, use as setas esquerda e direita para escolher o lugar e aperte Enter para colocar ou Esc para cancelar.","mail.weights":"O caminhão pesa uma unidade. Cada saco acrescenta mais uma. Leia os pontos da esquerda para a direita. Os sacos entram e saem entre as casas.","mail.hint":"Veja onde a pista desce. Se a ponte ceder 4, o caminhão pode passar. Se ceder mais, ele para. A curva tracejada mostra como a ponte cedeu nesse ponto na última travessia com a mesma carga.","mail.toy":"Este é um modelo de brinquedo. Experimente mudar a distância entre os apoios.","mail.age":"De 6 a 8 anos · Início do ensino fundamental · Simulação de engenharia","mail.about":"Você consegue levar as cartas até o outro lado? Monte a ponte, veja como ela se curva com o caminhão e mova os pilares para testar sua ideia.","mail.before":"Casa 1 com dois sacos. O pilar está no encaixe 3. A ponte cede 6 e passa da linha.","mail.after":"A mesma carga na casa 1. Com o pilar no encaixe 2, a ponte cede 3. A curva tracejada mostra a curvatura anterior de 6.","mail.play":"Jogar","mail.embed":"Incorporar este jogo","mail.copy":"Copiar HTML","mail.copied":"Copiado!","mail.manual":"Selecione e copie o código manualmente.","mail.fail":"Não deu para começar o jogo. Tente de novo.","mail.home":"Voltar ao EduGameHQ","mail.beforeCaption":"Primeiro teste","mail.afterCaption":"Novo teste após mover o pilar","mail.back":"Voltar aos detalhes do jogo"},"fr":{"mail.title":"Le pont du courrier dans la vallée","mail.lang":"Langue","mail.temp":"Partie temporaire. Si tu recharges la page, tu recommences.","mail.local":"La sauvegarde est désactivée. Tu peux continuer à jouer.","mail.pick":"Choisis une pile, puis touche un emplacement numéroté.","mail.move":"Choisis un emplacement vide.","mail.ready":"Tout est prêt pour l’essai ! Tu peux encore déplacer une pile.","mail.pier":"Pile du pont","mail.slot":"Emplacement {i} pour une pile","mail.occupied":"Pile à l’emplacement {i}","mail.test":"Tester le pont","mail.retry":"Réessayer","mail.undo":"Annuler","mail.step":"Case par case","mail.next":"Case suivante","mail.pause":"Pause","mail.resume":"Reprendre","mail.drive":"Le camion traverse…","mail.sent":"Courrier livré !","mail.stop":"Le pont dépasse la ligne ! Déplace une pile et réessaie.","mail.touch":"Le pont touche la ligne. Il peut continuer !","mail.safe":"Le pont n’atteint pas la ligne.","mail.support":"Sur un appui.","mail.read":"Camion sur la case {i} · Poids {w} · Creux {b}","mail.between":"Appuis en {l} et {r}","mail.old":"Dernier passage · Creux {b}","mail.add":"Charger les sacs × {n}","mail.drop":"Décharger les sacs × {n}","mail.load":"Poids par case","mail.line":"Limite 4","mail.free":"Jeu libre","mail.pair":"Deux trajets","mail.short":"Pont court","mail.long":"Pont long","mail.trip":"Trajet {n}","mail.second":"Lancer le deuxième trajet","mail.goal":"Livre les deux chargements. À la fin du trajet 2, essaie d’occuper le moins possible d’emplacements de piliers qui étaient libres à la fin du trajet 1.","mail.moves":"Emplacements de piliers occupés à la fin du trajet 2 et libres à la fin du trajet 1 · {n}","mail.new":"Recommencer","mail.route":"Choisir un chargement","mail.help":"Comment jouer","mail.guide":"Fais glisser une pile, ou touche-la puis touche un emplacement. Pour la déplacer, reprends-la. Au clavier, appuie sur Entrée pour la prendre, utilise les flèches gauche et droite pour choisir la place, puis appuie sur Entrée pour la poser ou sur Échap pour annuler.","mail.weights":"Le camion pèse une unité. Chaque sac ajoute une unité. Lis les points de gauche à droite. Les sacs sont chargés ou déchargés entre deux cases.","mail.hint":"Observe où la route s’abaisse. Un creux de 4 laisse passer le camion. S’il est plus profond, le camion s’arrête. La courbe en pointillés montre le creux au même endroit au dernier passage, avec la même charge.","mail.toy":"C’est une maquette pour jouer. Essaie de changer la distance entre les appuis.","mail.age":"6 à 8 ans · Début du primaire · Simulation d’ingénierie","mail.about":"Peux-tu faire passer le courrier ? Monte le pont, regarde-le se creuser sous le camion et déplace les piles pour tester ton idée.","mail.before":"Case 1 avec deux sacs. La pile est à l’emplacement 3. Le pont se creuse de 6 et dépasse la ligne.","mail.after":"Même charge sur la case 1. Avec la pile à l’emplacement 2, le creux est de 3. La courbe en pointillés montre l’ancien creux de 6.","mail.play":"Jouer","mail.embed":"Intégrer ce jeu","mail.copy":"Copier le HTML","mail.copied":"Copié !","mail.manual":"Sélectionne et copie le code à la main.","mail.fail":"Le jeu n’a pas pu démarrer. Réessaie.","mail.home":"Retour à EduGameHQ","mail.beforeCaption":"Premier essai","mail.afterCaption":"Nouvel essai après avoir déplacé le pilier","mail.back":"Retour aux détails du jeu"},"de":{"mail.title":"Die Postbrücke im Tal","mail.lang":"Sprache","mail.temp":"Dieses Spiel ist vorübergehend. Wenn du die Seite neu lädst, geht dein Fortschritt verloren.","mail.local":"Speichern ist aus. Du kannst trotzdem weiterspielen.","mail.pick":"Wähle einen Pfeiler und tippe dann auf einen Platz mit Nummer.","mail.move":"Wähle einen freien Platz.","mail.ready":"Bereit für die Testfahrt! Du kannst noch einen Pfeiler verschieben.","mail.pier":"Brückenpfeiler","mail.slot":"Platz {i} für einen Pfeiler","mail.occupied":"Pfeiler auf Platz {i}","mail.test":"Testfahrt","mail.retry":"Noch mal testen","mail.undo":"Rückgängig","mail.step":"Feld für Feld","mail.next":"Nächstes Feld","mail.pause":"Pause","mail.resume":"Weiterfahren","mail.drive":"Der Wagen fährt rüber…","mail.sent":"Post zugestellt!","mail.stop":"Über der Grenze! Verschiebe einen Pfeiler und probier es noch mal.","mail.touch":"Genau auf der Linie. Weiterfahren!","mail.safe":"Die Brücke erreicht die Linie noch nicht.","mail.support":"Auf einer Stütze.","mail.read":"Postwagen auf Feld {i} · Gewicht {w} · Durchbiegung {b}","mail.between":"Stützen bei {l} und {r}","mail.old":"Letzte Fahrt · Durchbiegung {b}","mail.add":"Postsäcke aufladen × {n}","mail.drop":"Postsäcke abladen × {n}","mail.load":"Gewicht pro Feld","mail.line":"Grenze 4","mail.free":"Freies Spiel","mail.pair":"Zwei Fahrten","mail.short":"Kurze Brücke","mail.long":"Lange Brücke","mail.trip":"Fahrt {n}","mail.second":"Zweite Fahrt starten","mail.goal":"Liefere beide Ladungen ab. Belege am Ende von Fahrt 2 möglichst wenige Pfeilerplätze, die am Ende von Fahrt 1 frei waren.","mail.moves":"Pfeilerplätze, die am Ende von Fahrt 2 belegt und am Ende von Fahrt 1 frei waren · {n}","mail.new":"Von vorn anfangen","mail.route":"Ladung wählen","mail.help":"So geht’s","mail.guide":"Zieh einen Pfeiler an seinen Platz oder tippe zuerst auf den Pfeiler und dann auf den Platz. Nimm ihn wieder auf, um ihn zu verschieben. Drücke Enter zum Aufnehmen, wähle mit der linken und rechten Pfeiltaste einen Platz und drücke Enter zum Absetzen oder Esc zum Abbrechen.","mail.weights":"Der Postwagen wiegt eine Einheit. Jeder Postsack zählt eine Einheit dazu. Lies die Punkte von links nach rechts. Die Säcke werden zwischen den Feldern auf- oder abgeladen.","mail.hint":"Schau, wo sich die Fahrbahn durchbiegt. Bei einer Durchbiegung von 4 kann der Wagen weiterfahren. Biegt sie sich stärker durch, hält er an. Die gestrichelte Kurve zeigt die Durchbiegung an dieser Stelle bei der letzten Fahrt mit derselben Ladung.","mail.toy":"Das ist ein Spielzeugmodell. Probier, den Abstand zwischen den Stützen zu ändern.","mail.age":"6–8 Jahre · Frühe Grundschule · Technik-Simulation","mail.about":"Kannst du die Post ans andere Ufer bringen? Baue eine Brücke, schau, wie sie sich unter dem Postwagen durchbiegt, und verschiebe die Pfeiler, um deine Idee zu testen.","mail.before":"Feld 1 mit zwei Postsäcken. Der Pfeiler steht auf Platz 3. Die Brücke biegt sich um 6 durch und überschreitet die Linie.","mail.after":"Dieselbe Ladung auf Feld 1. Mit dem Pfeiler auf Platz 2 biegt sich die Brücke um 3 durch. Die gestrichelte Kurve zeigt die frühere Durchbiegung von 6.","mail.play":"Spielen","mail.embed":"Dieses Spiel einbetten","mail.copy":"HTML kopieren","mail.copied":"Kopiert!","mail.manual":"Markiere den Code und kopiere ihn von Hand.","mail.fail":"Das Spiel konnte nicht starten. Versuch es noch mal.","mail.home":"Zurück zu EduGameHQ","mail.beforeCaption":"Erste Testfahrt","mail.afterCaption":"Testfahrt mit versetztem Brückenpfeiler","mail.back":"Zurück zu den Spieldetails"},"ja":{"mail.title":"谷のゆうびん橋","mail.lang":"言語","mail.temp":"このプレイは一時的だよ。ページを読みこみ直すと、はじめからになるよ。","mail.local":"保存はオフだよ。遊ぶことはできるよ。","mail.pick":"橋げたを支える柱をえらんで、番号のついた場所をタップしよう。","mail.move":"空いている場所をえらぼう。","mail.ready":"試せるよ！まだ柱を動かせるよ。","mail.pier":"橋の柱","mail.slot":"柱を置く場所 {i}","mail.occupied":"場所 {i} に柱がある","mail.test":"ためしに走る","mail.retry":"もう一度ためす","mail.undo":"もどす","mail.step":"1マスずつ","mail.next":"つぎのマス","mail.pause":"一時停止","mail.resume":"つづける","mail.drive":"橋をわたっているよ…","mail.sent":"ゆうびんをとどけたよ！","mail.stop":"線をこえたよ！柱を動かして、もう一度ためそう。","mail.touch":"線にぴったり。まだ進めるよ！","mail.safe":"まだ線にとどいていないよ。","mail.support":"支えの真上だよ。","mail.read":"車は {i} マス目・重さ {w}・しずみ {b}","mail.between":"支えは {l} と {r} にある","mail.old":"前の走行・しずみ {b}","mail.add":"ゆうびんぶくろをのせる × {n}","mail.drop":"ゆうびんぶくろをおろす × {n}","mail.load":"マスごとの重さ","mail.line":"しずみの線：4","mail.free":"じゆうにあそぶ","mail.pair":"2回の配達","mail.short":"短い橋","mail.long":"長い橋","mail.trip":"配達 {n}","mail.second":"2回目の配達をはじめる","mail.goal":"2回とも荷物を届けよう。2回目が終わったとき、1回目の終わりに空いていた橋脚の差し込み口をなるべく使っていないようにしよう。","mail.moves":"1回目の終わりに空いていて、2回目の終わりに橋脚が入っている差し込み口 · {n}","mail.new":"はじめから","mail.route":"荷物をえらぶ","mail.help":"あそびかた","mail.guide":"柱をドラッグするか、柱をタップしてから置き場所をタップしよう。動かすときは、もう一度柱を取るよ。キーボードではEnterで取って、左右の矢印キーで場所をえらぶよ。Enterで置く、Escで取り消し。","mail.weights":"車の重さは1。ゆうびんぶくろが1つのると、重さが1ふえるよ。点は左から右に読もう。ふくろをのせたりおろしたりするのはマスとマスの間だよ。","mail.hint":"道がどこでしずむか見よう。しずみが4なら進めるよ。それより深くしずむと車が止まるよ。点線のカーブは、同じ荷物で前に走ったときの、この場所のしずみを表しているよ。","mail.toy":"これはおもちゃの模型だよ。支えと支えの間をかえてみよう。","mail.age":"6〜8歳・小学校低学年・ものづくりのシミュレーション","mail.about":"ゆうびんを向こう岸にとどけられるかな？ 橋をつくって、車が通るとどこがしずむか見よう。柱を動かして、考えたことをためしてね。","mail.before":"1マス目、ゆうびんぶくろは2つ。柱は3番。橋のしずみは6で、線をこえている。","mail.after":"1マス目で同じ荷物。柱を2番にすると、しずみは3。点線のカーブは、前のしずみ6を表している。","mail.play":"あそぶ","mail.embed":"このゲームを埋め込む","mail.copy":"HTMLをコピー","mail.copied":"コピーしたよ！","mail.manual":"コードを選んで、手動でコピーしよう。","mail.fail":"ゲームをはじめられなかったよ。もう一度ためそう。","mail.home":"EduGameHQにもどる","mail.beforeCaption":"最初の試走","mail.afterCaption":"橋げたを支える柱を動かして再試走","mail.back":"ゲームの説明に戻る"},"ko":{"mail.title":"골짜기 우편 다리","mail.lang":"언어","mail.temp":"임시 게임이에요. 페이지를 새로고침하면 진행 내용이 사라져요.","mail.local":"저장이 꺼져 있어요. 그래도 계속 놀 수 있어요.","mail.pick":"다리 기둥을 고르고 번호가 있는 칸을 눌러요.","mail.move":"빈 칸을 골라요.","mail.ready":"시험 운전을 할 수 있어요! 기둥을 옮겨도 돼요.","mail.pier":"다리 기둥","mail.slot":"다리 기둥 칸 {i}","mail.occupied":"{i}번 칸에 기둥 있음","mail.test":"시험 운전","mail.retry":"다시 시험하기","mail.undo":"되돌리기","mail.step":"한 칸씩","mail.next":"다음 칸","mail.pause":"일시 정지","mail.resume":"계속하기","mail.drive":"다리를 건너는 중…","mail.sent":"우편 배달 완료!","mail.stop":"선을 넘었어요! 기둥을 옮기고 다시 해 봐요.","mail.touch":"선에 닿았어요. 계속 갈 수 있어요!","mail.safe":"아직 선에 닿지 않았어요.","mail.support":"받침 바로 위예요.","mail.read":"우편차 위치: {i}번 칸 · 무게 {w} · 처짐 {b}","mail.between":"받침 위치: {l}번과 {r}번","mail.old":"지난번 주행 · 처짐 {b}","mail.add":"우편 자루 싣기 × {n}","mail.drop":"우편 자루 내리기 × {n}","mail.load":"칸마다 무게","mail.line":"한계선 4","mail.free":"자유 모드","mail.pair":"두 번 배달하기","mail.short":"짧은 다리","mail.long":"긴 다리","mail.trip":"배달 {n}","mail.second":"두 번째 배달 시작","mail.goal":"두 번 다 짐을 배달해요. 두 번째 배달이 끝났을 때, 첫 번째 배달이 끝났을 때 비어 있던 다리 기둥 홈을 되도록 적게 써요.","mail.moves":"첫 번째 배달이 끝났을 땐 비어 있었고 두 번째 배달이 끝났을 땐 다리 기둥이 꽂힌 홈 · {n}","mail.new":"처음부터","mail.route":"실을 짐 고르기","mail.help":"게임 방법","mail.guide":"기둥을 끌거나 기둥을 누른 다음 칸을 눌러요. 옮기려면 기둥을 다시 들어요. 키보드에서는 Enter로 들고 왼쪽과 오른쪽 화살표로 칸을 골라요. Enter로 놓거나 Esc로 취소해요.","mail.weights":"우편차의 무게는 1이에요. 자루 하나마다 무게가 1 늘어요. 점은 왼쪽에서 오른쪽으로 읽어요. 자루는 칸과 칸 사이에서 싣거나 내려요.","mail.hint":"길이 어디에서 아래로 휘는지 봐요. 처짐이 4이면 지나갈 수 있어요. 더 많이 처지면 우편차가 멈춰요. 점선은 같은 짐을 실었던 지난번 주행에서 이곳이 얼마나 처졌는지 보여 줘요.","mail.toy":"이건 장난감 모형이에요. 받침 사이의 거리를 바꿔 봐요.","mail.age":"6~8세 · 초등 저학년 · 공학 시뮬레이션","mail.about":"우편을 건너편까지 배달할 수 있나요? 다리를 만들고 우편차 아래에서 얼마나 휘는지 봐요. 기둥을 옮겨서 생각한 방법을 시험해요.","mail.before":"1번 칸에 우편 자루 두 개. 기둥은 3번 칸에 있어요. 다리가 6만큼 처져 선을 넘어요.","mail.after":"1번 칸에 같은 짐을 실었어요. 기둥을 2번 칸에 놓으니 3만큼 처져요. 점선은 이전에 6만큼 처졌던 모습을 보여 줘요.","mail.play":"시작하기","mail.embed":"이 게임 삽입하기","mail.copy":"HTML 복사","mail.copied":"복사했어요!","mail.manual":"코드를 직접 선택해서 복사해요.","mail.fail":"게임을 시작할 수 없어요. 다시 시도해요.","mail.home":"EduGameHQ로 돌아가기","mail.beforeCaption":"첫 시험 운행","mail.afterCaption":"다리 기둥을 옮겨 다시 시험","mail.back":"게임 설명으로 돌아가기"},"ar":{"mail.title":"جسر بريد الوادي","mail.lang":"اللغة","mail.temp":"اللعب مؤقّت. إذا أعدت تحميل الصفحة، فستفقد تقدّمك.","mail.local":"الحفظ متوقّف. يمكنك مواصلة اللعب.","mail.pick":"اختر دعامة، ثم اضغط على مكان مرقّم.","mail.move":"اختر مكانًا فارغًا.","mail.ready":"كلّ شيء جاهز للتجربة! ما زال بإمكانك نقل دعامة.","mail.pier":"دعامة الجسر","mail.slot":"مكان الدعامة {i}","mail.occupied":"دعامة في المكان {i}","mail.test":"جرّب عبور الجسر","mail.retry":"جرّب مرّة أخرى","mail.undo":"تراجع","mail.step":"خانةً بعد خانة","mail.next":"الخانة التالية","mail.pause":"إيقاف مؤقّت","mail.resume":"تابع","mail.drive":"تعبر الشاحنة الآن…","mail.sent":"وصل البريد!","mail.stop":"تجاوز الجسر الخطّ! انقل دعامة وجرّب من جديد.","mail.touch":"لامس الجسر الخطّ. يمكن متابعة السير!","mail.safe":"لم يصل الجسر إلى الخطّ بعد.","mail.support":"فوق نقطة ارتكاز.","mail.read":"الشاحنة في الخانة {i} · الوزن {w} · الانحناء {b}","mail.between":"نقطتا ارتكاز عند {l} و{r}","mail.old":"العبور السابق · الانحناء {b}","mail.add":"تحميل أكياس البريد × {n}","mail.drop":"تفريغ أكياس البريد × {n}","mail.load":"الوزن في كلّ خانة","mail.line":"الحدّ ٤","mail.free":"لعب حرّ","mail.pair":"رحلتان","mail.short":"جسر قصير","mail.long":"جسر طويل","mail.trip":"الرحلة {n}","mail.second":"ابدأ الرحلة الثانية","mail.goal":"أوصل الشحنتين. حاول أن تشغل في نهاية الرحلة الثانية أقل عدد ممكن من خانات دعامات الجسر التي كانت فارغة في نهاية الرحلة الأولى.","mail.moves":"خانات دعامات الجسر المشغولة في نهاية الرحلة الثانية والفارغة في نهاية الأولى · {n}","mail.new":"ابدأ من جديد","mail.route":"اختر حمولة","mail.help":"طريقة اللعب","mail.guide":"اسحب دعامة أو اضغط عليها ثم اضغط على مكان. لنقلها، ارفعها من جديد. بلوحة المفاتيح، اضغط Enter لرفعها، واختر المكان بالسهمين الأيسر والأيمن، ثم اضغط Enter لوضعها أو Esc للإلغاء.","mail.weights":"وزن الشاحنة وحدة واحدة. ويضيف كلّ كيس وحدة أخرى. اقرأ النقاط من اليسار إلى اليمين. تُحمّل الأكياس أو تُفرّغ بين الخانات.","mail.hint":"راقب أين ينخفض سطح الجسر. انحناء بمقدار ٤ يسمح للشاحنة بالمرور. إذا انحنى أكثر، توقّفت الشاحنة. يُظهر المنحنى المتقطّع مقدار الانحناء في هذا الموضع في الرحلة السابقة بالحمولة نفسها.","mail.toy":"هذا نموذج للّعب. جرّب تغيير المسافة بين نقطتَي الارتكاز.","mail.age":"للأعمار من ٦ إلى ٨ سنوات · بداية المرحلة الابتدائية · محاكاة هندسيّة","mail.about":"هل يمكنك إيصال البريد إلى الضفّة الأخرى؟ ابنِ جسرًا، وراقب انحناءه تحت الشاحنة، ثم انقل الدعامات لتختبر فكرتك.","mail.before":"الخانة ١ وفي الشاحنة كيسان. الدعامة في المكان ٣. ينحني الجسر بمقدار ٦ ويتجاوز الخطّ.","mail.after":"الحمولة نفسها في الخانة ١. مع الدعامة في المكان ٢، ينحني الجسر بمقدار ٣. يُظهر المنحنى المتقطّع الانحناء السابق بمقدار ٦.","mail.play":"العب","mail.embed":"تضمين هذه اللعبة","mail.copy":"نسخ HTML","mail.copied":"تمّ النسخ!","mail.manual":"حدّد الرمز وانسخه يدويًّا.","mail.fail":"تعذّر بدء اللعبة. حاول مرّة أخرى.","mail.home":"العودة إلى EduGameHQ","mail.beforeCaption":"أول تجربة عبور","mail.afterCaption":"تجربة جديدة بعد نقل دعامة الجسر","mail.back":"العودة إلى تفاصيل اللعبة"},"hi":{"mail.title":"घाटी का डाक पुल","mail.lang":"भाषा","mail.temp":"यह खेल अस्थायी है। पेज फिर से लोड करने पर प्रगति मिट जाएगी।","mail.local":"सेव करना बंद है। फिर भी खेल सकते हो।","mail.pick":"खंभा चुनो, फिर नंबर वाली जगह छुओ।","mail.move":"खाली जगह चुनो।","mail.ready":"परीक्षण के लिए तैयार! तुम अब भी खंभा हिला सकते हो।","mail.pier":"पुल का खंभा","mail.slot":"खंभे की जगह {i}","mail.occupied":"जगह {i} पर खंभा है","mail.test":"पुल पर गाड़ी आज़माओ","mail.retry":"फिर आज़माओ","mail.undo":"वापस लो","mail.step":"एक-एक खाना","mail.next":"अगला खाना","mail.pause":"रुको","mail.resume":"जारी रखो","mail.drive":"गाड़ी पुल पार कर रही है…","mail.sent":"डाक पहुँच गई!","mail.stop":"पुल रेखा पार झुक गया! एक खंभा खिसकाओ और फिर आज़माओ।","mail.touch":"पुल रेखा तक झुका है। गाड़ी आगे जा सकती है!","mail.safe":"पुल अभी रेखा तक नहीं झुका।","mail.support":"सहारे के ठीक ऊपर।","mail.read":"गाड़ी खाना {i} में · वज़न {w} · नीचे झुकाव {b}","mail.between":"{l} और {r} पर सहारे","mail.old":"पिछली बार · नीचे झुकाव {b}","mail.add":"डाक की बोरियाँ चढ़ाओ × {n}","mail.drop":"डाक की बोरियाँ उतारो × {n}","mail.load":"हर खाने में वज़न","mail.line":"सीमा 4","mail.free":"खुला खेल","mail.pair":"दो फेरे","mail.short":"छोटा पुल","mail.long":"लंबा पुल","mail.trip":"फेरा {n}","mail.second":"दूसरा फेरा शुरू करो","mail.goal":"दोनों खेपें पहुँचाओ। कोशिश करो कि दूसरी फेरी के अंत में पुल के खंभे लगाने की ऐसी कम से कम जगहें भरी हों, जो पहली फेरी के अंत में खाली थीं।","mail.moves":"पुल के खंभों की जगहें जो पहली फेरी के अंत में खाली थीं और दूसरी के अंत में भरी थीं · {n}","mail.new":"फिर से शुरू करो","mail.route":"सामान चुनो","mail.help":"कैसे खेलें","mail.guide":"खंभा खींचो, या पहले खंभे और फिर उसकी जगह को छुओ। खंभा खिसकाने के लिए उसे फिर उठाओ। कीबोर्ड पर Enter से उठाओ, बाएँ और दाएँ तीर से जगह चुनो, फिर Enter से रखो या Esc से रद्द करो।","mail.weights":"गाड़ी का वज़न एक इकाई है। हर बोरी से एक इकाई जुड़ती है। बिंदु बाएँ से दाएँ पढ़ो। बोरियाँ दो खानों के बीच चढ़ती या उतरती हैं।","mail.hint":"देखो सड़क कहाँ नीचे झुकती है। झुकाव 4 हो, तो गाड़ी आगे जा सकती है। इससे ज़्यादा झुकने पर गाड़ी रुक जाती है। टूटी हुई रेखा दिखाती है कि इसी सामान के साथ पिछली बार यहाँ पुल कितना झुका था।","mail.toy":"यह एक खिलौना मॉडल है। सहारों के बीच की दूरी बदलकर देखो।","mail.age":"6–8 साल · शुरुआती प्राथमिक कक्षाएँ · इंजीनियरिंग का सिमुलेशन","mail.about":"क्या तुम डाक उस पार पहुँचा सकते हो? पुल बनाओ, देखो गाड़ी के नीचे वह कैसे झुकता है, और अपना तरीका आज़माने के लिए खंभे खिसकाओ।","mail.before":"खाना 1, गाड़ी में दो बोरियाँ। खंभा जगह 3 पर है। पुल 6 तक झुककर रेखा पार कर जाता है।","mail.after":"खाना 1 में वही सामान है। खंभा जगह 2 पर है, तो झुकाव 3 है। टूटी हुई रेखा पिछला झुकाव 6 दिखाती है।","mail.play":"खेलो","mail.embed":"यह खेल एम्बेड करो","mail.copy":"HTML कॉपी करो","mail.copied":"कॉपी हो गया!","mail.manual":"कोड चुनो और खुद कॉपी करो।","mail.fail":"खेल शुरू नहीं हो सका। फिर कोशिश करो।","mail.home":"EduGameHQ पर लौटो","mail.beforeCaption":"पहली जाँच की सवारी","mail.afterCaption":"पुल का खंभा खिसकाकर दोबारा जाँच","mail.back":"खेल की जानकारी पर वापस"},"zh":{"mail.title":"山谷邮桥","mail.lang":"语言","mail.temp":"临时游玩，刷新页面会清空进度。","mail.local":"保存已关闭。你仍然可以玩。","mail.pick":"选一个桥墩，再点一个有编号的槽位。","mail.move":"选一个空槽位。","mail.ready":"可以试跑了！你也可以再挪一挪桥墩。","mail.pier":"桥墩","mail.slot":"桥墩槽位 {i}","mail.occupied":"槽位 {i} 有桥墩","mail.test":"试跑","mail.retry":"再试一次","mail.undo":"撤销","mail.step":"逐格前进","mail.next":"下一格","mail.pause":"暂停","mail.resume":"继续","mail.drive":"邮车正在过桥…","mail.sent":"邮件送到了！","mail.stop":"越线了！挪一个桥墩，再试一次。","mail.touch":"碰到线了。还能继续！","mail.safe":"还没弯到线。","mail.support":"在支点上。","mail.read":"车在第 {i} 格 · 重量 {w} · 下弯 {b}","mail.between":"支点在 {l} 和 {r}","mail.old":"上次试跑 · 下弯 {b}","mail.add":"装上邮袋 × {n}","mail.drop":"卸下邮袋 × {n}","mail.load":"各格重量","mail.line":"刻线 4","mail.free":"自由玩","mail.pair":"两趟送信","mail.short":"短桥","mail.long":"长桥","mail.trip":"第 {n} 趟","mail.second":"开始第 2 趟","mail.goal":"把两趟邮件都送到。第二趟结束时，尽量少占用第一趟结束时空着的桥墩槽位。","mail.moves":"第一趟结束时空着、第二趟结束时占用的桥墩槽位 · {n}","mail.new":"重新开始","mail.route":"选一种载货方案","mail.help":"怎么玩","mail.guide":"拖动桥墩，或先点桥墩再点槽位。要挪动它，就再把它拿起来。用键盘时，按 Enter 拿起，按左右方向键选槽位，再按 Enter 放下，或按 Esc 取消。","mail.weights":"邮车重 1 份，每袋再加 1 份。圆点从左到右读。邮袋在两格之间装卸。","mail.hint":"看看桥面在哪儿往下弯。下弯 4 还能过，再深一点邮车就停。虚线弯影是上次用同样重量经过这一格时的样子。","mail.toy":"这是玩具模型。试着改变两个支点之间的距离。","mail.age":"6–8岁 · 小学低年级 · 工程模拟","mail.about":"你能把邮件送到对岸吗？搭好桥，看看邮车把桥面压弯了多少，再挪桥墩试试你的想法。","mail.before":"第 1 格，车上有两袋邮件。桥墩在槽位 3，桥面下弯 6，超过刻线。","mail.after":"同样的重量，还是第 1 格。桥墩移到槽位 2 后，下弯变成 3。虚线弯影表示上次下弯了 6。","mail.play":"开始游戏","mail.embed":"嵌入这个游戏","mail.copy":"复制 HTML","mail.copied":"复制好了！","mail.manual":"手动选中并复制代码。","mail.fail":"游戏没能启动。请再试一次。","mail.home":"返回 EduGameHQ","mail.beforeCaption":"第一次试跑","mail.afterCaption":"移动桥墩后再试跑","mail.back":"返回游戏详情"},"ru":{"mail.title":"Почтовый мост в долине","mail.lang":"Язык","mail.temp":"Временная игра. Если обновить страницу, прогресс пропадёт.","mail.local":"Сохранение отключено. Играть всё равно можно.","mail.pick":"Выбери опору моста и нажми на пронумерованное место.","mail.move":"Выбери свободное место.","mail.ready":"Можно пробовать! Опору ещё можно передвинуть.","mail.pier":"Опора моста","mail.slot":"Место {i} для опоры","mail.occupied":"Опора в месте {i}","mail.test":"Пробная поездка","mail.retry":"Попробовать снова","mail.undo":"Отменить","mail.step":"По клеткам","mail.next":"Следующая клетка","mail.pause":"Пауза","mail.resume":"Продолжить","mail.drive":"Машина едет по мосту…","mail.sent":"Почта доставлена!","mail.stop":"Мост прогнулся за черту! Передвинь опору и попробуй снова.","mail.touch":"Мост коснулся черты. Можно ехать дальше!","mail.safe":"Мост ещё не дошёл до черты.","mail.support":"Прямо над опорой.","mail.read":"Машина на клетке {i} · Вес {w} · Прогиб {b}","mail.between":"Опоры в точках {l} и {r}","mail.old":"Прошлая поездка · Прогиб {b}","mail.add":"Загрузить мешки × {n}","mail.drop":"Выгрузить мешки × {n}","mail.load":"Вес по клеткам","mail.line":"Предел 4","mail.free":"Свободная игра","mail.pair":"Две поездки","mail.short":"Короткий мост","mail.long":"Длинный мост","mail.trip":"Поездка {n}","mail.second":"Начать вторую поездку","mail.goal":"Доставь оба груза. Постарайся, чтобы к концу второй поездки опоры заняли как можно меньше гнёзд, которые были пусты в конце первой.","mail.moves":"Гнёзда для опор, занятые в конце второй поездки и пустые в конце первой · {n}","mail.new":"Начать заново","mail.route":"Выбрать груз","mail.help":"Как играть","mail.guide":"Перетащи опору или нажми на неё, а потом на место для неё. Чтобы передвинуть опору, подними её снова. На клавиатуре нажми Enter, чтобы поднять опору, стрелками влево и вправо выбери место, затем нажми Enter, чтобы поставить её, или Esc, чтобы отменить.","mail.weights":"Машина весит одну единицу. Каждый мешок добавляет ещё одну. Смотри на точки слева направо. Мешки загружают и выгружают между клетками.","mail.hint":"Посмотри, где дорога прогибается. При прогибе 4 машина может ехать дальше. Если прогиб больше, она остановится. Пунктир показывает, как мост прогнулся в этом месте в прошлую поездку с тем же грузом.","mail.toy":"Это игрушечная модель. Попробуй изменить расстояние между опорами.","mail.age":"6–8 лет · Первые классы школы · Инженерная симуляция","mail.about":"Сможешь доставить почту на другой берег? Построй мост, посмотри, как он прогибается под машиной, и передвинь опоры, чтобы проверить свою идею.","mail.before":"Клетка 1, в машине два мешка. Опора в месте 3. Прогиб моста равен 6 и выходит за черту.","mail.after":"Тот же груз на клетке 1. С опорой в месте 2 прогиб равен 3. Пунктир показывает прежний прогиб, равный 6.","mail.play":"Играть","mail.embed":"Встроить эту игру","mail.copy":"Копировать HTML","mail.copied":"Скопировано!","mail.manual":"Выдели и скопируй код вручную.","mail.fail":"Игра не запустилась. Попробуй ещё раз.","mail.home":"Вернуться на EduGameHQ","mail.beforeCaption":"Первый пробный проезд","mail.afterCaption":"Новый проезд после переноса опоры","mail.back":"Назад к описанию игры"},"he":{"mail.title":"גשר הדואר בעמק","mail.lang":"שפה","mail.temp":"המשחק זמני. רענון הדף ימחק את ההתקדמות.","mail.local":"השמירה כבויה. עדיין אפשר לשחק.","mail.pick":"בוחרים עמוד תמיכה ואז לוחצים על מקום ממוספר.","mail.move":"בוחרים מקום פנוי.","mail.ready":"אפשר להתחיל בנסיעת מבחן! עדיין אפשר להזיז עמוד.","mail.pier":"עמוד תמיכה","mail.slot":"מקום {i} לעמוד תמיכה","mail.occupied":"עמוד תמיכה במקום {i}","mail.test":"נסיעת מבחן","mail.retry":"לנסות שוב","mail.undo":"ביטול","mail.step":"משבצת אחר משבצת","mail.next":"למשבצת הבאה","mail.pause":"השהיה","mail.resume":"להמשיך","mail.drive":"משאית הדואר חוצה…","mail.sent":"הדואר הגיע!","mail.stop":"הגשר עבר את הקו! מזיזים עמוד ומנסים שוב.","mail.touch":"הגשר נוגע בקו. אפשר להמשיך!","mail.safe":"הגשר עדיין לא הגיע לקו.","mail.support":"מעל נקודת תמיכה.","mail.read":"המשאית במשבצת {i} · משקל {w} · שקיעה {b}","mail.between":"נקודות תמיכה ב־{l} וב־{r}","mail.old":"בנסיעה הקודמת · שקיעה {b}","mail.add":"להעמיס שקי דואר × {n}","mail.drop":"לפרוק שקי דואר × {n}","mail.load":"משקל בכל משבצת","mail.line":"קו גבול 4","mail.free":"משחק חופשי","mail.pair":"שתי נסיעות","mail.short":"גשר קצר","mail.long":"גשר ארוך","mail.trip":"נסיעה {n}","mail.second":"להתחיל נסיעה שנייה","mail.goal":"צריך למסור את שני המטענים. בסוף הנסיעה השנייה, כדאי שכמה שפחות מהשקעים לעמודי הגשר שהיו פנויים בסוף הנסיעה הראשונה יהיו תפוסים.","mail.moves":"שקעים לעמודי הגשר שהיו תפוסים בסוף הנסיעה השנייה ופנויים בסוף הראשונה · {n}","mail.new":"להתחיל מחדש","mail.route":"לבחור מטען","mail.help":"איך משחקים","mail.guide":"גוררים עמוד, או לוחצים עליו ואז על מקום פנוי. כדי להזיז אותו מרימים אותו שוב. במקלדת לוחצים על Enter כדי להרים, מכוונים עם החצים ימינה ושמאלה, ואז לוחצים על Enter כדי להניח או על Esc כדי לבטל.","mail.weights":"משקל המשאית הוא יחידה אחת. כל שק מוסיף עוד יחידה. קוראים את הנקודות משמאל לימין. מעמיסים או פורקים שקים בין המשבצות.","mail.hint":"שימו לב איפה הכביש שוקע. בשקיעה של 4 המשאית יכולה להמשיך. אם הכביש שוקע יותר, המשאית עוצרת. הקו המקווקו מראה את השקיעה במקום הזה בנסיעה הקודמת, עם אותו מטען.","mail.toy":"זה דגם צעצוע. נסו לשנות את המרחק בין נקודות התמיכה.","mail.age":"גילאי 6–8 · תחילת בית הספר היסודי · הדמיה הנדסית","mail.about":"אפשר להעביר את הדואר לצד השני? בונים גשר, רואים איך הוא שוקע מתחת למשאית ומזיזים את העמודים כדי לבדוק את הרעיון.","mail.before":"משבצת 1 עם שני שקי דואר. העמוד במקום 3. הגשר שוקע ב־6 ועובר את הקו.","mail.after":"אותו מטען במשבצת 1. כשהעמוד במקום 2, הגשר שוקע ב־3. הקו המקווקו מראה את השקיעה הקודמת של 6.","mail.play":"לשחק","mail.embed":"הטמעת המשחק","mail.copy":"העתקת HTML","mail.copied":"הועתק!","mail.manual":"יש לסמן ולהעתיק את הקוד ידנית.","mail.fail":"לא היה אפשר להתחיל את המשחק. נסו שוב.","mail.home":"בחזרה אל EduGameHQ","mail.beforeCaption":"נסיעת מבחן ראשונה","mail.afterCaption":"נסיעת מבחן חוזרת אחרי הזזת עמוד התמיכה","mail.back":"חזרה לפרטי המשחק"}}
+const $=id=>document.getElementById(id)
+const embedded=window!==window.top
+const names={en:'English',es:'Español','pt-BR':'Português (Brasil)',fr:'Français',de:'Deutsch',ja:'日本語',ko:'한국어',ar:'العربية',hi:'हिन्दी',zh:'中文',ru:'Русский',he:'עברית'}
+const url=new URL(location.href)
+let language=Object.keys(names).find(k=>k.toLowerCase()===(url.searchParams.get('lang')||navigator.language).toLowerCase())||Object.keys(names).find(k=>k.split('-')[0]===(url.searchParams.get('lang')||navigator.language).split('-')[0])||'en'
+const t=(key,args={})=>dictionary[language]['mail.'+key].replace(/\{(\w+)\}/g,(_,k)=>'\u2066'+args[k]+'\u2069')
+const isDetail=!!$('play')
+const remote=embedded||location.hostname==='games.edugamehq.com'||isDetail
+function neighbor(name){
+ const source=new URL(location.href)
+ const target=new URL(name,source)
+ target.search=source.search
+ target.hash=source.hash
+ target.searchParams.set('lang',language)
+ for(const k of Array.from(target.searchParams.keys())){
+  if(/^(simulate|redirect.*|return.*|next|url|back|referrer|continue|target|dest.*|callback)$/i.test(k))target.searchParams.delete(k)
+ }
+ return target.href
+}
+function localize(){
+ document.documentElement.lang=language
+ document.documentElement.dir=['ar','he'].includes(language)?'rtl':'ltr'
+ document.title=t('title')
+ for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t)
+ $('lang').value=language
+ $('lang').ariaLabel=t('lang')
+ const destination='https://www.edugamehq.com/'+(language==='en'?'':language.toLowerCase()+'/')+'games/valley-mail-bridge/'
+ $('brand').href=remote?destination:neighbor('detail.html')
+ $('brand').target=embedded?'_blank':'_self'
+ $('brand').textContent=embedded?'EduGameHQ':t('back')+' · EduGameHQ'
+}
+for(const k in names)$('lang').add(new Option(names[k],k))
+localize()
+$('lang').onchange=()=>{
+ const next=$('lang').value
+ if(!Object.hasOwn(names,next)||next===language)return
+ language=next
+ const here=new URL(location.href)
+ here.searchParams.set('lang',language)
+ try{history.replaceState(history.state,'',here.href)}catch{}
+ localize()
+ refreshLanguage()
+}
+addEventListener('pageshow',()=>{$('lang').value=language})
+
+const shortLoads=['11111','22222','33111','11133']
+const longLoads=['2222222','3322222','2222233','2233322','3311133','2322222','2222232']
+const trips=longLoads.slice(1)
+function sample(load,piers,i){
+ if(!Number.isInteger(i)||i<1||i>load.length)throw RangeError()
+ const anchors=[0,...piers,load.length+1]
+ const l=Math.max(...anchors.filter(x=>x<=i))
+ const r=Math.min(...anchors.filter(x=>x>=i))
+ const w=Number(load[i-1]), b=w*(i-l)*(r-i)
+ const pass=b<=4
+ const delta=pass && i<load.length ? Number(load[i])-w : 0
+ return {i,w,l,r,b,pass,delta}
+}
+function changes(first,last){return first.filter(x=>!last.includes(x)).length}
+
+// All scenery uses the same physical coordinates, even in RTL.
+const series=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const ink='#193d49'
+const line=(d,c,w,extra='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" '+extra+'/>'
+const tree=(x,y,s,c)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><path fill="#835744" d="M-3 0h6v-35h-6z"/><path fill="'+c+'" d="M0-95L-18-54h8l-16 26h9l-14 17h62L17-28h8L10-54h8Z"/><path fill="#133e53" opacity=".18" d="M0-95V-11h31L17-28h8L10-54h8Z"/></g>'
+const landscape=`<defs>
+<linearGradient id="air" x2="0" y2="1"><stop stop-color="#84d8e7"/><stop offset=".56" stop-color="#fff5ce"/></linearGradient>
+<linearGradient id="river" x2="0" y2="1"><stop stop-color="#90e8de"/><stop offset="1" stop-color="#318eaa"/></linearGradient>
+<path id="cloud" d="M0 0q-1-18 25-15q14-39 54-15q24-4 26 15q34-2 32 15Z" fill="#fffdf1"/>
+<g id="bag" stroke="#692f28" stroke-width="2.5" fill="#ffd769"><path d="M-5-25l-4-8h18l-4 8Q25 1 6 0H-6Q-25 1-5-25Z"/><path d="M-6-24H6" stroke-width="4"/><path fill="white" stroke-width="1.5" d="M-9-16H9V-5H-9Z M-9-16l9 7 9-7"/></g>
+<g id="tire"><circle r="12" fill="#203b49"/><circle r="6.5" fill="#fff7da"/><circle r="3" fill="#bc7956"/></g>
+</defs>
+<rect width="800" height="390" fill="url(#air)"/>
+<circle cx="604" cy="72" r="59" fill="#fff7bc" opacity=".52"/><circle cx="604" cy="72" r="43" fill="#ffe593"/>
+<use href="#cloud" x="80" y="62"/><use href="#cloud" transform="translate(553 96) scale(.68)"/><use href="#cloud" transform="translate(315 39) scale(.57)"/>
+<path fill="#95c4c2" d="M0 137L91 79l56 39L251 36Q265 24 276 37L408 145l82-65 101 80L713 43l87 59v160H0Z"/>
+<path fill="#f8fff0" d="M193 82l58-46Q265 24 276 37l56 46-49-19-14 13-19-17-22 21-7-7Z M657 97l56-54 64 44-53-15-12 12-12-10Z"/>
+<path fill="#69b7a2" d="M0 72Q138 84 274 194Q465 70 560 120L800 184V325H0Z"/>
+<path fill="#459689" d="M0 124Q102 85 341 269Q607 110 800 121V377H0Z"/>
+<path fill="#2f776d" d="M0 177Q202 206 300 276L431 318Q631 200 800 165V390H0Z"/>
+<path fill="url(#river)" d="M0 314Q400 281 800 314V390H0Z"/>
+`+series(39,i=>line('M'+(i*197%782)+' '+(313+i*37%76)+'h'+(9+i*41%44),'#ebffef',3,'opacity=".58"'))+
+series(26,i=>tree(i%2?800-i*7:i*7,305+i%3*7,.55+i%6*.13,i%2?'#235f62':'#276667'))+
+tree(14,146,1.32,'#277668')+tree(102,148,.68,'#377e71')+tree(779,144,1.18,'#186064')+
+`<path fill="#905a4f" d="M0 144H65L57 236 68 266 50 335H0Z M800 144H735L744 223 731 263 750 335H800Z"/>
+<path fill="#c8845d" d="M0 150h57l-7 72-29 40 10 21-11 42H0Z M800 150h-52l7 102 24 37-6 34h27Z"/>
+<path fill="#8abc57" d="M0 140h76v21l-14 15-13-9-27 18-22-9Z M800 140h-76v19l16 25 11-17 22 8 27-7Z"/>
+<path stroke="#593832" stroke-width="6" d="M724 147V87"/><path fill="#f66644" d="M720 81l-49-10 9 15-13 9 53 5Z"/>
+<rect x="699" y="106" width="47" height="31" rx="6" fill="#f65237" stroke="#5f3333" stroke-width="4"/><path d="M708 116h29" stroke="#462935" stroke-width="5"/>
+<path d="M403 63q8-4 15 6q6-11 16-10m12-13q6-3 11 4q4-9 11-7" fill="none" stroke="#35737b" stroke-width="3"/>
+<g id="rock"><path fill="#125660" d="M0 390v-59q5-31 36-4 37-25 49 13 42-12 60 50Z"/><path fill="#86ba56" d="M31 390q-44-60 17-19-16-55 11-23l8 23q47-45 17 19Z"/><circle cx="17" cy="352" r="7" fill="#ffbb4d"/><circle cx="111" cy="375" r="7" fill="#fff4bb"/></g><use href="#rock" transform="translate(800 0) scale(-1 1)"/>`
+const cab=`<g stroke="#632e2c" stroke-width="3" stroke-linejoin="round">
+<path fill="#ee5030" d="M-55-32H2V-64Q3-70 9-70H32Q40-70 45-46L55-39V-13H-55Z"/>
+<path fill="#a4eced" d="M10-62H31L38-43H10Z"/>
+<path fill="#ffe595" d="M18-43q-5-15 5-16q10-2 9 9l6 3-8 4Z" stroke-width="2"/>
+<circle cx="27" cy="-54" r="1"/><path stroke="#fff5ca" stroke-width="5" d="M-52-25H50"/>
+<path stroke="#193d49" stroke-width="6" d="M-56-13H55"/>
+<rect x="47" y="-36" width="10" height="10" rx="3" fill="#fff7c9"/>
+<path fill="#ffcf52" d="M0-70h39q-3-9-14-9H9Z"/>
+</g>`
+function bend(p,x){
+ if(!p?.b||x<=p.l||x>=p.r)return 0
+ const u=x<=p.i?(x-p.l)/(p.i-p.l):(p.r-x)/(p.r-p.i)
+ return p.b*u*u*(3-2*u)
+}
+function scene(s,phase=0){
+ const n=s.load.length+1, dx=672/n,X=i=>64+i*dx,Y=b=>150+11*b
+ const a=s.trace.at(-1),start=a?.i||0, end=start+1
+ const landing=s.phase==='land', atGap=s.phase==='gap'
+ const t=landing?1:atGap&&!phase?.5:phase
+ const x=start+t, cx=X(x)
+ // Interpolate shapes only. No future outcome enters UI or persistence.
+ const peek=t>0&&end<n&&t>.5?sample(s.load,s.piers,end):null
+ const height=u=>Y(t<=.5?bend(a,u)*(1-2*t):bend(peek,u)*(2*t-1))
+ const curve=(f,l,r,m)=>series(m+1,j=>{const u=l+(r-l)*j/m;return (j?'L':'M')+X(u).toFixed(2)+' '+f(u).toFixed(2)})
+ const d=curve(height,0,n,n*28)
+ const old=!t&&a?s.prev[a.i-1]:null
+ let out=series(n-1,j=>{
+  const xx=X(j+1)
+  return line('M'+xx+' 151V329','#faf8d8',2,'opacity=".62" stroke-dasharray="5 9"')+
+  (s.piers.includes(j+1)?`<g transform="translate(${xx} 150)" stroke="#254455" stroke-width="4">
+  <ellipse cy="184" rx="39" ry="7" fill="#1d748d" stroke="none"/>
+  <path fill="#f0cd96" d="M-13 7H13L22 176H-22Z"/><path fill="#bf8458" stroke="none" d="M3 7H13L22 176H8Z"/>
+  <path d="M-14 56H14M-16 105H16M-19 146H19"/><rect x="-26" y="1" width="52" height="18" rx="4" fill="#ffbd41"/>
+  <rect y="164" x="-29" width="58" height="18" rx="4" fill="#ed9a46"/></g>`:'')
+ })
+ const box=$('slots').clientWidth
+ const width=Math.min(box,Math.max(45*(n-1)-1,box*.84*(n-1)/n))
+ out+=series(n-1,j=>line('M'+X(j+1)+' 337L'+(400+800*width/box*((j+.5)/(n-1)-.5))+' 390','#fff9cf',3,'opacity=".8" stroke-dasharray="6 5"'))
+ out+=line('M48 194H752','#fffbd8',8)+line('M48 194H752','#8a3230',4,'stroke-dasharray="16 6"')
+ out+=series(2,j=>'<g transform="translate('+(j?753:47)+' 150)"><rect x="-17" width="34" height="149" rx="7" fill="#fff7df"/>'+series(13,k=>line('M-10 '+(k*11)+'h'+(k%4?11:21),k===4?'#ae2e2a':ink,k===4?6:3))+'</g>')
+ out+=line(d,ink,15)+line(d,'#f0a753',8)+line(d,'#ffe1a4',4,'stroke-dasharray="2 12"')
+ if(old){
+  const g=curve(u=>Y(bend(old,u)),old.i-.67,old.i+.67,40)
+  out+=line(g,'white',10,'stroke-dasharray="12 8"')+line(g,'#622c68',5,'stroke-dasharray="12 8"')
+ }
+ const w=(a?.w||Number(s.load[0]))+(t>=.5?(a?.delta||0):0)
+ const wheel=x=>{
+  let y=Infinity
+  for(let d=-19;d<=19;d++)y=Math.min(y,height(x+d/dx)-Math.sqrt(19.5**2-d*d))
+  return y
+ }
+ // Twin independent axles follow the deck. Cab rests on their centers.
+ const y1=wheel(x-33/dx),y2=wheel(x+33/dx)
+ const angle=Math.atan2(y2-y1,66)*180/Math.PI
+ out+='<g transform="translate('+cx+' '+((y1+y2)/2+12)+') rotate('+angle+' 0 -12)">'+cab+
+ series(w-1,j=>'<use href="#bag" x="'+(-42+j*28)+'" y="-32"/>')+'</g>'+
+ '<use href="#tire" x="'+(cx-33)+'" y="'+y1+'"/><use href="#tire" x="'+(cx+33)+'" y="'+y2+'"/>'
+ if(a?.delta&&t>=.36&&t<=.64)out+='<use href="#bag" x="'+cx+'" y="48"/>'+line('M'+(cx+28)+' 15v33m-10 '+(a.delta>0?-10:-13)+'l10 '+(a.delta>0?10:-10)+' 10 '+(a.delta>0?-10:10),ink,4)
+ if(landing)out+='<path fill="#fffdf2" stroke="#a0482c" stroke-width="4" d="M675 28h58v38h-58Z M675 28l29 23 29-23Z"/>'
+ return out
+}
+
+const key='ehq.valley.v1',uid=()=>crypto.getRandomValues(new Uint32Array(3)).join('-'),page=uid()
+const limited=matchMedia('(prefers-reduced-motion:reduce)').matches
+const loads={short:shortLoads,long:longLoads,pair:trips}
+function fresh(mode='short',route=loads[mode][0],step=limited){
+ return {round:uid(),rev:0,run:0,mode,route,load:mode==='pair'?longLoads[0]:route,first:null,
+ piers:mode==='short'?[null]:[null,null],undo:[],phase:'build',step,owner:null,trace:[],prev:[],receipt:null}
+}
+let state=fresh(),picked=null,frame=0,store=null,busy=false
+const stamp=s=>[s.round,s.rev,s.run].join('/')
+const driving=s=>s.phase==='road'||s.phase==='gap'
+const ended=s=>s.phase==='stop'||s.phase==='land'
+function offline(){
+ store=null
+ $('notice').hidden=false
+ $('notice').textContent=t(embedded?'temp':'local')
+}
+function read(){
+ if(!store)return null
+ try{
+  const r=JSON.parse(store.getItem(key))
+  if(!r)return null
+  if(!Object.hasOwn(loads,r.mode)||!loads[r.mode].includes(r.route)||![...shortLoads,...longLoads].includes(r.load)
+    ||![r.piers,r.trace,r.prev,r.undo].every(Array.isArray)||!r.round||!Number.isInteger(r.rev)||!Number.isInteger(r.run))throw Error()
+  return r
+ }catch{offline();return null}
+}
+if(!embedded){
+ try{if(navigator.locks)store=localStorage}catch{}
+ const saved=read()
+ if(saved)state=saved
+}
+if(!store)offline()
+function adopt(s){
+ cancelAnimationFrame(frame)
+ picked=null
+ state=s
+ paint()
+ animate()
+}
+function sync(){
+ const current=read()
+ if(current&&stamp(current)!==stamp(state))adopt(current)
+}
+if(store){
+ addEventListener('storage',e=>{if(e.key===key)sync()})
+ addEventListener('pageshow',sync)
+}
+// All edits and each reached road or unloading position are separate transactions.
+function transact(edit,version=stamp(state)){
+ if(busy||version!==stamp(state))return
+ busy=true
+ function apply(){
+  busy=false
+  const current=read()
+  if(current&&stamp(current)!==stamp(state)){adopt(current);return}
+  if(stamp(state)!==version)return
+  const draft=structuredClone(state)
+  if(edit(draft)===false)return
+  draft.rev=state.rev+1
+  if(store)try{store.setItem(key,JSON.stringify(draft))}catch{offline()}
+  adopt(draft)
+ }
+ if(store)navigator.locks.request(key,apply).catch(err=>{if(!busy)throw err;offline();apply()})
+ else apply()
+}
+function advance(s){
+ const a=s.trace.at(-1)
+ if(s.phase!=='gap'&&a?.delta){s.phase='gap';return}
+ if(s.trace.length===s.load.length){
+  s.phase='land'
+  s.receipt=s.round+'/'+s.run
+  s.owner=null
+  return
+ }
+ const point=sample(s.load,s.piers,s.trace.length+1)
+ s.trace.push(point)
+ s.phase=point.pass?'road':'stop'
+ if(!point.pass)s.owner=null
+}
+function animate(){
+ if(!driving(state)||state.step||state.owner!==page)return
+ const version=stamp(state),fromGap=state.phase==='gap',toGap=!fromGap&&state.trace.at(-1)?.delta
+ const hold=state.trace.length?fromGap?760:990:150, duration=limited?0:fromGap||toGap?430:860
+ const start=performance.now()+hold
+ function tick(now){
+  if(stamp(state)!==version)return
+  if(now>=start+duration){transact(advance,version);return}
+  if(now>=start){
+   const u=(now-start)/duration
+   const f=u*u*(3-2*u)
+   $('motion').innerHTML=scene(state,fromGap?.5+f*.5:toGap?f*.5:f)
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+}
+function rebuild(s){
+ if(s.trace.length)s.prev=s.trace
+ s.trace=[]
+ s.phase='build'
+ s.receipt=null
+}
+function place(p,i){
+ if(driving(state)||p==null||state.piers.includes(i)||i<1||i>state.load.length)return
+ transact(s=>{
+  rebuild(s)
+  s.undo.push(s.piers.slice())
+  s.undo=s.undo.slice(-80)
+  s.piers[p]=i
+ })
+}
+function start(s){
+ if(driving(s)||s.piers.includes(null))return false
+ rebuild(s)
+ s.run++
+ s.phase='road'
+ s.owner=page
+ if(s.step)advance(s)
+}
+function choose(p){
+ picked=picked===p?null:p
+ paint()
+}
+function act(el){
+ if(!el||el.disabled||busy)return
+ const id=el.id
+ if(driving(state)){
+  if(id==='advance')transact(s=>{if(s.step)advance(s);else s.owner=s.owner===page?null:page})
+  return
+ }
+ if(id==='run')transact(start)
+ if(id==='step')transact(s=>{s.step=!s.step})
+ if(id==='second'&&state.first===null&&state.phase==='land'&&state.mode==='pair')transact(s=>{
+  const first=s.piers.slice()
+  Object.assign(s,fresh('pair',s.route,s.step),{load:s.route,first,piers:first.slice()})
+ })
+ if(id==='undo'&&state.undo.length)transact(s=>{rebuild(s);s.piers=s.undo.pop()})
+ if(id==='new')transact(s=>Object.assign(s,fresh(s.mode,s.route,s.step)))
+ if(el.classList.contains('piece'))choose(+id[1])
+ if(el.dataset.slot){
+  const i=Number(el.dataset.slot),p=state.piers.indexOf(i)
+  if(p>=0){if(picked===null||picked===p)choose(p)}
+  else place(picked,i)
+ }
+}
+function refreshLanguage(){
+ $('mode').replaceChildren(...Object.keys(loads).map(k=>new Option(k==='pair'?t(k):t(k)+' · '+t('free'),k)))
+ $('mode').ariaLabel=t('free')+' / '+t('pair')
+ if(!store)$('notice').textContent=t(embedded?'temp':'local')
+ paint(true)
+}
+$('mode').onchange=()=>{
+ const mode=$('mode').value
+ if(!driving(state)&&Object.hasOwn(loads,mode))transact(s=>Object.assign(s,fresh(mode,undefined,s.step)))
+}
+$('route').onchange=()=>{
+ const route=$('route').value
+ if(!driving(state)&&loads[state.mode].includes(route))transact(s=>{
+  const piers=s.piers.slice()
+  Object.assign(s,fresh(s.mode,route,s.step))
+  if(s.mode!=='pair')s.piers=piers
+ })
+}
+$('valley').innerHTML=landscape+'<g id="motion"></g>'
+for(let j=0;j<2;j++){
+ const el=$('p'+j)
+ el.innerHTML='<svg viewBox="0 0 32 36" aria-hidden="true"><path fill="#ed9552" stroke="#5d3725" stroke-width="2.5" d="M3 2h26v7h-6l3 18h3v7H3v-7h3L9 9H3Z M9 9h14M7 19h18M6 27h20"/></svg>'
+}
+function status(s){
+ const a=s.trace.at(-1)
+ if(picked!==null)return [t('move')]
+ if(s.phase==='land')return ['✉ '+t('sent')]
+ if(s.phase==='gap')return [t(a.delta>0?'add':'drop',{n:Math.abs(a.delta)})]
+ if(!a)return [t(driving(s)?'drive':s.piers.includes(null)?'pick':'ready')]
+ const old=s.prev[a.i-1]
+ return [t('read',a),[a.b?t('between',a):t('support'),t(!a.pass?'stop':a.b===4?'touch':'safe'),old?t('old',old):''].filter(Boolean).join(' · ')]
+}
+function paint(keepScene=false){
+ const s=state,locked=driving(s),pair=s.mode==='pair',count=s.load.length
+ $('mode').value=s.mode
+ if($('route').dataset.mode!==s.mode){
+  $('route').replaceChildren(...loads[s.mode].map(load=>new Option(load,load)))
+  $('route').dataset.mode=s.mode
+ }
+ $('route').ariaLabel=pair?t('trip',{n:2})+' '+t('route'):t('route')
+ $('route').value=s.route
+ for(const id of ['mode','route','new','step'])$(id).disabled=locked
+ $('step').ariaPressed=String(s.step)
+ $('captionText').textContent=t('load')+' → '+(pair?t('trip',{n:s.first?2:1}):'')
+ document.querySelector('main').style.setProperty('--inset',count===5?'15%':'13.25%')
+ $('slots').style.setProperty('--min',(count===5?112:157)+'px')
+ $('weights').replaceChildren(...(pair?[longLoads[0],s.route]:[s.load]).map((load,k)=>{
+  const band=document.createElement('div')
+  band.className='band'+(load===s.load?' current':'')
+  if(pair)band.dataset.n=k+1
+  band.role='group'
+  band.ariaLabel=pair?t('trip',{n:k+1}):t('load')
+  for(let i=1;i<=count;i++){
+   const item=document.createElement('span')
+   item.role='img'
+   item.ariaLabel=t('load')+' '+i+' · '+load[i-1]
+   item.innerHTML=series(+load[i-1],()=>'<i></i>')
+   if(load===s.load&&s.trace.length===i&&s.phase!=='land'&&s.phase!=='gap')item.className='here'
+   band.append(item)
+  }
+  return band
+ }))
+ if(!keepScene)$('motion').innerHTML=scene(s)
+ const slots=$('slots')
+ if(slots.children.length!==count){
+  slots.style.gridTemplateColumns='repeat('+count+',minmax(44px,1fr))'
+  slots.innerHTML=series(count,j=>'<button data-slot="'+(j+1)+'"></button>')
+ }
+ for(const el of slots.children){
+  const i=+el.dataset.slot,p=s.piers.indexOf(i)
+  el.disabled=locked
+  el.className=p<0?'':'filled'
+  el.textContent=(p<0?'':'⚑ ')+i
+  el.ariaLabel=t(p<0?'slot':'occupied',{i})
+  el.toggleAttribute('data-picked',picked===p)
+  el.ariaPressed=String(picked===p)
+ }
+ for(let p=0;p<2;p++){
+  const el=$('p'+p)
+  el.hidden=p>=s.piers.length
+  el.disabled=locked
+  el.classList.toggle('first',!limited&&s.run===0&&p===0&&!s.piers[0]&&picked===null)
+  el.toggleAttribute('data-picked',picked===p)
+  el.ariaPressed=String(picked===p)
+  const text=s.piers[p]?t('occupied',{i:s.piers[p]}):t('pier')+(s.piers.length===2?' '+(p+1):'')
+  el.ariaLabel=text
+  el.firstElementChild.nextSibling?.remove()
+  el.append(document.createTextNode(s.piers[p]?' '+s.piers[p]:text))
+ }
+ $('undo').disabled=locked||!s.undo.length
+ $('run').disabled=locked||s.piers.includes(null)
+ $('run').textContent='▶ '+t(ended(s)?'retry':'test')
+ $('run').hidden=false
+ $('advance').hidden=!locked
+ $('advance').disabled=!locked
+ $('advance').textContent=t(s.step?'next':s.owner===page?'pause':'resume')
+ $('second').hidden=!(pair&&!s.first&&s.phase==='land')
+ $('second').disabled=$('second').hidden
+ $('goal').textContent=!pair?'':s.first&&s.phase==='land'?t('moves',{n:changes(s.first,s.piers)}):t('goal')
+ $('track').hidden=!s.trace.length
+ $('track').replaceChildren(...s.trace.map(a=>{
+   const point=document.createElement('b')
+   point.textContent=a.b
+   point.role='img'
+   point.ariaLabel=t('read',a)
+   point.className=a.b>4?'over':a.b===4?'edge':''
+   return point
+ }))
+ $('meter').dataset.type=s.phase
+ const [first,more]=status(s)
+ const msg=document.createElement('div')
+ msg.textContent=first
+ if(more){const extra=document.createElement('small');extra.textContent=more;msg.append(extra)}
+ $('meter').replaceChildren(msg)
+}
+
+// Native activation without a preceding pointer stream remains available to AT.
+const contacts=new Set()
+let press=null,keyboard=null
+function clearDrag(){
+ $('ghost').hidden=true
+ document.querySelector('.aim')?.classList.remove('aim')
+}
+function abort(){
+ clearDrag()
+ contacts.clear()
+ press=keyboard=null
+ if(picked!==null){picked=null;paint()}
+}
+const control='button,#brand,summary'
+const hit=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest(control)
+// Chromium may retarget the compatibility click after an outer frame scroll.
+// Associate it with the released touch, never with its reported click position.
+const released=new Map()
+const starts=new Map()
+function rememberRelease(e){
+ const id=e.pointerId
+ released.set(id,starts.get(id))
+ starts.delete(id)
+ // Some gestures (e.g. drags) produce no compatibility click.
+ if(released.size>16)released.delete(released.keys().next().value)
+}
+addEventListener('click',e=>{
+ if(e.detail===0||e.pointerType!=='touch'||!released.has(e.pointerId))return
+ const start=released.get(e.pointerId)
+ released.delete(e.pointerId)
+ // Leave native select and other ordinary taps alone. A displaced click from
+ // outside must never authorize a button, summary or link.
+ if(!start&&!e.target.closest(control))return
+ e.preventDefault()
+ e.stopImmediatePropagation()
+},true)
+addEventListener('pointerdown',e=>{
+ contacts.add(e.pointerId)
+ const el=hit(e)
+ if(e.pointerType==='touch'){
+  released.delete(e.pointerId)
+  starts.set(e.pointerId,!!el)
+ }
+ if(contacts.size!==1||!e.isPrimary||e.button!==0||!el||el.disabled||busy){
+  press=null;clearDrag();return
+ }
+ const p=el.classList.contains('piece')?+el.id[1]:state.piers.indexOf(+el.dataset.slot)
+ press={el,p,x:e.clientX,y:e.clientY,id:e.pointerId,version:stamp(state)}
+ if(p>=0)el.setPointerCapture(e.pointerId)
+},true)
+addEventListener('pointermove',e=>{
+ const d=press
+ if(!d||d.up||d.id!==e.pointerId||d.p<0||d.version!==stamp(state))return
+ if(!d.drag&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return
+ d.drag=true
+ clearDrag()
+ $('ghost').hidden=false
+ Object.assign($('ghost').style,{left:e.clientX+'px',top:e.clientY+'px'})
+ const target=hit(e)
+ if(target?.dataset.slot&&!state.piers.includes(+target.dataset.slot))target.classList.add('aim')
+},true)
+addEventListener('pointercancel',e=>{
+ contacts.delete(e.pointerId)
+ starts.delete(e.pointerId)
+ press=null
+ clearDrag()
+},true)
+addEventListener('pointerup',e=>{
+ if(e.pointerType==='touch')rememberRelease(e)
+ contacts.delete(e.pointerId)
+ clearDrag()
+ const d=press
+ if(!d||d.id!==e.pointerId||d.version!==stamp(state)||contacts.size){press=null;return}
+ const target=hit(e)
+ if(d.drag){
+  press=null
+  if(target?.dataset.slot)place(d.p,+target.dataset.slot)
+ }else if(target!==d.el||d.el.disabled||busy)press=null
+ else if(e.pointerType==='touch'){
+  press=null
+  if(target===$('brand')){
+   if(embedded)window.open(target.href,'_blank','noopener,noreferrer')
+   else location.assign(target.href)
+  }else if(target.matches('summary')){
+   const panel=target.closest('details')
+   panel.open=!panel.open
+  }else act(target)
+ }else d.up=true
+},true)
+// Leaving the frame cancels an unfinished press, not a completed selection.
+addEventListener('blur',()=>{
+ clearDrag()
+ contacts.clear()
+ starts.clear()
+ press=keyboard=null
+})
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){abort();return}
+ const el=e.target.closest('button')
+ if(!el)return
+ if(['ArrowLeft','ArrowRight'].includes(e.key)&&!driving(state)&&(el.dataset.slot||el.classList.contains('piece'))){
+  e.preventDefault()
+  const n=state.load.length,i=+el.dataset.slot||state.piers[picked]||(e.key==='ArrowLeft'?1:0)
+  $('slots').children[(i+(e.key==='ArrowLeft'?-2:0)+n)%n].focus()
+ }
+ if(['Enter',' '].includes(e.key)){
+  if(e.repeat){e.preventDefault();return}
+  keyboard={el,version:stamp(state)}
+ }
+})
+addEventListener('keyup',()=>queueMicrotask(()=>keyboard=null))
+addEventListener('click',e=>{
+ const el=e.target.closest('button')
+ if(!el||el.disabled)return
+ if(e.detail!==0){
+  const d=press;press=null
+  if(!d?.up||d.el!==el||d.version!==stamp(state))return
+ }else if(keyboard&&(keyboard.el!==el||keyboard.version!==stamp(state)))return
+ if(el.id==='run'&&e.detail>1&&priorRun===stamp(state))return
+ const started=el.id==='run'
+ act(el)
+ if(started)priorRun=[state.round,state.rev+(busy?1:0),state.run+(busy?1:0)].join('/')
+})
+let priorRun=null
+refreshLanguage()
+$('motion').innerHTML=scene(state)
+
+</script></html>
