@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>Seed Voyage</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#153e3a;background:#fcf6df;font:600 16px/1.35 ui-rounded,"Avenir Next",system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at top,#fffcf2,transparent),#f4efd8;min-height:100svh;padding:0 8px 12px}
+main{max-width:1140px;margin:auto}
+header,nav,.tools,footer,.pair,#seeds,.modes,.wind,button,a{display:flex;align-items:center;justify-content:center;gap:9px}
+header{height:74px;justify-content:space-between}
+a,button,select{background:#fffdf1;border:1.5px solid #15494033;color:inherit;min-width:44px;min-height:44px;padding:8px;border-radius:15px;font:inherit;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #21463822;text-decoration:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button:hover:enabled,a:hover{border-color:#1b6258}
+button:active:enabled,.lit{transform:translateY(2px);box-shadow:0 0 0 4px #ffb833}
+:focus-visible{outline:4px solid #752bbd;outline-offset:2px;z-index:8}
+button:disabled{opacity:.45;cursor:default}
+svg{width:24px;height:24px;flex:none;display:block}
+h1{margin:0;font:bold clamp(20px,3vw,36px)/1.1 Georgia,serif;letter-spacing:-.03em}
+select{padding:5px;font-size:14px}
+.scene{isolation:isolate;position:relative;height:clamp(360px,calc(100svh - 236px),610px);border-radius:30px;background:#97d7e4;box-shadow:0 5px 0 #6e4937,0 13px 22px #55321624}
+canvas{touch-action:manipulation;width:100%;height:100%;display:block;border-radius:inherit}
+.modes{position:absolute;z-index:1;top:16px;left:16px;gap:2px;background:#fff9e4ed;border-radius:20px;padding:4px}
+.modes button{border:0;box-shadow:none;background:none;padding:7px 11px;font-size:14px}
+button[aria-pressed=true],#next,#resume,#close{background:#15594f;color:#fffdee}
+.wind{position:absolute;inset:3% 0 auto;gap:clamp(6px,1vw,14px);pointer-events:none}
+.flag{display:grid;justify-items:center;gap:5px}
+.flag svg{width:clamp(58px,8vw,94px);height:auto;filter:drop-shadow(0 3px 0 #24494029)}
+.flag.active svg{filter:drop-shadow(0 0 5px #fff)}
+.dots{display:flex;gap:4px}
+.dots i{height:7px;width:7px;border-radius:50%;background:#185348}
+.used{opacity:.53}
+footer{margin-top:22px;justify-content:space-between;position:relative}
+.pair button{min-height:52px;padding:10px 14px;font-size:14px}
+#seeds{position:absolute;left:50%;transform:translateX(-50%);gap:22px}
+#seeds button{padding:6px 20px;min-width:158px;height:76px;border-radius:26px;font-size:19px;border:2px solid #87451b;background:#ffdc91;box-shadow:0 5px #99522b}
+#seeds button:nth-child(2){background:#abe4da;border-color:#116056;box-shadow:0 5px #166054}
+#seeds button.lit{outline:4px solid white;filter:brightness(1.1)}
+#seeds svg{width:54px;height:54px}
+#seeds #wait{min-width:64px;padding:6px;border-color:#99794a;background:#fffdf1;box-shadow:0 5px #ac8d5a}
+#wait svg{max-width:31px}
+#hand{position:absolute;left:var(--finger,50%);top:60%;pointer-events:none;filter:drop-shadow(0 3px 2px #513c1e55);transform:translateX(-50%)}
+#hand svg{width:42px;height:48px}
+@keyframes tap{50%{transform:translate(-50%,-10px) scale(.86)}}
+body:not(.low) #hand{animation:tap .85s ease-in-out .45s 1}
+#feedback{text-align:center;margin:30px 0 0;font-size:16px}
+#past{color:#4b6459;font-size:.9em;margin-top:2px}
+#budget{display:flex;gap:7px;justify-content:center}
+#budget div{display:flex;align-items:center;gap:5px;border:1px solid #98b8a5;background:#e1efdd;border-radius:20px;padding:3px 10px;margin-bottom:4px;font-size:14px}
+#budget div+div{background:#ffe4ab;border-color:#dbaa62;color:#70411c}
+#budget svg{width:18px;height:18px}
+#budget b{display:none}
+.quiet #budget b{display:flex;gap:4px;align-items:center;height:21px}
+.quiet #budget div+div svg{display:none}
+#budget i{display:block;border:2px solid currentColor;width:7px;height:16px;border-radius:3px}
+#budget i.kernel{width:13px;height:18px;transform:rotate(28deg);border-radius:85% 20% 70% 38%}
+#budget i.remaining{background:currentColor}
+.failed #undo,.failed #retry{border:2px solid #945114;background:#ffe4a6;color:#543414}
+@media(max-width:1050px){.failed:not(.quiet) #undo span,.failed:not(.quiet) #retry span{display:inline;font-size:12px}
+.failed .pair{gap:4px}.failed .pair button{gap:3px;padding:5px}}
+.dual .scene{height:clamp(290px,calc(100svh - 261px),570px)}
+.order{display:flex;flex-direction:column;align-items:center;gap:3px}
+.order span{font-size:13px;font-weight:800;background:#ffffffa0;border-radius:16px;padding:1px 8px;color:#15463d}
+.active .order span{background:#164d44;color:#fff}
+.dots i{width:5px;height:5px}
+.active .dots i{background:#673500}
+.flag svg{width:clamp(64px,8vw,94px)}
+.flag.active svg{filter:drop-shadow(0 2px 2px #7f5f1c66)}
+.used{opacity:.42}
+.modes button{padding:6px 8px;gap:4px}
+@media(min-width:1051px) and (max-width:1180px){.modes button{font-size:13px;padding:5px}.modes svg{width:20px}}
+@media(min-width:821px) and (max-width:1050px){.modes button{display:grid;justify-items:center;font-size:12px;padding:5px}.modes button span{display:inline}.modes{top:8px;left:8px}}
+
+#ephemeral{font-size:13px;text-align:center;color:#67421c;line-height:1.35;margin:4px auto}
+#warning{font-size:14px;text-align:center;color:#8e3616}
+dialog{max-width:min(430px,94vw);color:inherit;background:#fffbee;border:0;border-radius:24px;box-shadow:0 15px 45px #0003}
+dialog::backdrop{background:#16383980}
+dialog button{margin:auto;min-width:110px}
+#pause{position:absolute;inset:0;display:grid;place-items:center;background:#183d3c80;border-radius:inherit;z-index:3}
+#resume{padding:16px 28px}
+[hidden],.quiet span,.quiet h1{display:none!important}
+.quiet #status,.quiet #past{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden;margin:0}
+.quiet #language{color:transparent;width:44px;appearance:none;background:radial-gradient(ellipse 6px 12px at center,transparent 60%,#20594b 65% 88%,transparent 95%),linear-gradient(#20594b,#20594b) center/22px 2px no-repeat,radial-gradient(circle,transparent 9px,#20594b 10px 11px,#fffdf1 12px),#fffdf1}
+.quiet option{color:#153e3a}
+@media(max-width:1050px){.pair span,.modes span{display:none}.pair button{padding:9px}.modes button{padding:7px}}
+@media(max-width:820px){
+header{height:auto;min-height:64px;flex-wrap:wrap;gap:5px;padding:7px 0}
+nav,.tools{gap:4px}
+.scene{height:clamp(310px,calc(100svh - 308px),530px);border-radius:20px}
+.modes{width:max-content;white-space:nowrap;top:auto;bottom:3px;left:50%;transform:translateX(-50%);padding:2px;border-radius:17px}
+.modes span{display:inline;font-size:12px}
+.modes button{min-width:max-content}
+footer{flex-wrap:wrap;gap:16px 8px;margin-top:16px}
+#seeds{position:relative;left:auto;transform:none;order:-1;width:100%;gap:12px}
+#seeds button{height:62px;min-width:100px;padding:4px 10px;font-size:16px;gap:3px;border-radius:20px}
+#seeds #wait{min-width:46px}
+#seeds svg{width:42px;height:46px}
+.pair button{min-height:44px}
+#feedback{margin:9px auto;font-size:14px}
+.dual .scene{height:clamp(300px,calc(100svh - 310px),530px)}
+#budget div{font-size:13px;padding:2px 7px}
+.modes button{gap:3px;padding:4px 6px;min-width:44px}
+.flag{gap:3px}
+#hand{top:54%}
+}
+@media(max-width:480px){
+h1{font-size:21px}
+.tools{width:100%;justify-content:space-between}
+header:has(h1:not([hidden])){justify-content:center}
+body:not(.quiet) nav{width:100%;justify-content:flex-start}
+body:not(.quiet) header{display:grid;grid-template-columns:44px 1fr;align-items:center}
+body:not(.quiet) nav{display:contents}
+body:not(.quiet) h1{grid-row:1;grid-column:1/-1}
+body:not(.quiet) #home{grid-row:2}
+body:not(.quiet) .tools{padding:0}
+#language{padding:3px;max-width:74px}
+.quiet .tools{width:auto}
+header{justify-content:space-between!important}
+#seeds button{flex:1;min-width:88px;padding:4px;font-size:14px}
+#seeds #wait{flex:0 0 48px}
+.dual .scene{height:clamp(295px,calc(100svh - 327px),445px)}
+.dual #seeds span{display:none}
+.modes button{padding:3px 5px}
+.modes svg{width:18px;height:20px}
+.order span{font-size:12px;padding:1px 6px}
+#feedback{font-size:13px}
+#past{font-size:12px}
+.scene{height:clamp(290px,calc(100svh - 295px),445px)}
+.quiet .scene{height:clamp(290px,calc(100svh - 240px),445px)}
+}
+@media(max-height:660px) and (min-width:821px){header{height:58px}.scene{height:max(280px,calc(100svh - 182px))}#feedback{margin-top:26px;font-size:14px}}
+/* Keep the stage, sequence, physical controls and trajectory coordinates in LTR. */
+:root[dir=rtl] :is(h1,#feedback,#warning,#ephemeral,dialog,button span,.order span,select){direction:rtl;unicode-bidi:isolate}
+:root[dir=rtl] #budget b{direction:ltr;unicode-bidi:isolate}
+#language{max-width:150px}
+#feedback,#warning,dialog,h1,button span{overflow-wrap:anywhere}
+#budget{flex-wrap:wrap}
+button span,.order span{min-width:0}
+.order span{line-height:1.25;text-align:center}
+#seeds button{max-width:210px}
+@media(max-width:1280px) and (min-width:821px){
+ .modes{max-width:31%;white-space:normal}
+ .modes button{display:grid;justify-items:center;padding:4px;font-size:12px}
+ .pair button{padding-inline:8px;max-width:116px}
+ #seeds{gap:10px}
+ #seeds button{min-width:130px;max-width:157px;font-size:16px}
+}
+@media(max-width:1050px) and (min-width:821px){
+ .pair span{display:none!important}
+ .modes{max-width:29%}
+}
+@media(max-width:820px){
+ .modes{max-width:calc(100% - 6px);white-space:normal}
+ .modes button{min-width:44px;max-width:43%;line-height:1.1}
+ .modes span{hyphens:auto}
+ #seeds button{max-width:none}
+ .flag{min-width:0}
+ .order span{padding-inline:3px}
+}
+@media(max-width:480px){
+ #language{max-width:74px}
+ .tools{min-width:0}
+ .order span{max-width:67px}
+ #seeds span{font-size:13px}
+ .failed .pair{max-width:calc(50% - 4px);flex:1}
+ .failed .pair:last-child{justify-content:flex-end}
+ .failed .pair:first-child{justify-content:flex-start}
+ .failed .pair :is(#retry,#undo){flex:1}
+ .failed .pair button{padding-inline:3px;line-height:1.1}
+ .failed:not(.quiet) .pair :is(#retry,#undo) svg{display:none}
+ .modes{gap:1px}
+ .modes button{padding:3px;gap:2px}
+ .modes span{font-size:11.5px;line-height:1.18}
+}
+#current{display:none}
+:lang(hi) :is(.modes span,.order span,button span,#feedback,dialog){line-height:1.5}
+@media(max-width:480px){
+ .tools{position:relative}
+ #language{width:68px;color:transparent;direction:ltr!important}
+ #language option{color:#153e3a}
+ body:not(.quiet) #current{display:block;position:absolute;right:16px;width:50px;text-align:center;font-size:12px;pointer-events:none;direction:ltr}
+ .order:lang(ar) span{font-size:11px;padding-inline:2px}
+}
+
+</style>
+<main dir="ltr">
+<header><nav><a id="home"></a><h1></h1></nav>
+<div class="tools"><button id="words"></button><button id="mute"></button><button id="motion"></button><button id="help"></button>
+<select id="language"></select><b id="current" aria-hidden="true"></b></div></header>
+<div class="scene">
+<canvas role="img" width="0" height="0"></canvas>
+<div class="wind" role="img"></div>
+<div class="modes"><button id="meadow"></button><button id="challenge"></button><button id="limited"></button></div>
+<div id="pause" hidden><button id="resume"></button></div>
+</div>
+<footer>
+<div class="pair"><button id="undo"></button><button id="replay"></button></div>
+<div id="seeds"><button id="round"></button><button id="tuft"></button><button id="wait"></button><div id="hand"></div></div>
+<div class="pair"><button id="retry"></button><button id="next"></button></div>
+</footer>
+<div id="ephemeral" hidden></div>
+<div id="feedback" role="status"><div id="budget"></div><div id="status"></div><div id="past"></div></div><div id="warning" role="alert"></div>
+<dialog aria-labelledby="helpTitle"><h2 id="helpTitle"></h2><p></p><p></p><p></p><button id="close"></button></dialog>
+<noscript><p lang="en" dir="auto">Enable JavaScript and reopen this file to play.</p><p lang="es" dir="auto">Activa JavaScript y vuelve a abrir este archivo para jugar.</p><p lang="pt-BR" dir="auto">Ative o JavaScript e reabra este arquivo para jogar.</p><p lang="fr" dir="auto">Active JavaScript et rouvre ce fichier pour jouer.</p><p lang="de" dir="auto">Aktiviere JavaScript und öffne diese Datei erneut, um zu spielen.</p><p lang="ja" dir="auto">JavaScript を有効にして開き直してください。</p><p lang="ko" dir="auto">플레이하려면 자바스크립트를 켜고 이 파일을 다시 열어 주세요.</p><p lang="ar" dir="auto">فعّل JavaScript ثم أعد فتح هذا الملف لتلعب.</p><p lang="hi" dir="auto">खेलने के लिए JavaScript चालू करें और यह फ़ाइल फिर खोलें।</p><p lang="zh-Hans" dir="auto">请启用 JavaScript 后重新打开本页。</p><p lang="ru" dir="auto">Чтобы играть, включи JavaScript и открой этот файл заново.</p><p lang="he" dir="auto">כדי לשחק, הפעילו JavaScript ופתחו שוב את הקובץ.</p></noscript>
+</main>
+<script>
+'use strict';
+// Seed Voyage · EHQ-E12-A-R6. Coordinates and scoring are always physical LTR.
+// Never probe either storage API in a frame, even if its origin is shared.
+const embedded=self!==top;
+const $=s=>document.querySelector(s), key='ehq.seed-voyage.R6.1', q=new URLSearchParams(location.search);
+const translations={"en":{"game.title":"Seed Voyage","game.details":"Details","game.pictures":"Pictures only","game.mute":"Mute","game.motion":"Step motion","game.help":"How to play","game.language":"Language","game.meadow":"Meadow","game.twoRings":"Two rings","game.round":"Round","game.tuft":"Tuft","game.wait":"Wait one beat","game.undo":"Undo","game.replay":"Replay","game.retry":"Retry","game.newWind":"New wind","game.resume":"Resume","game.close":"Got it","game.first":"Tap a seed on the plant or a button below. Aim for the gold ring.","game.compare":"Try the other seed in the same wind.","game.objective":"Reach both rings within four beats.","game.won":"Both rings reached!","game.noWind":"No wind left. Undo or retry.","game.flying":"Flying","game.waiting":"Waiting","game.hit":"Hit","game.miss":"Miss","game.left":"left","game.right":"right","game.center":"center","game.wind":"Wind","game.target":"Target","game.landing":"Landing","game.storage":"Saving unavailable. You can still play.","game.damaged":"A damaged save was reset.","game.readFlags":"Read the flags from left to right. Dots show the beat order. Count the arrowheads to see how many spaces the wind moves a seed. Only the first touch counts.","game.samples":"In this game Round flies for one beat and Tuft for two. Tap the plant’s seeds or the buttons below, or use 1 or 2. What if only the second wind changes and blows one space to the left?","game.challenges":"Reach both rings within four beats. In Two seeds, each throw uses one of your two seeds. Only in Two rings and Two seeds, use the hourglass or 3 to wait one beat without using a seed. Undo or retry in the same wind.","phrase.note":"Refreshing or leaving clears your progress.","phrase.again":"Ring already lit","phrase.mode":"Two seeds","phrase.wait":"Waited one beat","phrase.past":"Earlier landings","phrase.out":"No seeds left. Undo or retry.","phrase.next":"Next","phrase.need":{"1":"{n} ring left","2":"{n} rings left"},"phrase.beat":{"1":"Beat {n}","2":"Beat {n}","3":"Beat {n}","4":"Beat {n}"},"phrase.steps":{"1":"{n} space","2":"{n} spaces","3":"{n} spaces","4":"{n} spaces"},"phrase.left":{"0":"{n} beats left","1":"{n} beat left","2":"{n} beats left","3":"{n} beats left","4":"{n} beats left"},"phrase.seeds":{"0":"{n} seeds left","1":"{n} seed left","2":"{n} seeds left"},"locale.selfName":"English","compose.position":"{direction} {distance}","compose.windBeat":"{beat} {position}","compose.windLabel":"Wind {beats}","compose.targetLabel":"Target {positions}","compose.landingLabel":"{seed} Landing {position}","compose.landingFeedback":"{seed} Landing {position} {outcome}","compose.earlierLandings":"Earlier landings · {landings}","compose.nextWind":"Next · {beat} {position}","compose.comparison":"{seed} {position}{mark}"},"es":{"game.title":"Viaje de una semilla","game.details":"Detalles","game.pictures":"Solo imágenes","game.mute":"Silenciar","game.motion":"Movimiento paso a paso","game.help":"Cómo jugar","game.language":"Idioma","game.meadow":"Pradera","game.twoRings":"Dos aros","game.round":"Redonda","game.tuft":"Peluda","game.wait":"Esperar un turno","game.undo":"Deshacer","game.replay":"Repetir vuelo","game.retry":"Reintentar","game.newWind":"Nuevo viento","game.resume":"Continuar","game.close":"Entendido","game.first":"Toca una semilla de la planta o un botón de abajo. Apunta al aro dorado.","game.compare":"Prueba la otra semilla con el mismo viento.","game.objective":"Llega a los dos aros en cuatro turnos o menos.","game.won":"¡Llegaste a los dos aros!","game.noWind":"Se acabó el viento. Deshaz un paso o vuelve a intentarlo.","game.flying":"Volando","game.waiting":"Esperando","game.hit":"Dentro del aro","game.miss":"Fuera del aro","game.left":"izquierda","game.right":"derecha","game.center":"centro","game.wind":"Viento","game.target":"Objetivo","game.landing":"Punto de caída","game.storage":"No se puede guardar. Puedes seguir jugando.","game.damaged":"Se reinició la partida porque los datos guardados estaban dañados.","game.readFlags":"Lee las banderas de izquierda a derecha. Los puntos indican el orden de los turnos. Cuenta las puntas de flecha para saber cuántas casillas mueve el viento a la semilla. Solo cuenta el primer contacto con el suelo.","game.samples":"En este juego, la semilla redonda vuela un turno y la peluda, dos. Toca una semilla de la planta o un botón de abajo, o pulsa 1 o 2. ¿Qué pasa si solo cambia el segundo viento y sopla una casilla a la izquierda?","game.challenges":"Llega a los dos aros en cuatro turnos o menos. En «Dos semillas», cada lanzamiento gasta una de tus dos semillas. Solo en «Dos aros» y «Dos semillas» puedes tocar el reloj de arena o pulsar 3 para esperar un turno sin gastar semillas. Puedes deshacer un paso o volver a intentarlo con el mismo viento.","phrase.note":"Si recargas la página o sales, perderás el progreso.","phrase.again":"Ese aro ya está iluminado","phrase.mode":"Dos semillas","phrase.wait":"Esperaste un turno","phrase.past":"Caídas anteriores","phrase.out":"No quedan semillas. Deshaz un paso o vuelve a intentarlo.","phrase.next":"Siguiente","phrase.need":{"1":"Falta {n} aro","2":"Faltan {n} aros"},"phrase.beat":{"1":"Turno {n}","2":"Turno {n}","3":"Turno {n}","4":"Turno {n}"},"phrase.steps":{"1":"{n} casilla","2":"{n} casillas","3":"{n} casillas","4":"{n} casillas"},"phrase.left":{"0":"Quedan {n} turnos","1":"Queda {n} turno","2":"Quedan {n} turnos","3":"Quedan {n} turnos","4":"Quedan {n} turnos"},"phrase.seeds":{"0":"Quedan {n} semillas","1":"Queda {n} semilla","2":"Quedan {n} semillas"},"locale.selfName":"Español","compose.position":"{distance} a la {direction}","compose.windBeat":"{beat}: {position}","compose.windLabel":"Viento: {beats}","compose.targetLabel":"Objetivos: {positions}","compose.landingLabel":"{seed}: caída {position}","compose.landingFeedback":"{seed}: caída {position}. {outcome}","compose.earlierLandings":"Caídas anteriores: {landings}","compose.nextWind":"Siguiente viento: {beat}, {position}","compose.comparison":"{seed}: {position}{mark}"},"pt-BR":{"game.title":"Viagem da Semente","game.details":"Detalhes","game.pictures":"Só imagens","game.mute":"Silenciar","game.motion":"Movimento em etapas","game.help":"Como jogar","game.language":"Idioma","game.meadow":"Campo","game.twoRings":"Dois aros","game.round":"Redonda","game.tuft":"Felpuda","game.wait":"Esperar um turno","game.undo":"Desfazer","game.replay":"Rever voo","game.retry":"Tentar de novo","game.newWind":"Novo vento","game.resume":"Continuar","game.close":"Entendi","game.first":"Toque em uma semente da planta ou em um botão abaixo. Mire no aro dourado.","game.compare":"Teste a outra semente com o mesmo vento.","game.objective":"Chegue aos dois aros em até quatro turnos.","game.won":"Você chegou aos dois aros!","game.noWind":"O vento acabou. Desfaça um passo ou tente de novo.","game.flying":"Voando","game.waiting":"Esperando","game.hit":"Dentro do aro","game.miss":"Fora do aro","game.left":"esquerda","game.right":"direita","game.center":"centro","game.wind":"Vento","game.target":"Alvo","game.landing":"Local da queda","game.storage":"Não foi possível salvar. Você pode continuar jogando.","game.damaged":"O jogo recomeçou porque os dados salvos estavam danificados.","game.readFlags":"Leia as bandeiras da esquerda para a direita. Os pontos mostram a ordem dos turnos. Conte as pontas das setas para saber quantas casas o vento move a semente. Só conta o primeiro toque no chão.","game.samples":"Neste jogo, a semente redonda voa por um turno e a felpuda, por dois. Toque em uma semente da planta ou em um botão abaixo, ou aperte 1 ou 2. O que acontece se só o segundo vento mudar e soprar uma casa para a esquerda?","game.challenges":"Chegue aos dois aros em até quatro turnos. Em «Duas sementes», cada lançamento gasta uma das duas sementes. Só em «Dois aros» e «Duas sementes» você pode tocar na ampulheta ou apertar 3 para esperar um turno sem gastar semente. Dá para desfazer um passo ou tentar de novo com o mesmo vento.","phrase.note":"Se recarregar ou sair da página, você perde o progresso.","phrase.again":"Esse aro já está aceso","phrase.mode":"Duas sementes","phrase.wait":"Você esperou um turno","phrase.past":"Quedas anteriores","phrase.out":"As sementes acabaram. Desfaça um passo ou tente de novo.","phrase.next":"Próximo","phrase.need":{"1":"Falta {n} aro","2":"Faltam {n} aros"},"phrase.beat":{"1":"Turno {n}","2":"Turno {n}","3":"Turno {n}","4":"Turno {n}"},"phrase.steps":{"1":"{n} casa","2":"{n} casas","3":"{n} casas","4":"{n} casas"},"phrase.left":{"0":"Restam {n} turnos","1":"Resta {n} turno","2":"Restam {n} turnos","3":"Restam {n} turnos","4":"Restam {n} turnos"},"phrase.seeds":{"0":"Restam {n} sementes","1":"Resta {n} semente","2":"Restam {n} sementes"},"locale.selfName":"Português (Brasil)","compose.position":"{distance} à {direction}","compose.windBeat":"{beat}: {position}","compose.windLabel":"Vento: {beats}","compose.targetLabel":"Alvos: {positions}","compose.landingLabel":"{seed}: caiu {position}","compose.landingFeedback":"{seed}: caiu {position}. {outcome}","compose.earlierLandings":"Quedas anteriores: {landings}","compose.nextWind":"Próximo vento: {beat}, {position}","compose.comparison":"{seed}: {position}{mark}"},"fr":{"game.title":"Le voyage d’une graine","game.details":"Détails","game.pictures":"Images seules","game.mute":"Couper le son","game.motion":"Animation par étapes","game.help":"Comment jouer","game.language":"Langue","game.meadow":"Prairie","game.twoRings":"Deux anneaux","game.round":"Ronde","game.tuft":"Duveteuse","game.wait":"Attendre un temps","game.undo":"Annuler","game.replay":"Revoir le vol","game.retry":"Réessayer","game.newWind":"Nouveau vent","game.resume":"Continuer","game.close":"Compris","game.first":"Touche une graine sur la plante ou un bouton en bas. Vise l’anneau doré.","game.compare":"Essaie l’autre graine avec le même vent.","game.objective":"Atteins les deux anneaux en quatre temps au plus.","game.won":"Tu as atteint les deux anneaux !","game.noWind":"Il n’y a plus de vent. Annule un coup ou réessaie.","game.flying":"En vol","game.waiting":"En attente","game.hit":"Dans l’anneau","game.miss":"Hors de l’anneau","game.left":"gauche","game.right":"droite","game.center":"centre","game.wind":"Vent","game.target":"Cible","game.landing":"Point de chute","game.storage":"Impossible de sauvegarder. Tu peux continuer à jouer.","game.damaged":"La partie a redémarré parce que la sauvegarde était endommagée.","game.readFlags":"Lis les drapeaux de gauche à droite. Les points donnent l’ordre des temps. Compte les pointes de flèche pour savoir de combien de cases le vent déplace la graine. Seul le premier contact avec le sol compte.","game.samples":"Dans ce jeu, la graine ronde vole un temps et la duveteuse, deux. Touche une graine sur la plante ou un bouton en bas, ou appuie sur 1 ou 2. Et si seul le deuxième vent changeait, en soufflant d’une case vers la gauche ?","game.challenges":"Atteins les deux anneaux en quatre temps au plus. Dans « Deux graines », chaque lancer utilise l’une de tes deux graines. Dans « Deux anneaux » et « Deux graines », touche le sablier ou appuie sur 3 pour attendre un temps sans utiliser de graine. Tu peux annuler un coup ou réessayer avec le même vent.","phrase.note":"Si tu actualises ou quittes la page, tu perdras ta progression.","phrase.again":"Cet anneau est déjà allumé","phrase.mode":"Deux graines","phrase.wait":"Tu as attendu un temps","phrase.past":"Chutes précédentes","phrase.out":"Il n’y a plus de graines. Annule un coup ou réessaie.","phrase.next":"Suivant","phrase.need":{"1":"Il reste {n} anneau","2":"Il reste {n} anneaux"},"phrase.beat":{"1":"Temps {n}","2":"Temps {n}","3":"Temps {n}","4":"Temps {n}"},"phrase.steps":{"1":"{n} case","2":"{n} cases","3":"{n} cases","4":"{n} cases"},"phrase.left":{"0":"Il reste {n} temps","1":"Il reste {n} temps","2":"Il reste {n} temps","3":"Il reste {n} temps","4":"Il reste {n} temps"},"phrase.seeds":{"0":"Il ne reste aucune graine","1":"Il reste {n} graine","2":"Il reste {n} graines"},"locale.selfName":"Français","compose.position":"{distance} à {direction}","compose.windBeat":"{beat} : {position}","compose.windLabel":"Vent : {beats}","compose.targetLabel":"Cibles : {positions}","compose.landingLabel":"{seed} : chute {position}","compose.landingFeedback":"{seed} : chute {position}. {outcome}","compose.earlierLandings":"Chutes précédentes : {landings}","compose.nextWind":"Vent suivant : {beat}, {position}","compose.comparison":"{seed} : {position}{mark}"},"de":{"game.title":"Die Reise eines Samens","game.details":"Details","game.pictures":"Nur Bilder","game.mute":"Ton aus","game.motion":"Bewegung in Schritten","game.help":"So geht’s","game.language":"Sprache","game.meadow":"Wiese","game.twoRings":"Zwei Ringe","game.round":"Rund","game.tuft":"Flaumig","game.wait":"Einen Takt warten","game.undo":"Rückgängig","game.replay":"Flug wiederholen","game.retry":"Erneut versuchen","game.newWind":"Neuer Wind","game.resume":"Weiter","game.close":"Verstanden","game.first":"Tippe auf einen Samen an der Pflanze oder auf eine Taste unten. Ziele auf den goldenen Ring.","game.compare":"Probiere den anderen Samen bei gleichem Wind.","game.objective":"Erreiche beide Ringe in höchstens vier Takten.","game.won":"Du hast beide Ringe erreicht!","game.noWind":"Der Wind ist vorbei. Mach einen Schritt rückgängig oder versuch es erneut.","game.flying":"Fliegt","game.waiting":"Wartet","game.hit":"Im Ring","game.miss":"Außerhalb des Rings","game.left":"links","game.right":"rechts","game.center":"Mitte","game.wind":"Wind","game.target":"Ziel","game.landing":"Landepunkt","game.storage":"Speichern ist nicht möglich. Du kannst weiterspielen.","game.damaged":"Der Spielstand war beschädigt. Das Spiel wurde zurückgesetzt.","game.readFlags":"Lies die Fahnen von links nach rechts. Die Punkte zeigen die Reihenfolge der Takte. Zähle die Pfeilspitzen. Sie zeigen, um wie viele Felder der Wind den Samen bewegt. Nur die erste Bodenberührung zählt.","game.samples":"In diesem Spiel fliegt der runde Samen einen Takt, der flaumige zwei. Tippe auf einen Samen an der Pflanze oder auf eine Taste unten, oder drücke 1 oder 2. Was passiert, wenn sich nur der zweite Wind ändert und ein Feld nach links weht?","game.challenges":"Erreiche beide Ringe in höchstens vier Takten. Bei „Zwei Samen“ verbrauchst du pro Wurf einen deiner beiden Samen. Nur bei „Zwei Ringe“ und „Zwei Samen“ kannst du mit der Sanduhr oder der Taste 3 einen Takt warten, ohne einen Samen zu verbrauchen. Du kannst einen Schritt rückgängig machen oder bei gleichem Wind neu versuchen.","phrase.note":"Wenn du die Seite neu lädst oder verlässt, geht dein Fortschritt verloren.","phrase.again":"Dieser Ring leuchtet schon","phrase.mode":"Zwei Samen","phrase.wait":"Du hast einen Takt gewartet","phrase.past":"Frühere Landungen","phrase.out":"Keine Samen mehr. Mach einen Schritt rückgängig oder versuch es erneut.","phrase.next":"Als Nächstes","phrase.need":{"1":"Noch {n} Ring","2":"Noch {n} Ringe"},"phrase.beat":{"1":"Takt {n}","2":"Takt {n}","3":"Takt {n}","4":"Takt {n}"},"phrase.steps":{"1":"{n} Feld","2":"{n} Felder","3":"{n} Felder","4":"{n} Felder"},"phrase.left":{"0":"Noch {n} Takte","1":"Noch {n} Takt","2":"Noch {n} Takte","3":"Noch {n} Takte","4":"Noch {n} Takte"},"phrase.seeds":{"0":"Noch {n} Samen","1":"Noch {n} Samen","2":"Noch {n} Samen"},"locale.selfName":"Deutsch","compose.position":"{distance} nach {direction}","compose.windBeat":"{beat}: {position}","compose.windLabel":"Wind: {beats}","compose.targetLabel":"Ziele: {positions}","compose.landingLabel":"{seed}: Landepunkt {position}","compose.landingFeedback":"{seed}: Landepunkt {position}. {outcome}","compose.earlierLandings":"Frühere Landungen: {landings}","compose.nextWind":"Nächster Wind: {beat}, {position}","compose.comparison":"{seed}: {position}{mark}"},"ja":{"game.title":"たねの旅","game.details":"くわしく","game.pictures":"絵だけ","game.mute":"消音","game.motion":"コマ送り","game.help":"遊び方","game.language":"言語","game.meadow":"草原","game.twoRings":"ふたつの輪","game.round":"丸いたね","game.tuft":"わた毛","game.wait":"1拍待つ","game.undo":"戻す","game.replay":"再生","game.retry":"やり直す","game.newWind":"次の風","game.resume":"続ける","game.close":"とじる","game.first":"金色の輪をねらって、枝のたねか下のボタンをタップ。","game.compare":"同じ風でもう一つのたねを試そう。","game.objective":"4拍以内に両方の輪に入れよう。","game.won":"両方に入った！","game.noWind":"風は終わり。「戻す」か「やり直す」を選ぼう。","game.flying":"飛んでいます","game.waiting":"待っています","game.hit":"入った！","game.miss":"おしい！","game.left":"左","game.right":"右","game.center":"中央","game.wind":"風","game.target":"目標","game.landing":"落ちた場所","game.storage":"保存できません。このまま遊べます。","game.damaged":"保存データが壊れていたため、最初から始めます。","game.readFlags":"旗は左から順に見よう。上の点は風の順番、矢印の先の数は進むマスの数だよ。最初に地面に触れた場所で決まるよ。","game.samples":"このゲームでは丸いたねは1拍、わた毛は2拍飛ぶよ。枝のたねか下のボタンをタップ。キーの1と2でも選べるよ。2拍目の風だけ左へ1マスに変わったら、どうなるかな？","game.challenges":"4拍以内に両方の輪に入れよう。「たね2つ」で使えるたねは2つ。「ふたつの輪」と「たね2つ」だけ、砂時計か3でたねを使わずに1拍待てるよ。ひとつ戻すか、同じ風でやり直せるよ。","phrase.note":"更新したりページを離れたりすると進み具合が消えるよ。","phrase.again":"この輪はもう光っているよ","phrase.mode":"たね2つ","phrase.wait":"1拍待ったよ","phrase.past":"前の着地点","phrase.out":"たねがないよ。「戻す」か「やり直す」を選ぼう。","phrase.next":"次","phrase.need":{"1":"あと{n}つの輪","2":"あと{n}つの輪"},"phrase.beat":{"1":"{n}拍目","2":"{n}拍目","3":"{n}拍目","4":"{n}拍目"},"phrase.steps":{"1":"{n}マス","2":"{n}マス","3":"{n}マス","4":"{n}マス"},"phrase.left":{"0":"残り{n}拍","1":"残り{n}拍","2":"残り{n}拍","3":"残り{n}拍","4":"残り{n}拍"},"phrase.seeds":{"0":"たねはあと{n}つ","1":"たねはあと{n}つ","2":"たねはあと{n}つ"},"locale.selfName":"日本語","compose.position":"{direction} {distance}","compose.windBeat":"{beat} {position}","compose.windLabel":"風 {beats}","compose.targetLabel":"目標 {positions}","compose.landingLabel":"{seed} 落ちた場所 {position}","compose.landingFeedback":"{seed} 落ちた場所 {position} {outcome}","compose.earlierLandings":"前の着地点 · {landings}","compose.nextWind":"次 · {beat} {position}","compose.comparison":"{seed} {position}{mark}"},"ko":{"game.title":"씨앗의 여행","game.details":"자세히","game.pictures":"그림만 보기","game.mute":"음소거","game.motion":"한 박자씩 보기","game.help":"놀이 방법","game.language":"언어","game.meadow":"풀밭","game.twoRings":"고리 두 개","game.round":"동글씨","game.tuft":"솜털씨","game.wait":"한 박자 기다리기","game.undo":"되돌리기","game.replay":"다시 보기","game.retry":"다시 도전","game.newWind":"새 바람","game.resume":"계속하기","game.close":"알겠어요","game.first":"식물에 달린 씨앗이나 아래 버튼을 눌러요. 금빛 고리를 노려 봐요.","game.compare":"같은 바람에서 다른 씨앗도 날려 봐요.","game.objective":"네 박자 안에 두 고리에 모두 넣어요.","game.won":"두 고리에 모두 넣었어요!","game.noWind":"바람이 다 불었어요. 되돌리거나 다시 도전해요.","game.flying":"날아가는 중","game.waiting":"기다리는 중","game.hit":"고리 안","game.miss":"고리 밖","game.left":"왼쪽","game.right":"오른쪽","game.center":"가운데","game.wind":"바람","game.target":"목표","game.landing":"떨어진 곳","game.storage":"저장할 수 없어요. 계속 놀 수 있어요.","game.damaged":"저장 데이터가 손상되어 처음부터 시작해요.","game.readFlags":"깃발을 왼쪽에서 오른쪽 순서로 봐요. 점은 바람이 부는 순서를 보여 줘요. 화살촉을 세면 바람이 씨앗을 몇 칸 옮기는지 알 수 있어요. 씨앗이 땅에 처음 닿은 곳만 중요해요.","game.samples":"이 게임에서 동글씨는 한 박자, 솜털씨는 두 박자 동안 날아요. 식물의 씨앗이나 아래 버튼을 누르거나 1 또는 2 키를 눌러요. 두 번째 바람만 바뀌어 왼쪽으로 한 칸 분다면 어떻게 될까요?","game.challenges":"네 박자 안에 두 고리에 모두 넣어요. ‘씨앗 두 개’에서는 한 번 날릴 때 씨앗을 하나 써요. ‘고리 두 개’와 ‘씨앗 두 개’에서만 모래시계나 3 키로 씨앗을 쓰지 않고 한 박자 기다릴 수 있어요. 되돌리거나 같은 바람에서 다시 도전할 수 있어요.","phrase.note":"페이지를 새로고침하거나 나가면 진행 내용이 사라져요.","phrase.again":"이미 불이 켜진 고리예요","phrase.mode":"씨앗 두 개","phrase.wait":"한 박자 기다렸어요","phrase.past":"앞서 떨어진 곳","phrase.out":"씨앗을 다 썼어요. 되돌리거나 다시 도전해요.","phrase.next":"다음","phrase.need":{"1":"고리 {n}개 남았어요","2":"고리 {n}개 남았어요"},"phrase.beat":{"1":"{n}번째 박자","2":"{n}번째 박자","3":"{n}번째 박자","4":"{n}번째 박자"},"phrase.steps":{"1":"{n}칸","2":"{n}칸","3":"{n}칸","4":"{n}칸"},"phrase.left":{"0":"{n}박자 남았어요","1":"{n}박자 남았어요","2":"{n}박자 남았어요","3":"{n}박자 남았어요","4":"{n}박자 남았어요"},"phrase.seeds":{"0":"씨앗 {n}개 남았어요","1":"씨앗 {n}개 남았어요","2":"씨앗 {n}개 남았어요"},"locale.selfName":"한국어","compose.position":"{direction}으로 {distance}","compose.windBeat":"{beat}: {position}","compose.windLabel":"바람: {beats}","compose.targetLabel":"목표: {positions}","compose.landingLabel":"{seed}, 떨어진 곳: {position}","compose.landingFeedback":"{seed}, 떨어진 곳: {position}. {outcome}","compose.earlierLandings":"앞서 떨어진 곳: {landings}","compose.nextWind":"다음 바람: {beat}, {position}","compose.comparison":"{seed}: {position}{mark}"},"ar":{"game.title":"رحلة البذرة","game.details":"التفاصيل","game.pictures":"الصور فقط","game.mute":"كتم الصوت","game.motion":"حركة خطوة بخطوة","game.help":"طريقة اللعب","game.language":"اللغة","game.meadow":"المروج","game.twoRings":"حلقتان","game.round":"مستديرة","game.tuft":"زغبية","game.wait":"انتظر نبضة","game.undo":"تراجع","game.replay":"أعد عرض الرحلة","game.retry":"حاول مجددًا","game.newWind":"رياح جديدة","game.resume":"تابع","game.close":"فهمت","game.first":"اضغط على بذرة على النبتة أو على زر في الأسفل. صوّب نحو الحلقة الذهبية.","game.compare":"جرّب البذرة الأخرى مع الرياح نفسها.","game.objective":"أوصل البذور إلى الحلقتين خلال أربع نبضات على الأكثر.","game.won":"أوصلت البذور إلى الحلقتين!","game.noWind":"انتهت الرياح. تراجع عن خطوة أو حاول مجددًا.","game.flying":"تطير الآن","game.waiting":"انتظار","game.hit":"داخل الحلقة","game.miss":"خارج الحلقة","game.left":"اليسار","game.right":"اليمين","game.center":"الوسط","game.wind":"الرياح","game.target":"الهدف","game.landing":"مكان السقوط","game.storage":"تعذّر الحفظ. يمكنك متابعة اللعب.","game.damaged":"تعطّل ملف الحفظ، فبدأت اللعبة من جديد.","game.readFlags":"اقرأ الأعلام من اليسار إلى اليمين. تبيّن النقاط ترتيب النبضات. عدّ رؤوس الأسهم لتعرف كم خانة تحرّك الرياح البذرة. يُحسب المكان الذي تلامس فيه البذرة الأرض أول مرة فقط.","game.samples":"في هذه اللعبة تطير البذرة المستديرة نبضة واحدة والزغبية نبضتين. اضغط على بذرة على النبتة أو زر في الأسفل، أو اضغط على 1 أو 2. ماذا يحدث إذا تغيّرت الرياح في النبضة الثانية فقط وحرّكت البذرة خانة نحو اليسار؟","game.challenges":"أوصل البذور إلى الحلقتين خلال أربع نبضات على الأكثر. في «بذرتان» تستخدم بذرة واحدة في كل رمية. يمكنك الانتظار نبضة بلا استخدام بذرة في «حلقتان» و«بذرتان» فقط، بالضغط على الساعة الرملية أو على 3. يمكنك التراجع عن خطوة أو المحاولة مجددًا مع الرياح نفسها.","phrase.note":"إذا أعدت تحميل الصفحة أو غادرتها فسيضيع تقدّمك.","phrase.again":"هذه الحلقة مضاءة بالفعل","phrase.mode":"بذرتان","phrase.wait":"انتظرت نبضة واحدة","phrase.past":"أماكن السقوط السابقة","phrase.out":"نفدت البذور. تراجع عن خطوة أو حاول مجددًا.","phrase.next":"التالي","phrase.need":{"1":"الحلقات المتبقية: {n}","2":"الحلقات المتبقية: {n}"},"phrase.beat":{"1":"النبضة رقم {n}","2":"النبضة رقم {n}","3":"النبضة رقم {n}","4":"النبضة رقم {n}"},"phrase.steps":{"1":"خانة واحدة","2":"خانتان","3":"عدد الخانات: {n}","4":"عدد الخانات: {n}"},"phrase.left":{"0":"النبضات المتبقية: {n}","1":"النبضات المتبقية: {n}","2":"النبضات المتبقية: {n}","3":"النبضات المتبقية: {n}","4":"النبضات المتبقية: {n}"},"phrase.seeds":{"0":"البذور المتبقية: {n}","1":"البذور المتبقية: {n}","2":"البذور المتبقية: {n}"},"locale.selfName":"العربية","compose.position":"{distance} نحو {direction}","compose.windBeat":"{beat}: {position}","compose.windLabel":"الرياح: {beats}","compose.targetLabel":"الأهداف: {positions}","compose.landingLabel":"{seed}، مكان السقوط: {position}","compose.landingFeedback":"{seed}، مكان السقوط: {position}. {outcome}","compose.earlierLandings":"أماكن السقوط السابقة: {landings}","compose.nextWind":"الرياح التالية: {beat}، {position}","compose.comparison":"{seed}: {position}{mark}"},"hi":{"game.title":"बीज की यात्रा","game.details":"जानकारी","game.pictures":"केवल चित्र","game.mute":"आवाज़ बंद","game.motion":"चरणों में चाल","game.help":"कैसे खेलें","game.language":"भाषा","game.meadow":"घास का मैदान","game.twoRings":"दो घेरे","game.round":"गोल बीज","game.tuft":"रोएँदार बीज","game.wait":"एक चाल रुकें","game.undo":"पिछली चाल वापस लें","game.replay":"उड़ान फिर देखें","game.retry":"फिर कोशिश करें","game.newWind":"नई हवा","game.resume":"जारी रखें","game.close":"समझ गए","game.first":"पौधे पर किसी बीज को या नीचे के बटन को छुएँ। सुनहरे घेरे पर निशाना लगाएँ।","game.compare":"उसी हवा में दूसरा बीज उड़ाकर देखें।","game.objective":"चार चालों के अंदर दोनों घेरों तक पहुँचें।","game.won":"आप दोनों घेरों तक पहुँच गए!","game.noWind":"हवा खत्म हो गई। पिछली चाल वापस लें या फिर कोशिश करें।","game.flying":"उड़ रहा है","game.waiting":"इंतज़ार","game.hit":"घेरे के अंदर","game.miss":"घेरे के बाहर","game.left":"बाईं ओर","game.right":"दाईं ओर","game.center":"बीच में","game.wind":"हवा","game.target":"निशाना","game.landing":"गिरने की जगह","game.storage":"खेल सहेजा नहीं जा सका। आप खेलते रह सकते हैं।","game.damaged":"सहेजा हुआ खेल खराब था। खेल फिर से शुरू हुआ है।","game.readFlags":"झंडों को बाएँ से दाएँ देखें। बिंदु चालों का क्रम बताते हैं। तीरों की नोकें गिनकर देखें कि हवा बीज को कितने खाने खिसकाती है। बीज पहली बार जहाँ ज़मीन छूता है, वही जगह गिनी जाती है।","game.samples":"इस खेल में गोल बीज एक चाल तक उड़ता है और रोएँदार बीज दो चालों तक। पौधे पर बीज या नीचे का बटन छुएँ, या 1 या 2 दबाएँ। अगर सिर्फ दूसरी चाल की हवा बदले और बीज को एक खाना बाईं ओर ले जाए, तो क्या होगा?","game.challenges":"चार चालों के अंदर दोनों घेरों तक पहुँचें। ‘दो बीज’ में हर बार उड़ाने पर दो में से एक बीज खर्च होता है। केवल ‘दो घेरे’ और ‘दो बीज’ में रेतघड़ी छूकर या 3 दबाकर बिना बीज खर्च किए एक चाल रुक सकते हैं। आप पिछली चाल वापस ले सकते हैं या उसी हवा में फिर कोशिश कर सकते हैं।","phrase.note":"पेज को फिर लोड करने या छोड़ने पर आपकी प्रगति मिट जाएगी।","phrase.again":"यह घेरा पहले से जगमगा रहा है","phrase.mode":"दो बीज","phrase.wait":"आप एक चाल रुके","phrase.past":"पहले गिरने की जगहें","phrase.out":"बीज खत्म हो गए। पिछली चाल वापस लें या फिर कोशिश करें।","phrase.next":"अगली चाल","phrase.need":{"1":"{n} घेरा बाकी है","2":"{n} घेरे बाकी हैं"},"phrase.beat":{"1":"चाल {n}","2":"चाल {n}","3":"चाल {n}","4":"चाल {n}"},"phrase.steps":{"1":"{n} खाना","2":"{n} खाने","3":"{n} खाने","4":"{n} खाने"},"phrase.left":{"0":"{n} चालें बाकी हैं","1":"{n} चाल बाकी है","2":"{n} चालें बाकी हैं","3":"{n} चालें बाकी हैं","4":"{n} चालें बाकी हैं"},"phrase.seeds":{"0":"{n} बीज बाकी हैं","1":"{n} बीज बाकी है","2":"{n} बीज बाकी हैं"},"locale.selfName":"हिन्दी","compose.position":"{distance} {direction}","compose.windBeat":"{beat}: {position}","compose.windLabel":"हवा: {beats}","compose.targetLabel":"निशाने: {positions}","compose.landingLabel":"{seed} — गिरने की जगह: {position}","compose.landingFeedback":"{seed} — गिरने की जगह: {position}। {outcome}","compose.earlierLandings":"पहले गिरने की जगहें: {landings}","compose.nextWind":"अगली हवा: {beat}, {position}","compose.comparison":"{seed}: {position}{mark}"},"zh":{"game.title":"种子的旅行","game.details":"详情","game.pictures":"只看图","game.mute":"静音","game.motion":"分拍定格","game.help":"怎么玩","game.language":"语言","game.meadow":"草甸","game.twoRings":"双靶","game.round":"圆粒","game.tuft":"绒伞","game.wait":"等一拍","game.undo":"撤销","game.replay":"重放","game.retry":"重试","game.newWind":"换风","game.resume":"继续","game.close":"知道了","game.first":"瞄准金圈，点枝头的种子或下方按钮。","game.compare":"风不变，换另一颗试试。","game.objective":"四拍以内，落进两个圈。","game.won":"两个圈都中了！","game.noWind":"风用完了，可撤销或重试。","game.flying":"飞行中","game.waiting":"等待中","game.hit":"命中","game.miss":"未中","game.left":"左","game.right":"右","game.center":"中心","game.wind":"风","game.target":"目标","game.landing":"落点","game.storage":"无法保存，仍可继续玩。","game.damaged":"存档损坏，已重新开始。","game.readFlags":"从左到右看风旗。上方圆点表示第几拍，箭头尖的数量表示移动几格。只看第一次碰地的位置。","game.samples":"在本游戏中，圆粒飞一拍，绒伞飞两拍。点枝头的种子或下方按钮，也可按 1、2 选种。如果只把第二拍改成向左吹一格，会怎样？","game.challenges":"四拍以内落进两个圈。「两颗种子」挑战每投一次用一颗。只有「双靶」和「两颗种子」能点沙漏或按 3 等一拍，不消耗种子。可以撤销或同风重试。","phrase.note":"刷新或离开会清空进度。","phrase.again":"这个圈已亮","phrase.mode":"两颗种子","phrase.wait":"已等一拍","phrase.past":"之前的落点","phrase.out":"种子用完了，可撤销或重试。","phrase.next":"下一拍","phrase.need":{"1":"还差{n}个圈","2":"还差{n}个圈"},"phrase.beat":{"1":"第{n}拍","2":"第{n}拍","3":"第{n}拍","4":"第{n}拍"},"phrase.steps":{"1":"{n}格","2":"{n}格","3":"{n}格","4":"{n}格"},"phrase.left":{"0":"剩余{n}拍","1":"剩余{n}拍","2":"剩余{n}拍","3":"剩余{n}拍","4":"剩余{n}拍"},"phrase.seeds":{"0":"剩余{n}颗种子","1":"剩余{n}颗种子","2":"剩余{n}颗种子"},"locale.selfName":"简体中文","compose.position":"{direction} {distance}","compose.windBeat":"{beat} {position}","compose.windLabel":"风 {beats}","compose.targetLabel":"目标 {positions}","compose.landingLabel":"{seed} 落点 {position}","compose.landingFeedback":"{seed} 落点 {position} {outcome}","compose.earlierLandings":"之前的落点 · {landings}","compose.nextWind":"下一拍 · {beat} {position}","compose.comparison":"{seed} {position}{mark}"},"ru":{"game.title":"Путешествие семечка","game.details":"Подробнее","game.pictures":"Только картинки","game.mute":"Выключить звук","game.motion":"Движение по шагам","game.help":"Как играть","game.language":"Язык","game.meadow":"Луг","game.twoRings":"Два кольца","game.round":"Круглое","game.tuft":"Пушистое","game.wait":"Подождать один такт","game.undo":"Отменить","game.replay":"Повтор полёта","game.retry":"Попробовать снова","game.newWind":"Новый ветер","game.resume":"Продолжить","game.close":"Понятно","game.first":"Нажми на семечко на растении или на кнопку внизу. Целься в золотое кольцо.","game.compare":"Попробуй другое семечко при том же ветре.","game.objective":"Попади в оба кольца за четыре такта или быстрее.","game.won":"Ты попал в оба кольца!","game.noWind":"Ветер закончился. Отмени ход или попробуй снова.","game.flying":"Летит","game.waiting":"Ожидание","game.hit":"В кольце","game.miss":"Мимо кольца","game.left":"влево","game.right":"вправо","game.center":"центр","game.wind":"Ветер","game.target":"Цель","game.landing":"Место падения","game.storage":"Сохранить игру не удалось. Можно играть дальше.","game.damaged":"Сохранение было повреждено. Игра началась заново.","game.readFlags":"Смотри на флажки слева направо. Точки показывают порядок тактов. По числу наконечников стрелки узнай, на сколько клеток ветер сдвинет семечко. Важно только первое касание земли.","game.samples":"В этой игре круглое семечко летит один такт, а пушистое — два. Нажми на семечко на растении или кнопку внизу либо нажми 1 или 2. Что будет, если только второй ветер изменится и подует на одну клетку влево?","game.challenges":"Попади в оба кольца за четыре такта или быстрее. В режиме «Два семечка» каждый бросок расходует одно из двух семечек. Только в режимах «Два кольца» и «Два семечка» можно нажать на песочные часы или клавишу 3, чтобы подождать один такт и не потратить семечко. Можно отменить ход или начать заново при том же ветре.","phrase.note":"Если обновить или покинуть страницу, прогресс пропадёт.","phrase.again":"Это кольцо уже светится","phrase.mode":"Два семечка","phrase.wait":"Ты подождал один такт","phrase.past":"Предыдущие падения","phrase.out":"Семечки закончились. Отмени ход или попробуй снова.","phrase.next":"Дальше","phrase.need":{"1":"Осталось {n} кольцо","2":"Осталось {n} кольца"},"phrase.beat":{"1":"Такт {n}","2":"Такт {n}","3":"Такт {n}","4":"Такт {n}"},"phrase.steps":{"1":"{n} клетка","2":"{n} клетки","3":"{n} клетки","4":"{n} клетки"},"phrase.left":{"0":"Осталось {n} тактов","1":"Остался {n} такт","2":"Осталось {n} такта","3":"Осталось {n} такта","4":"Осталось {n} такта"},"phrase.seeds":{"0":"Осталось {n} семечек","1":"Осталось {n} семечко","2":"Осталось {n} семечка"},"locale.selfName":"Русский","compose.position":"{direction}, {distance}","compose.windBeat":"{beat}: {position}","compose.windLabel":"Ветер: {beats}","compose.targetLabel":"Цели: {positions}","compose.landingLabel":"{seed}: место падения — {position}","compose.landingFeedback":"{seed}: место падения — {position}. {outcome}","compose.earlierLandings":"Предыдущие падения: {landings}","compose.nextWind":"Следующий ветер: {beat}, {position}","compose.comparison":"{seed}: {position}{mark}"},"he":{"game.title":"מסע הזרע","game.details":"פרטים","game.pictures":"תמונות בלבד","game.mute":"השתקה","game.motion":"תנועה בשלבים","game.help":"איך משחקים","game.language":"שפה","game.meadow":"אחו","game.twoRings":"שתי טבעות","game.round":"זרע עגול","game.tuft":"זרע פלומתי","game.wait":"להמתין פעימה אחת","game.undo":"ביטול מהלך","game.replay":"צפייה חוזרת","game.retry":"ניסיון נוסף","game.newWind":"רוח חדשה","game.resume":"המשך","game.close":"הבנתי","game.first":"לחצו על זרע שעל הצמח או על כפתור למטה. כוונו אל טבעת הזהב.","game.compare":"נסו את הזרע השני באותה רוח.","game.objective":"הגיעו לשתי הטבעות בתוך ארבע פעימות לכל היותר.","game.won":"הגעתם לשתי הטבעות!","game.noWind":"הרוח נגמרה. בטלו מהלך או נסו שוב.","game.flying":"במעוף","game.waiting":"בהמתנה","game.hit":"בתוך הטבעת","game.miss":"מחוץ לטבעת","game.left":"שמאלה","game.right":"ימינה","game.center":"במרכז","game.wind":"רוח","game.target":"מטרה","game.landing":"מקום הנחיתה","game.storage":"אי אפשר לשמור. אפשר להמשיך לשחק.","game.damaged":"קובץ השמירה נפגם והמשחק התחיל מחדש.","game.readFlags":"קראו את הדגלים משמאל לימין. הנקודות מראות את סדר הפעימות. ספרו את ראשי החצים כדי לדעת כמה משבצות הרוח מזיזה את הזרע. קובע רק המקום שבו הזרע נוגע באדמה בפעם הראשונה.","game.samples":"במשחק הזה הזרע העגול עף פעימה אחת והזרע הפלומתי עף שתיים. לחצו על זרע שעל הצמח, על כפתור למטה או על 1 או 2. מה יקרה אם רק הרוח בפעימה השנייה תשתנה ותזיז את הזרע משבצת אחת שמאלה?","game.challenges":"הגיעו לשתי הטבעות בתוך ארבע פעימות לכל היותר. ב״שני זרעים״ משתמשים באחד משני הזרעים בכל שיגור. רק ב״שתי טבעות״ וב״שני זרעים״ אפשר ללחוץ על שעון החול או על 3 כדי להמתין פעימה בלי להשתמש בזרע. אפשר לבטל מהלך או לנסות שוב באותה רוח.","phrase.note":"רענון הדף או יציאה ממנו ימחקו את ההתקדמות.","phrase.again":"הטבעת הזאת כבר מוארת","phrase.mode":"שני זרעים","phrase.wait":"המתנתם פעימה אחת","phrase.past":"נחיתות קודמות","phrase.out":"הזרעים נגמרו. בטלו מהלך או נסו שוב.","phrase.next":"הבא","phrase.need":{"1":"טבעות שנותרו: {n}","2":"טבעות שנותרו: {n}"},"phrase.beat":{"1":"פעימה {n}","2":"פעימה {n}","3":"פעימה {n}","4":"פעימה {n}"},"phrase.steps":{"1":"משבצת אחת","2":"שתי משבצות","3":"{n} משבצות","4":"{n} משבצות"},"phrase.left":{"0":"פעימות שנותרו: {n}","1":"פעימות שנותרו: {n}","2":"פעימות שנותרו: {n}","3":"פעימות שנותרו: {n}","4":"פעימות שנותרו: {n}"},"phrase.seeds":{"0":"זרעים שנותרו: {n}","1":"זרעים שנותרו: {n}","2":"זרעים שנותרו: {n}"},"locale.selfName":"עברית","compose.position":"{distance} {direction}","compose.windBeat":"{beat}: {position}","compose.windLabel":"רוח: {beats}","compose.targetLabel":"מטרות: {positions}","compose.landingLabel":"{seed}, מקום נחיתה: {position}","compose.landingFeedback":"{seed}, מקום נחיתה: {position}. {outcome}","compose.earlierLandings":"נחיתות קודמות: {landings}","compose.nextWind":"הרוח הבאה: {beat}, {position}","compose.comparison":"{seed}: {position}{mark}"}};
+// The URL parameter is a locale only. Return destinations never come from the query.
+const prefixes=Object.freeze({en:'/',ja:'/ja/',zh:'/zh/',es:'/es/','pt-BR':'/pt-br/',fr:'/fr/',de:'/de/',ko:'/ko/',ru:'/ru/',hi:'/hi/',ar:'/ar/',he:'/he/'});
+const labels=Object.fromEntries(Object.entries(translations).map(([l,t])=>[l,t['locale.selfName']]));
+const languageCode=l=>l==='zh'?'zh-Hans':l;
+const direction=l=>l==='ar'||l==='he'?'rtl':'ltr';
+function canonical(value){
+ if(typeof value!=='string')return null;
+ const tag=value.toLowerCase();
+ if(['pt','pt_br','pt-br'].includes(tag))return 'pt-BR';
+ if(['zh-hans','zh-cn'].includes(tag))return 'zh';
+ return Object.hasOwn(prefixes,tag)?tag:null;
+}
+const official='https://www.edugamehq.com',host='https://games.edugamehq.com';
+const production=location.origin===host||location.origin===official;
+function backURL(lang){
+ if(!Object.hasOwn(prefixes,lang))throw Error('locale');
+ return production?official+prefixes[lang]+'games/seed-voyage/':'detail.html?lang='+lang;
+}
+function startURL(lang){
+ if(!Object.hasOwn(prefixes,lang))throw Error('locale');
+ return (production&&self===top?host+'/games/seed-voyage/':'index.html')+'?lang='+lang;
+}
+function localeUI(lang){
+ document.documentElement.lang=languageCode(lang);
+ document.documentElement.dir=direction(lang);
+ const select=document.querySelector('select');
+ if(!select.options.length)for(const l of Object.keys(translations)){
+  const option=new Option(labels[l],l);
+  option.lang=languageCode(l);option.dir=direction(l);select.add(option);
+ }
+ select.value=lang;select.title=labels[lang];
+ const badge=document.getElementById('current');
+ if(badge)badge.textContent=lang==='pt-BR'?'PT-BR':lang.toUpperCase();
+}
+function languageFromURL(){
+ const key=canonical(new URLSearchParams(location.search).get('lang'));
+ if(key&&!Object.hasOwn(translations,key))throw Error('unavailable locale '+key);
+ return key;
+}
+
+const gameKeys=["game.title","game.details","game.pictures","game.mute","game.motion","game.help","game.language","game.meadow","game.twoRings","game.round","game.tuft","game.wait","game.undo","game.replay","game.retry","game.newWind","game.resume","game.close","game.first","game.compare","game.objective","game.won","game.noWind","game.flying","game.waiting","game.hit","game.miss","game.left","game.right","game.center","game.wind","game.target","game.landing","game.storage","game.damaged","game.readFlags","game.samples","game.challenges"];
+const locales=Object.keys(translations),allowed=l=>locales.includes(l);
+function wrap(text){
+ return direction(state.lang)==='rtl'?'\u2068'+text+'\u2069':text;
+}
+function format(key,args){
+ return translations[state.lang]['compose.'+key].replace(/\{(\w+)\}/g,(_,k)=>k==='mark'?args[k]:wrap(args[k]));
+}
+const list=items=>items.map(wrap).join(state.lang==='ar'?'، ':['ja','zh'].includes(state.lang)?'、 ':', ');
+function L(){
+ const dict=translations[state.lang];
+ const value=k=>dict['phrase.'+k];
+ const count=k=>n=>value(k)[n].replace('{n}',wrap(new Intl.NumberFormat(state.lang).format(n)));
+ return {note:value('note'),again:value('again'),mode:value('mode'),wait:value('wait'),past:value('past'),out:value('out'),next:value('next'),
+  need:count('need'),steps:count('steps'),beat:count('beat'),left:count('left'),seeds:count('seeds')};
+}
+function landing(f,outcome){
+ return format('landingFeedback',{seed:T(f.a+8),position:point(f.x),outcome});
+}
+function compare(h,mark=''){
+ return format('comparison',{seed:T(h.a+8),position:point(h.x),mark});
+}
+
+// Rules. Each action starts at zero. Waiting has no landing.
+const winds=[-2,-1,1,2], cost=a=>a===2?2:1;
+function step(w,i,a){
+ if(![0,1,2].includes(a)||i+cost(a)>w.length)return null;
+ return {a,i,end:i+cost(a),x:a?w[i]+(a===2?w[i+1]:0):null};
+}
+const hit=(x,t)=>x!==null&&Math.abs(x-t)<=.5;
+function walks(w,i=0,path=[]){
+ if(i===w.length)return [path];
+ return [0,1,2].flatMap(a=>{let s=step(w,i,a);return s?walks(w,s.end,[...path,s]):[]});
+}
+function sequences(n){return n?winds.flatMap(x=>sequences(n-1).map(w=>[x,...w])):[[]]}
+// In the limited mode a second launch ends play, even with unused wind.
+function limitedPaths(w,i=0,path=[],left=2){
+ if(!left||i===w.length)return [path];
+ return [0,1,2].flatMap(a=>{
+  const f=step(w,i,a);
+  return f?limitedPaths(w,f.end,[...path,f],left-Number(a!==0)):[];
+ });
+}
+function pairs(w,m=1){
+ let p=new Set;
+ for(const path of (m===2?limitedPaths(w):walks(w))){
+  let xs=path.filter(s=>s.a).map(s=>s.x);
+  for(let x of xs)for(let y of xs)if(x<y)p.add(x+','+y);
+ }
+ return [...p].map(k=>k.split(',').map(Number));
+}
+function random(seed){
+ return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+}
+// A separate deterministic stream per challenge and round. No mutable
+// generator state can be advanced by a move or a draw in the other mode.
+function challengeSeed(seed,m,n){
+ let x=seed^(m===1?0x63d83595:0xa1e38b93)^Math.imul(n,0x9e3779b9);
+ x=Math.imul(x^(x>>>16),0x7feb352d);
+ x=Math.imul(x^(x>>>15),0x846ca68b);
+ return (x^(x>>>16))>>>0;
+}
+function candidate(seed,m,n){
+ const r=random(m?challengeSeed(seed,m,n):(seed^Math.imul(Math.floor(n/4)+1,0x9e3779b9))>>>0);
+ const pick=xs=>xs[Math.floor(r()*xs.length)];
+ if(m){
+  if(n<2){
+   const waitFirst=(m===2)===(n===0);
+   return {w:waitFirst?[1,-1,1,1]:[1,1,-1,2],t:[1,2]};
+  }
+  let w=Array.from({length:4},()=>pick(winds));
+  return {w,t:pick(pairs(w,m))};
+ }
+ if(n<8){
+  let d=n<4?1:-1,deck=[0,1,2,3];
+  for(let i=3;i;i--){let j=Math.floor(r()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  let k=deck[n%4];
+  return {w:k<2?[d,d]:[2*d,-d],t:[d*(1+k%2)]};
+ }
+ for(let j=0;j<n%4;j++)r();
+ let w=pick(sequences(2).filter(([x,y])=>x!==y||Math.abs(x)===2));
+ return {w,t:[step(w,0,pick([1,2])).x]};
+}
+// Wind order matters. A target pair has no order.
+function boardKey(b){
+ return b.w.join(',')+'|'+[...b.t].sort((a,b)=>a-b).join(',');
+}
+function different(primary,neighbours,m,offset){
+ const blocked=new Set(neighbours.map(boardKey));
+ if(!blocked.has(boardKey(primary)))return primary;
+ // Four distinct solvable alternatives, at most two excluded. No random retry.
+ for(let k=0;k<winds.length;k++){
+  const d=winds[(offset+k)%winds.length];
+  const alt={w:Array(m?4:2).fill(d),t:m?[d,d*2].sort((a,b)=>a-b):[d]};
+  if(!blocked.has(boardKey(alt)))return alt;
+ }
+ throw Error('No alternate wind');
+}
+function plan(seed,m,n){
+ const b=candidate(seed,m,n);
+ // Keep the opening and every other board fixed. Fill intervening slots
+ // against BOTH fixed neighbours, so even chains of identical draws work
+ // without retaining history or walking back from a large saved index.
+ const first=m?2:8;
+ if(n<first||(n-first)%2!==0)return b;
+ return different(b,[candidate(seed,m,n-1),candidate(seed,m,n+1)],m,m?challengeSeed(seed,m,n)%4:(seed+n)%4);
+}
+function simulate(b,m){
+ let i=0,flights=[],hits=new Set,seeds=m===2?2:null;
+ for(const a of b.actions){
+  let s=step(b.w,i,a);
+  if(!s||(!m&&!a)||(m&&hits.size===2)||seeds===0)throw Error('action');
+  if(m)i=s.end;
+  if(a){
+   if(m===2)seeds--;
+   if(!m)flights=flights.filter(f=>f.a!==a);
+   flights.push(s);
+   b.t.forEach(t=>{if(hit(s.x,t))hits.add(t)});
+  }
+ }
+ return {i,flights,hits,seeds,remaining:m?4-i:null,over:!!m&&(i===4||hits.size===2||seeds===0)};
+}
+// Storage. Derive all marks and positions from the action log on load.
+const board=(seed,m,n)=>({...plan(seed,m,n),n,actions:[],first:null});
+function fresh(){
+ const seed=q.has('seed')?Number(q.get('seed'))>>>0:crypto.getRandomValues(new Uint32Array(1))[0];
+ return {v:6,seed,m:0,boards:[0,1,2].map(m=>board(seed,m,0)),active:null,lang:'en',mute:q.has('mute'),quiet:q.has('quiet'),low:matchMedia('(prefers-reduced-motion: reduce)').matches,log:[]};
+}
+let warning=0;
+function restore(){
+ if(embedded)return fresh();
+ let raw;
+ try{raw=localStorage.getItem(key)}catch{warning=33}
+ if(raw===null||raw===undefined)return fresh();
+ try{
+  let o=JSON.parse(raw);
+  if(o.v!==6||o.seed!==(o.seed>>>0)||![0,1,2].includes(o.m)||!allowed(o.lang)||!Array.isArray(o.log)||o.log.length>512||!['low','mute','quiet'].every(k=>typeof o[k]==='boolean')||!Array.isArray(o.boards)||o.boards.length!==3)throw Error();
+  o.boards.forEach((b,m)=>{
+   if(!Number.isSafeInteger(b.n)||b.n>=Number.MAX_SAFE_INTEGER-1||b.n<0||!Array.isArray(b.actions)||b.actions.length>512||![null,0,1,2].includes(b.first)||(!m&&b.first===0)||(b.actions.length&&b.first===null))throw Error();
+   let z=plan(o.seed,m,b.n);
+   if(JSON.stringify([z.w,z.t])!==JSON.stringify([b.w,b.t]))throw Error();
+   simulate(b,m);
+  });
+  if(o.active!==null){
+   let a=o.active,b=o.boards[o.m];
+   if(typeof a.replay!=='boolean'||!Number.isFinite(a.ms)||a.ms<0||a.ms>=(o.m?cost(a.a)*900:1800)||(a.replay&&a.a!==b.actions.at(-1)))throw Error();
+   simulate({...b,actions:a.replay?b.actions:[...b.actions,a.a]},o.m);
+  }
+  return o;
+ }catch{warning=34;return fresh()}
+}
+let state=restore(),paused=!!state.active;
+state.lang=languageFromURL()||state.lang;
+const B=()=>state.boards[state.m], S=()=>simulate(B(),state.m), T=i=>translations[state.lang][gameKeys[i]];
+function save(){
+ if(embedded)return;
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{warning=33}
+ $('#warning').textContent=warning?T(warning):'';
+}
+function trace(action){let b=B();state.log.push([state.m,b.n,b.w,b.t,S().i,action]);if(state.log.length>512)state.log.shift()}
+
+// A single set of seed silhouettes for the branch, flights and keys.
+const seedArt=['',`<path d="M28 12Q37 4 42 9L35 17" fill="#56833d" stroke="#533622" stroke-width="3"/><circle cx="27" cy="30" r="18" stroke="#502819" stroke-width="4" fill="#b85426"/><path d="M11 31Q28 50 43 24Q45 42 30 46Q14 47 11 31" fill="#80341c"/><ellipse cx="21" cy="23" rx="7" ry="4" transform="rotate(-34 21 23)" fill="#ffd08b"/>`,
+`<g stroke-linecap="round"><path d="M28 44L28 22" stroke="#133e46" stroke-width="4"/><path d="M28 24L7 20Q8 6 28 6Q48 6 49 20Z" fill="#fffde6" stroke="#164453" stroke-width="3"/>${Array.from({length:9},(_,i)=>`<g transform="rotate(${(i-4)*19} 28 24)"><path d="M28 24V4" stroke="#174859" stroke-width="1.8"/><circle cx="28" cy="4" r="2.6" stroke="#174859" stroke-width="1.3" fill="white"/></g>`).join('')}<path d="M28 38Q40 45 28 54Q16 45 28 38" stroke="#123947" stroke-width="3" fill="#167f86"/></g>`];
+const icons={
+ home:'M4 5h16v15H4zM8 10h8M8 14h5',words:'M3 19L9 5l6 14M5 15h8M16 10h6m-3 0v9',
+ mute:'M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12',
+ motion:'M3 7h6m-6 5h4m-4 5h6m3-13v16l10-8z',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.3Q12 13 12 14m0 3v.2',
+ meadow:'M12 22Q11 8 4 9Q4 17 12 17M12 15Q12 4 21 3Q22 13 12 15',
+ challenge:'M13 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M23 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0',
+ limited:'M3 15Q3 7 11 5Q14 14 7 18Q3 20 3 15ZM13 17Q13 9 21 7Q24 16 17 20Q13 22 13 17Z',
+ wait:'M5 3h14M5 21h14M7 3v4l10 10v4M17 3v4L7 17v4',
+ undo:'M10 4L3 11l7 7M3 11h12q6 0 6 9',
+ replay:'M4 8a9 9 0 1 1-1 7M4 3v5h5M10 9v6l5-3z',
+ retry:'M4 8a9 9 0 0 1 16 0l1 2M21 5v5h-5M20 16a9 9 0 0 1-16 0l-1-2M3 19v-5h5',
+ next:'M3 12h17m-7-7 7 7-7 7',resume:'M6 3v18l14-9z',close:'M4 12l6 6L20 6'};
+function icon(id){
+ if(id==='round'||id==='tuft')return `<svg aria-hidden="true" viewBox="0 0 56 56">${seedArt[id==='round'?1:2]}</svg>`;
+ return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[id]}"/></svg>`;
+}
+$('#hand').innerHTML='<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M14 23V7a4 4 0 0 1 8 0v12q4-5 7 1q4-2 6 3q5 0 3 10l-5 10H16L3 28q-2-7 5-5l6 5Z" fill="#fffdf2" stroke="#22483e" stroke-width="2.5"/></svg>';
+const point=x=>x===0?T(29):format('position',{direction:T(x<0?27:28),distance:L().steps(Math.abs(x))});
+function flags(){
+ $('.wind').innerHTML=B().w.map((w,i)=>`<div class="flag"><div class="order"><span></span><div class="dots">${'<i></i>'.repeat(i+1)}</div></div>
+ <svg viewBox="0 0 90 57"><g transform="${w<0?'translate(90 0) scale(-1 1)':''}">
+ <path d="M8 53V5" stroke="#654225" stroke-width="5" stroke-linecap="round"/>
+ <path class="cloth" d="M9 6Q28 1 46 6T86 6L76 24 86 43Q66 48 46 43T9 43Z" stroke="#fff7d9" stroke-width="3" fill="#fff7d9"/>
+ <path d="M22 24H56M43 12L56 24 43 36${Math.abs(w)===2?'M57 12L70 24 57 36':''}" fill="none" stroke="#154b48" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g></svg></div>`).join('');
+ document.querySelectorAll('.order span').forEach((el,i)=>el.textContent=L().beat(i+1));
+ $('.wind').setAttribute('aria-label',format('windLabel',{beats:list(B().w.map((w,i)=>format('windBeat',{beat:L().beat(i+1),position:point(w)})))}));
+}
+let prevFlag='';
+function highlight(current,used){
+ const tag=current+' '+used;
+ if(tag===prevFlag)return;
+ prevFlag=tag;
+ document.querySelectorAll('.flag').forEach((f,i)=>{
+  f.classList.toggle('active',current===i);
+  f.classList.toggle('used',i<used&&i!==current);
+  let c=f.querySelector('.cloth');
+  c.setAttribute('stroke',current===i?'#154b48':'#fff7d9');
+  c.setAttribute('fill',current===i?'#ffcc5c':'#fff7d9');
+ });
+}
+// Landscape is painted once at device resolution. Moving elements use CSS pixels.
+const canvas=$('canvas'),ctx=canvas.getContext('2d'),back=document.createElement('canvas');
+let W,H,G,X,Y,U,scale,brush,art=seedArt.map((s,i)=>{
+ if(!i)return;
+ let img=new Image();img.onload=()=>paint();
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="168" height="168" viewBox="0 0 56 56">${s}</svg>`);return img;
+});
+function oval(x,y,rx,ry,col,rot=0){
+ brush.beginPath();brush.ellipse(x,y,rx,ry,rot,0,7);brush.fillStyle=col;brush.fill();
+}
+function path(d,col,line=0){
+ let p=new Path2D(d);
+ if(line){brush.lineWidth=line;brush.strokeStyle=col;brush.stroke(p)}
+ else{brush.fillStyle=col;brush.fill(p)}
+}
+function grad(y,h,...cols){
+ let g=brush.createLinearGradient(0,y,0,y+h);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));return g;
+}
+function landscape(){
+ let c=brush=back.getContext('2d'),r=random(3448),s=Math.min(W/880,G/390);
+ c.setTransform(scale,0,0,scale,0,0);c.lineCap='round';
+ c.fillStyle=grad(0,G,'#80c9dc','#c5e9e6','#fff4cb','#e4ebaa');c.fillRect(0,0,W,H);
+ let sun=c.createRadialGradient(W*.84,G*.31,1,W*.84,G*.31,140*s);
+ sun.addColorStop(0,'#fffcd6');sun.addColorStop(1,'#fff5c000');
+ c.fillStyle=sun;c.fillRect(0,0,W,G);oval(W*.84,G*.31,37*s,37*s,'#fffad0');
+ for(let [x,y,z] of [[.09,.32,1],[.26,.22,.46],[.91,.39,.9],[.69,.23,.36],[.4,.39,.32]]){
+  for(let k=0;k<24;k++){
+   let a=r()*2-1,b=(5+20*r())*z*s;
+   oval(W*x+a*120*s*z,G*y-b*(1-a*a),b*1.8,b*1.2,'#fffcdf55');
+  }
+ }
+ function ridge(h,a,f,p,top,bottom,trees){
+  let y=x=>G*(h+a*(Math.sin(f*x/W+p)+.38*Math.sin(15*x/W+p)+.13*Math.cos(35*x/W)));
+  c.beginPath();c.moveTo(0,G+1);
+  for(let x=0;x<W+3;x+=2)c.lineTo(x,y(x)+r()*1.4);
+  c.lineTo(W,G+1);c.fillStyle=grad(G*(h-a),G*(1-h+a),top,bottom);c.fill();
+  if(trees)for(let k=0;k<120;k++){
+   let x=W*r(),v=(3+r()*18)*s;
+   if(Math.abs(x-W/2)>W*.27)oval(x,y(x)-v*.4,v*.58,v*.86,trees,r()*.5);
+  }
+  for(let k=0;k<560;k++){
+   let x=r()*W,b=y(x);
+   oval(x,b+(G-b)*r(),(1+22*r())*s,.4+r()*1.3,'#fff7ac20',-.1*Math.cos(x/W*f+p));
+  }
+ }
+ ridge(.52,.065,9,3,'#9bc9bf','#e3ecbe');
+ ridge(.61,.054,6,5,'#7fb9ad','#f0edaa','#89bfb0');
+ ridge(.73,.083,6,-1,'#91bc75','#ccdb87','#7cae7d');
+ // Asymmetrical clusters of brush-stroke poplars.
+ for(let [u,v] of [[.022,1.2],[.068,.83],[.108,.62],[.93,.94],[.965,1.33],[.85,.5]]){
+  let x=u*W,y=.82*G,h=104*v*s;
+  path(`M${x} ${y}l0 -${h}`,'#647c50',4*s);
+  oval(x,y-h*.72,h*.19,h*.63,'#478876',.05);
+  for(let k=0;k<120;k++){
+   let b=r()*2-1,a=(r()-.5)*Math.sqrt(1-b*b);
+   oval(x+a*h*.38,y-h*(.73+b*.58),(.02+.05*r())*h,h*.07,a<0?'#2c786346':'#9bc35c4a',.35);
+  }
+ }
+ ridge(.84,.046,8,2,'#91bc52','#c4d95b');
+ for(let k=0;k<260;k++){
+  let x=r()*W,y=G*(.88+r()*.11);
+  oval(x,y,s*(1+r()*2),s*(1+r()),['#fff8ce','#ffce55','#e69841'][k%3]);
+ }
+ c.fillStyle=grad(G,H-G,'#9e743f','#774935','#50352c');c.fillRect(0,G,W,H-G);
+ for(let k=0;k<W*2;k++){
+  let x=r()*W,y=G+r()*(H-G);
+  oval(x,y,1+r()*4,.4+r()*2,k%3?'#381e191c':'#ffdf932b',r());
+ }
+ for(let j=0;j<9;j++){
+  let x=j*X;
+  c.save();c.beginPath();c.roundRect(x+1,G-3,X-2,Math.min(H-G-4,26),5);c.fillStyle=grad(G-3,24,'#e2e65d','#83a835','#527c37');c.fill();c.clip();
+  for(let k=0;k<X;k++)oval(x+r()*X,G+r()*19,r()*3,1.2,'#fff9983d',-.6);
+  c.restore();
+  path(`M${x} ${G-7}v26`,'#533821aa',1.8);
+  path(`M${x+X/2} ${G+6}v7`,'#fff5b4',2);
+ }
+ // Central seed stalk.
+ c.save();c.translate(W/2,G);c.scale(U,(G-Y)/200);
+ path('M0 4Q-24 -84 1 -192M-8 -94Q7 -130 39 -140M-10 -120Q-25 -145 -44 -150','#385b34',8);
+ path('M0 4Q-24 -84 1 -192','#90b540',3);
+ for(let [x,y,z,v] of [[-9,-65,1,1.08],[-8,-38,-1,1.04],[-10,-110,-1,.81],[-5,-157,1,.64],[-8,-76,1,.67]]){
+  c.save();c.translate(x,y);c.scale(z*v,v);
+  path('M0 0Q12 -52 74 -48Q55 8 0 0','#265f46');
+  path('M1 -2Q12 -51 73 -48Q32 -38 1 -2','#599740');
+  path('M1 -2Q29 -34 66 -45','#c4d963',2);c.restore();
+ }
+ c.restore();
+ for(const bud of branchSeeds()){
+  const fork='M'+(W/2)+' '+(Y+Math.max(8,(G-Y)*.07))+' Q'+bud.x+' '+(Y+bud.size*.55)+' '+bud.x+' '+(bud.y+bud.size*.25);
+  path(fork,'#385b34',Math.max(3,5*U));
+  path(fork,'#90b540',1.5);
+ }
+ for(let k=0;k<W*.4;k++){
+  let x=r()*W,y=H+4,h=(4+24*r())*Math.min(1,(H-G)/60);
+  path(`M${x-4} ${y}q1 -${h*.9} ${r()*24-10} -${h}L${x+6} ${y}`,['#224f40','#437a37','#64953c'][k%3]);
+ }
+ // Grain on the static scene.
+ for(let i=0;i<W*H*.065;i++){
+  c.fillStyle=i%2?'#fff5bc16':'#1547370a';c.fillRect(r()*W,r()*H,.6+r()*1.7,.65+r());
+ }
+}
+// Canvas CSS coordinates are the sole source of branch geometry and hit boxes.
+function branchSeeds(){
+ const size=Math.max(44,Math.min(65,X*.62,G*.16));
+ const width=Math.max(44,size*.9),dx=width/2+2;
+ return [
+  {id:'round',a:1,x:W/2-dx,y:Y,size:size*.88,width,height:width},
+  {id:'tuft',a:2,x:W/2+dx,y:Y-size*.08,size,width,height:size}
+ ];
+}
+function branchAt(x,y){
+ if(state.active||$('dialog').open)return null;
+ const target=branchSeeds().find(s=>
+  x>s.x-s.width/2 && x<s.x+s.width/2 &&
+  y>s.y-s.height/2 && y<s.y+s.height/2);
+ return target&&!$('#'+target.id).disabled?target.id:null;
+}
+function pointerSeed(event){
+ if(!ensureGeometry())return null;
+ const box=canvas.getBoundingClientRect();
+ return branchAt((event.clientX-box.left)*W/box.width,(event.clientY-box.top)*H/box.height);
+}
+function launchHeight(){return Math.max(92,G*.35,document.querySelector('.flag').offsetHeight+H*.03+Math.max(32,Math.min(55,X*.52)))}
+function layout(){
+ // A hidden iframe may have no viewport, or CSS height but zero width.
+ // Leave the observer installed and wait for usable geometry.
+ const width=canvas.clientWidth,height=canvas.clientHeight;
+ if(width<180||height<240||innerWidth<180||innerHeight<120){
+  W=H=0;
+  if(canvas.width||canvas.height)canvas.width=canvas.height=0;
+  return;
+ }
+ W=width;H=height;
+ scale=Math.min(2,devicePixelRatio||1);
+ canvas.width=back.width=Math.round(W*scale);canvas.height=back.height=Math.round(H*scale);
+ G=H-(innerWidth<=820?76:Math.max(48,H*.14));X=W/9;U=Math.min(1.1,X/94,G/290);
+ Y=launchHeight();
+ landscape();paint();
+}
+
+// Restoring the same iframe box need not deliver another resize notification.
+function ensureGeometry(){
+ if(!W||!H||!canvas.width||!canvas.height||canvas.clientWidth!==W||canvas.clientHeight!==H||
+    innerWidth<180||innerHeight<120||scale!==Math.min(2,devicePixelRatio||1)||Y!==launchHeight())layout();
+ return !!(W&&H&&canvas.width&&canvas.height);
+}
+function queueFrame(){
+ if(raf===null&&state.active&&!paused&&W&&H)raf=requestAnimationFrame(frame);
+}
+function refreshViewport(){
+ if(ensureGeometry()&&state.active&&!paused&&raf===null){
+  lastTime=performance.now();queueFrame();
+ }
+}
+const px=x=>W/2+x*X, radius=()=>Math.min(26,X*.36,G*.093);
+function seed(a,x,y,size){
+ let img=art[a];
+ if(img.complete&&img.naturalWidth){ctx.drawImage(img,x-size/2,y-size/2,size,size);return}
+ if(a===1)oval(x,y,size*.37,size*.37,'#8c371e');
+ else{
+  path(`M${x} ${y}v${size*.38}`,'#145464',3);
+  for(let k=-4;k<=4;k++)path(`M${x} ${y}l${size*.4*Math.sin(k*.35)} ${-size*.4*Math.cos(k*.35)}`,'#145464',2);
+  oval(x,y+size*.34,size*.1,size*.12,'#145464');
+ }
+}
+const ink=a=>a===1?'#923718':'#054f75';
+function node(a,x,y,r,solid){
+ ctx.beginPath();
+ if(a===1)ctx.arc(x,y,r,0,7);
+ else{ctx.moveTo(x,y-r*1.2);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r*1.2);ctx.lineTo(x-r,y);ctx.closePath()}
+ ctx.fillStyle=solid?ink(a):'#fffbd9';ctx.fill();ctx.lineWidth=solid?1.8:2;ctx.strokeStyle=solid?'#fffce7':ink(a);ctx.stroke();
+}
+function pos(f,t){
+ let first=B().w[f.i],x=t<=1?first*t:first+(t-1)*B().w[f.i+1];
+ return [px(x),Y+(G-Y)*t/f.a];
+}
+function trail(f,t){
+ let ps=[[px(0),Y]];
+ if(t>1)ps.push(pos(f,1));
+ ps.push(pos(f,t));
+ let d='M'+ps.map(p=>p.join(' ')).join('L');
+ let w=Math.max(2,3.5*U);
+ path(d,'#fffcecbb',w+3);
+ ctx.setLineDash(f.a===1?[]:[6,7]);path(d,ink(f.a),w);ctx.setLineDash([]);
+ for(let i=.5;i<=t&&i<f.a;i+=.5)node(f.a,...pos(f,i),Math.max(3,5*U)*(i===1?1.4:1),false);
+}
+function mark(f,press){
+ let x=px(f.x),r=radius(),yes=B().t.some(t=>hit(f.x,t));
+ ctx.save();ctx.translate(x,G);ctx.scale(1,press?.28:1);
+ for(let k=-3;k<=3;k++)path(`M0 5Q${k*r*.23} 3 ${k*r*.38} ${-r*(.25+Math.abs(k%2)*.35)}`,k%2?'#457528':'#83a633',3);
+ ctx.restore();
+ node(f.a,x,G,r*.56,true);
+ if(yes){
+  let d=`M${x-r*.43} ${G-r*1.66}l${r*.34} ${r*.35} ${r*.6} ${-r*.65}`;
+  path(d,'#fffde4',Math.max(6,r*.38));path(d,'#146446',Math.max(3,r*.22));
+ }
+}
+function current(){
+ let a=state.active;
+ if(!a)return null;
+ let i=S().i-(a.replay&&state.m?cost(a.a):0);
+ return step(B().w,i,a.a);
+}
+function paint(){
+ if(!W)return;
+ brush=ctx;ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(back,0,0);
+ ctx.setTransform(scale,0,0,scale,0,0);ctx.lineCap=ctx.lineJoin='round';
+ let b=B(),s=S(),f=current(),ms=state.active?.ms||0,t=ms/900;
+ let beat=f?f.i+Math.min(Math.floor(t),state.m?cost(f.a)-1:1):s.i;
+ highlight(f||state.m&&!s.over?beat:-1,state.m?(f?beat:s.i):0);
+ if(f&&!state.low){
+  let v=b.w[beat],r=random(58);
+  for(let i=0;i<22;i++){
+   let x=((r()*W+v*(ms%900)/900*X*1.4+W)%W),y=G*(.3+.61*r())+Math.sin(ms*.008+i)*4;
+   path(`M${x} ${y}q${v*5} -3 ${v*11} -2`,i%2?'#fffdeac9':'#6f9b56b3',2.3);
+  }
+ }
+ let r=radius();
+ for(let target of b.t){
+  let x=px(target);
+  for(let [w,col] of [[r*.5,'#78461d'],[r*.38,'#fffdef'],[r*.23,'#ffb519']]){
+   ctx.beginPath();ctx.arc(x,G,r*.97,0,7);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();
+  }
+ }
+ let visible=s.flights.filter(h=>!state.active?.replay||h.i!==f.i||h.a!==f.a);
+ for(let h of visible)trail(h,h.a);
+ let u=f?Math.min(state.low?Math.floor(t):t,f.a):0;
+ if(f?.a&&u)trail(f,u);
+ for(let h of visible)mark(h,h===visible.at(-1)&&performance.now()<pressUntil);
+ if(f?.a&&t>=f.a)mark(f,!state.low&&t<f.a+.13334);
+ let size=Math.min(65,Math.max(33,X*.62),G*.16);
+ if(!f?.a||t>=f.a){
+  for(const bud of branchSeeds()){
+   ctx.globalAlpha=$('#'+bud.id).disabled ? .43 : 1;
+   seed(bud.a,bud.x,bud.y,bud.size);
+  }
+  ctx.globalAlpha=1;
+ }else seed(f.a,...pos(f,u),size);
+}
+function describe(){
+ const b=B(),s=S(),last=s.flights.at(-1),waited=b.actions.at(-1)===0,l=L();
+ const repeated=state.m&&last&&s.hits.has(last.x)&&s.flights.slice(0,-1).some(f=>f.x===last.x);
+ const result=last?landing(last,repeated?l.again:T(s.hits.has(last.x)?25:26)):'';
+ const meter=$('#budget'),status=$('#status'),past=$('#past');
+ meter.replaceChildren();past.textContent='';
+ if(state.m){
+  const chip=(icon,text,n,total)=>{
+   const tag=document.createElement('div');
+   tag.setAttribute('role','img');tag.setAttribute('aria-label',text);
+   const marks=Array.from({length:total},(_,i)=>'<i class="'+(total===2?'kernel':'tick')+(i<n?' remaining':'')+'"></i>').join('');
+   tag.innerHTML=icon+'<span></span><b aria-hidden="true">'+marks+' '+n+'/'+total+'</b>';
+   tag.querySelector('span').textContent=text;meter.append(tag);
+  };
+  chip(icon('wait'),l.left(s.remaining),s.remaining,4);
+  if(state.m===2)chip(icon('limited'),l.seeds(s.seeds),s.seeds,2);
+ }
+ if(paused)status.textContent=T(16);
+ else if(state.active)status.textContent=T(state.active.a?23:24);
+ else if(!state.m){
+  status.textContent=s.flights.length===2?s.flights.map(h=>wrap(compare(h,s.hits.has(h.x)?' ✓':''))).join(' · '):[result,T(last?19:18)].filter(Boolean).join(' · ');
+ }else{
+  const message=waited?l.wait:result;
+  const end=s.hits.size===2?T(21):s.seeds===0?l.out:T(22);
+  const next=s.over?'':format('nextWind',{beat:l.beat(s.i+1),position:point(b.w[s.i])});
+  const remaining=b.t.length-s.hits.size;
+  status.textContent=[message,remaining&&b.actions.length?l.need(remaining):'',s.over?end:!b.actions.length?T(20):next].filter(Boolean).join(' · ');
+  if(waited&&last)past.textContent=format('earlierLandings',{landings:list(s.flights.map(h=>compare(h)))});
+ }
+ canvas.setAttribute('aria-label',[format('targetLabel',{positions:list(b.t.map(point))}),...s.flights.map(h=>format('landingLabel',{seed:T(h.a+8),position:point(h.x)}))].join('. '));
+}
+const cooling=new Set();
+function syncButtons(){
+ const b=B(),s=S(),busy=!!state.active;
+ for(let id of ['meadow','challenge','limited','round','tuft','wait','undo','replay','retry','next']){
+  const disabled=busy||cooling.has(id)||(['undo','replay','retry'].includes(id)&&!b.actions.length)||(['round','tuft','wait'].includes(id)&&s.over)||(id==='tuft'&&s.i===3);
+  const button=$('#'+id);
+  if(button.disabled!==disabled)button.disabled=disabled;
+ }
+}
+function update(){
+ let b=B(),s=S(),busy=!!state.active;
+ localeUI(state.lang);
+ document.title=$('h1').textContent=T(0);
+ document.body.className=[state.low?'low':'',state.quiet?'quiet':'',state.m?'dual':'',s.over&&s.hits.size<2&&!busy?'failed':''].join(' ');
+ $('#ephemeral').hidden=!embedded;
+ $('#ephemeral').textContent=embedded?L().note:'';
+ $('#language').value=state.lang;
+ $('#home').href=backURL(state.lang);
+ let labels=['home','words','mute','motion','help','language','meadow','challenge','round','tuft','wait','undo','replay','retry','next','resume','close','limited'];
+ labels.forEach((id,i)=>{
+  let e=$('#'+id);
+  let title=id==='limited'?L().mode:T(i+1);
+  e.title=title;e.setAttribute('aria-label',title);
+  if(id==='language')return;
+  e.innerHTML=icon(id);
+  if(i>=6&&id!=='wait'){const label=document.createElement('span');label.textContent=title;e.append(label)}
+  if(id==='mute'&&state.mute)e.querySelector('path').setAttribute('d','M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6');
+ });
+ for(let [id,value] of Object.entries({meadow:!state.m,challenge:state.m===1,limited:state.m===2,mute:state.mute,motion:state.low,words:state.quiet}))$('#'+id).setAttribute('aria-pressed',value);
+ $('#wait').hidden=!state.m;
+ $('#hand').hidden=!!b.first||b.first===0||busy;
+ $('#hand').style.setProperty('--finger',state.m?'calc(50% - '+($('#wait').offsetWidth/2+parseFloat(getComputedStyle($('#seeds')).gap)/2)+'px)':'50%');
+ $('#pause').hidden=!paused;
+ syncButtons();
+ $('dialog h2').textContent=T(5);
+ document.querySelectorAll('dialog p').forEach((e,i)=>e.textContent=direction(state.lang)==='rtl'?T(35+i).replace(/[0-9]+/g,n=>'\u2066'+n+'\u2069'):T(35+i));
+ flags();prevFlag='';describe();save();
+ if(ensureGeometry())paint();
+}
+// Input and playback. A meadow round seed stays put during the visible return gust.
+let audio,lastTime,raf=null,pressUntil=0;
+function tone(yes){
+ if(state.mute||!audio)return;
+ let osc=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+ osc.frequency.value=yes?740:370;osc.frequency.exponentialRampToValueAtTime(yes?990:270,t+.11);
+ g.gain.setValueAtTime(.085,t);g.gain.exponentialRampToValueAtTime(.0001,t+.17);
+ osc.connect(g).connect(audio.destination);osc.start(t);osc.stop(t+.18);
+}
+function frame(now){
+ raf=null;
+ let a=state.active;if(!a||paused||!ensureGeometry())return;
+ let f=current(),old=a.ms,land=cost(a.a)*900;
+ a.ms+=Math.max(0,Math.min(100,now-lastTime));lastTime=now;
+ if(a.a&&old<land&&a.ms>=land)tone(B().t.some(t=>hit(f.x,t)));
+ let end=state.m?land:1800;
+ if(a.ms>=end){
+  if(a.a&&land===end&&!state.low){
+   pressUntil=performance.now()+120;
+   setTimeout(()=>{pressUntil=0;paint()},122);
+  }
+  if(!a.replay){
+   B().actions.push(a.a);
+   if(B().actions.length>510){
+    const firstOther=B().actions.findLastIndex(x=>x!==a.a);
+    B().actions.splice(firstOther===0?1:0,1);
+   }
+  }
+  state.active=null;update();return;
+ }
+ if(Math.floor(old/900)!==Math.floor(a.ms/900)){
+  save();
+  if(f.a===1)$('#status').textContent=landing(f,T(B().t.some(t=>hit(f.x,t))?25:26));
+ }
+ paint();queueFrame();
+}
+function resume(){
+ paused=false;lastTime=performance.now();update();queueFrame();
+}
+function pause(){
+ if(state.active&&!paused){
+  paused=true;cancelAnimationFrame(raf);raf=null;update();
+ }
+}
+function play(a,replay=false){
+ let b=B(),s=S();
+ if(!ensureGeometry()||state.active||s.over&&!replay||(!replay&&!step(b.w,s.i,a)))return;
+ 
+ if(!state.mute)try{audio??=new AudioContext();audio.resume().catch(()=>{})}catch{}
+ trace(replay?'replay':a);
+ if(b.first===null)b.first=a;
+ state.active={a,ms:0,replay};resume();
+ let btn=$('#'+['wait','round','tuft'][a]);
+ btn.classList.add('lit');setTimeout(()=>btn.classList.remove('lit'),110);
+}
+function input(id){
+ if($('#'+id).disabled)return;
+ if(id==='resume'){if(paused)resume();return}
+ if(id==='help'){pause();$('dialog').showModal();return}
+ if(id==='close'){$('dialog').close();return}
+ let prop={mute:'mute',motion:'low',words:'quiet'}[id];
+ if(prop){state[prop]=!state[prop];update();return}
+ if(state.active)return;
+ if(['round','tuft','wait'].includes(id)){play(['wait','round','tuft'].indexOf(id));return}
+ let b=B();
+ if(id==='replay'){play(b.actions.at(-1),true);return}
+ trace(id);
+ if(id==='undo')b.actions.pop();
+ if(id==='retry')b.actions=[];
+ if(id==='next')state.boards[state.m]=board(state.seed,state.m,b.n+1);
+ const mode=['meadow','challenge','limited'].indexOf(id);
+ if(mode>=0)state.m=mode;
+ // Only the command just accepted cools down. Its actual disabled state follows it.
+ cooling.add(id);update();
+ setTimeout(()=>{cooling.delete(id);syncButtons()},180);
+}
+canvas.addEventListener('pointermove',event=>{canvas.style.cursor=pointerSeed(event)?'pointer':''});
+canvas.addEventListener(window.PointerEvent?'pointerdown':'click',event=>{
+ if(event.isPrimary===false||event.button!==0)return;
+ const id=pointerSeed(event);
+ if(id){
+  event.preventDefault();
+  canvas.style.cursor='';
+  input(id);
+ }
+});
+// A release after landing cannot activate a control pressed while disabled.
+let pressed=null;
+document.addEventListener('pointerdown',ev=>{
+ if(!ev.isPrimary||ev.button!==0)return;
+ const button=ev.target.closest('button');
+ pressed=button&&!button.disabled?button:null;
+},true);
+document.addEventListener('pointercancel',()=>{pressed=null},true);
+document.querySelectorAll('button').forEach(e=>{
+ const instant=['round','tuft','wait'].includes(e.id);
+ e.addEventListener('click',ev=>{
+  if(!ev.detail||!window.PointerEvent||(!instant&&pressed===e))input(e.id);
+  pressed=null;
+ });
+ if(instant)e.addEventListener('pointerdown',ev=>{
+  if(ev.isPrimary&&ev.button===0)input(e.id);
+ });
+});
+$('#language').onchange=e=>{
+ if(!allowed(e.target.value))return;
+ state.lang=e.target.value;
+ if(!embedded)try{history.replaceState(null,'','?lang='+state.lang)}catch{}
+ update();
+};
+addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||$('dialog').open||e.target.tagName==='SELECT')return;
+ if(['1','2','3'].includes(e.key)&&!(e.key==='3'&&!state.m))input(['round','tuft','wait'][+e.key-1]);
+});
+addEventListener('blur',pause);
+addEventListener('pagehide',pause);
+document.addEventListener('visibilitychange',()=>document.hidden?pause():refreshViewport());
+const sizeObserver=new ResizeObserver(refreshViewport);
+sizeObserver.observe(canvas);
+const exposure=new IntersectionObserver(entries=>{
+ if(entries.some(e=>e.isIntersecting))refreshViewport();
+});
+exposure.observe(canvas);
+for(const event of ['resize','focus','pageshow'])addEventListener(event,refreshViewport);
+update();
+</script>
+</html>
