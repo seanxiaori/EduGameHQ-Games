@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'">
+<title>Seed Voyage · EduGameHQ</title>
+<style id="brand">
+  #home {font:800 13px system-ui;white-space:nowrap;color:#155846;direction:ltr}
+  @media (max-width:480px) {
+    body:not(.quiet) header {grid-template-columns:auto 1fr;column-gap:10px}
+    body:not(.quiet) #home {grid-row:1}
+    body:not(.quiet) h1 {grid-column:2}
+    body:not(.quiet) .tools {grid-column:1/-1}
+  }
+</style>
+</head>
+<body>
+<a id="fallback" href="https://www.edugamehq.com/games/seed-voyage/" target="_blank" rel="noopener noreferrer">EduGameHQ ↗</a>
+<script>
+(async () => {
+  const languages = ['en','ja','zh','es','pt-br','fr','de','ko','ru','hi','ar','he'];
+  function destination(language) {
+    const code = language.toLowerCase();
+    const prefix = languages.includes(code) && code !== 'en' ? '/' + code : '';
+    return 'https://www.edugamehq.com' + prefix + '/games/seed-voyage/';
+  }
+  const fallback = document.getElementById('fallback');
+  fallback.href = destination(new URLSearchParams(location.search).get('lang') || 'en');
+
+  // Keep the reviewed build inert until verified. Run it in this browsing
+  // context so its own self !== top check distinguishes embeds from direct play.
+  const response = await fetch('./r6.html.txt', {
+    integrity: 'sha256-Qk85ZZ5KUucWbC9ulUISu+p5C4cjJcYHMNca5FKaY10=',
+    credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'
+  });
+  if (!response.ok) return;
+  const game = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const script = game.querySelector('script');
+  const home = game.getElementById('home');
+  const picker = game.getElementById('language');
+  if (!script || !home || !picker) return;
+  game.head.append(document.getElementById('brand'));
+  game.head.append(document.querySelector('meta[name="robots"]'));
+  home.target = '_blank';
+  home.rel = 'noopener noreferrer';
+
+  // The game rebuilds the icon and localized label on every UI update.
+  function showBrand() {
+    if (!home.querySelector('svg')) return;
+    home.textContent = 'EduGameHQ ↗';
+    home.href = destination(picker.value);
+    home.setAttribute('aria-label', 'EduGameHQ · ' + home.title);
+  }
+  new MutationObserver(showBrand).observe(home, {childList:true});
+  document.documentElement.replaceWith(game.documentElement);
+  const run = document.createElement('script');
+  run.textContent = script.textContent;
+  script.replaceWith(run);
+  showBrand();
+})().catch(() => { /* A failed fetch must never navigate to a raw build. */ });
+</script>
+</body>
+</html>
