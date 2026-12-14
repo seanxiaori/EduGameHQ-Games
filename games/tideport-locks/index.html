@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tideport Locks · EduGameHQ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3df;color:#123953;font:600 16px/1.25 "Avenir Next","Trebuchet MS",sans-serif;display:grid;min-height:100svh;place-items:center;padding:12px}main{width:min(100%,980px,max(620px,122vh));min-width:0}header,nav,footer,#tools,#controls{display:flex;align-items:center;gap:10px}header,footer{justify-content:space-between}header{padding:5px 3px 15px}h1{font-size:clamp(23px,3vw,36px);letter-spacing:-1.4px;margin:0;font-weight:900}small{font-size:11px;color:#197368;font-weight:800;letter-spacing:2px;text-transform:uppercase}button{font:inherit;cursor:pointer;color:inherit;background:#fffef3;border:2px solid #153c50;border-radius:15px;padding:9px 14px;box-shadow:0 3px #153c50;touch-action:manipulation}button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px #153c50}button:focus-visible{outline:4px solid #e06724;outline-offset:4px}button:disabled{cursor:default;opacity:.5}nav button{padding:7px 10px}nav .is{background:#ffcc56}#frame{border:3px solid #153c50;overflow:hidden;background:#fffdf1;border-radius:26px;box-shadow:0 6px #153c50}#sea{width:100%;display:block;background:#92e0ef}#sea.drop{outline:6px solid #ffcb53;outline-offset:-7px}#water,#boat,#now,#gate{transition:transform .56s cubic-bezier(.4,.05,.25,1)}#boat .float{animation:bob 3s ease-in-out infinite} @keyframes bob{50%{transform:translateY(-3px) rotate(.7deg)}}#tray{padding:16px 16px 18px;text-align:center;border-top:3px solid #153c50}#message{font-size:clamp(16px,2.1vw,21px);font-weight:750;margin:0 auto 14px;min-height:1.4em}#controls{justify-content:center;gap:clamp(6px,1.6vw,20px);min-height:95px}#controls .jar{background:#dff5ee;position:relative;padding:4px 9px;min-width:0;width:clamp(75px,11vw,110px);touch-action:none;user-select:none;-webkit-user-select:none}button:hover:enabled{background:#ffe5a0!important}.jar svg{width:100%;max-height:82px;display:block;pointer-events:none}.jar:disabled{background:#ece8d5!important;opacity:.6}.jar b{position:absolute;right:5px;top:3px;font-size:14px}.jar.used:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#07534a;font-size:42px;background:#fffef3b0;border-radius:12px}#controls .go{background:#ffca48;padding:15px 24px;font-size:20px}footer{padding:21px 3px 6px}#calc{font-variant-numeric:tabular-nums;font-size:clamp(14px,2vw,21px);font-weight:800}#tools button{font-size:14px;padding:8px 11px}#ghost{position:fixed;pointer-events:none;opacity:.88;z-index:3;transform:translate(-50%,-70%) rotate(18deg)}nav button[aria-label^="Lock"]{min-width:35px}#controls .jar b{font-size:11px}svg text{font-family:"Avenir Next","Trebuchet MS",sans-serif;font-weight:800}#message.bad{color:#ae4228}#message.good{color:#007462}
+@media(max-width:650px){body{padding:8px}main{width:100%}header,footer{flex-wrap:wrap}nav{gap:6px}nav button{font-size:13px;padding:7px}#frame{border-radius:18px}#tray{padding:12px 7px 16px}#controls{min-height:76px;gap:5px}#controls .jar{padding:5px 1px}#controls .jar b{display:none}footer{justify-content:center;gap:11px}#calc{width:100%;text-align:center;font-size:18px}#sea{height:min(57vw,330px);min-height:min(61vw,235px)}#message{min-height:2.5em;display:grid;place-content:center}#tools{gap:7px}#tools button{padding:8px}small{font-size:9px}#controls .go{font-size:16px;padding:12px}h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header,nav,#tools{flex-wrap:wrap}header{gap:12px}header>div{min-width:0}nav{justify-content:center} select{color:#123953;background:#fffef3;border:2px solid #153c50;border-radius:13px;padding:8px 5px;font:inherit;max-width:160px;cursor:pointer}select:focus-visible{outline:3px solid #e06724;outline-offset:3px}
+#tools{justify-content:center}#message,.go,#tools button,h1{overflow-wrap:anywhere}#controls .go{max-width:100%}#controls .jar svg,#sea{direction:ltr}#message{line-height:1.4}h1:lang(ar),h1:lang(he),h1:lang(hi){letter-spacing:normal}
+@media(max-width:800px){header{justify-content:center;text-align:center;gap:10px}nav{gap:6px}nav button{padding:7px 8px}select{padding:6px 3px;font-size:14px}#controls .go{line-height:1.3}footer{flex-wrap:wrap;justify-content:center}#tools button{padding:8px}}
+@media(max-width:430px){header{padding-bottom:12px}header>div{width:100%}nav{display:grid;width:100%;grid-template-columns:repeat(3,35px) minmax(70px,1fr) minmax(90px,1.25fr);gap:5px}nav button{font-size:12px;padding:7px 3px}#locale{width:100%;min-width:0;font-size:13px}#tools button{font-size:13px;padding:8px 6px}#message{font-size:15px}#controls{min-height:65px}}
+#home{color:inherit;text-underline-offset:3px}
+#undo.attention{background:#ffe49d;box-shadow:0 0 0 2px #ad6500}
+@media(max-width:430px){#controls:has(.jar:nth-child(5)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;justify-items:center}#controls .jar{width:72px;min-height:78px}}
+</style></head><body>
+<main><header><div><small dir="ltr"><a id="home" href="https://www.edugamehq.com/games/tideport-locks/" target="_blank" rel="noopener noreferrer">EduGameHQ ↗</a></small><h1>Tideport Locks</h1></div><nav aria-label="Lock selection"><button aria-label="Lock 1">1</button><button aria-label="Lock 2">2</button><button aria-label="Lock 3">3</button><button id="sound"></button><select id="locale" dir="ltr"></select></nav></header>
+<div id="frame">
+<svg id="sea" role="img" aria-label="A tugboat in a canal lock. Raise the water to the dashed line." viewBox="0 0 960 410" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7ed5ef"/><stop offset=".62" stop-color="#ffe8ac"/></linearGradient>
+<linearGradient id="deep" x2="0" y2="1"><stop stop-color="#12c7c9"/><stop offset=".5" stop-color="#128ca5"/><stop offset="1" stop-color="#176183"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#57979b"/><stop offset="1" stop-color="#27485e"/></linearGradient>
+<pattern id="brick" width="96" height="58" patternUnits="userSpaceOnUse"><path d="M0 0H96M0 29H96M48 0V29M0 29V58" fill="none" stroke="#15374b" stroke-width="4" opacity=".18"/></pattern>
+<path id="cloud" fill="#fffef1" d="M0 0q0-18 24-17a30 30 0 0 1 57-5q27-8 30 10q20-1 21 12Z"/>
+<g id="fir"><path stroke="#845438" stroke-width="6" d="M0 0v-30"/><path fill="#216556" d="M-18-12l10-19h-6L0-61l14 30H8l10 19z"/><path fill="#4a9363" d="M0-61l-14 30h6l-10 19H0z"/></g>
+<g id="post" stroke="#153c50" stroke-width="4" stroke-linejoin="round"><path fill="#ba6942" d="M0 0h49v349H0z"/><path stroke="#ffc180" stroke-width="6" d="M10 9v320"/><path fill="#f7aa60" d="M-6-8h61V7H-6z"/><path fill="#254c5d" d="M-3 18h55v15H-3zM-3 143h55v15H-3z"/></g><pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="6" height="12" fill="#ff9d67" opacity=".8"/></pattern></defs>
+<path fill="url(#sky)" d="M0 0h960v410H0z"/>
+<circle fill="#fff0ae" cx="649" cy="82" r="55"/><circle fill="#ffdc79" cx="649" cy="82" r="43"/>
+<use href="#cloud" x="117" y="68"/><use href="#cloud" transform="translate(501 66) scale(.55)"/><use href="#cloud" x="763" y="46"/>
+<path stroke="#2f6173" fill="none" stroke-width="3.4" stroke-linecap="round" d="M331 51q9-1 13 7 6-9 15-9m-61 25q6-2 10 5 5-7 11-6m51-40q7-1 11 5 5-6 12-6"/>
+<path fill="#78b8ae" d="M0 112Q68 69 161 99T331 97Q427 51 505 119Q562 75 654 119Q776 59 960 96V184H0Z"/>
+<path fill="#459687" d="M0 114Q120 80 251 139T419 133Q528 104 623 153Q688 86 818 118L960 90V207H0Z"/>
+<path fill="#76b46b" d="M0 102Q80 86 175 136L341 169H805Q875 63 960 73V218H0Z"/>
+<g transform="translate(168 131)" stroke="#244959" stroke-linejoin="round" stroke-width="3"><path fill="#fffcdf" d="M-21 0l9-83h24L21 0Z"/><path fill="#e76443" stroke="none" d="M-15-57h30l3 23h-36Z"/><path fill="#284f61" d="M-5-1v-15h10v15M-13-84v-19h26v19z"/><path fill="#ffce61" d="M-8-99H8v10H-8z"/><path fill="#ea6446" d="M-20-103 0-118l20 15zM-19-86h38v6h-38z"/></g>
+<use href="#fir" x="65" y="117"/><use href="#fir" x="104" y="123"/><use href="#fir" x="219" y="152"/><use href="#fir" x="739" y="148"/><use href="#fir" x="842" y="132"/><use href="#fir" x="890" y="123"/>
+<path fill="url(#wall)" d="M0 176H960V410H0z"/><path fill="url(#brick)" d="M0 176H960V410H0z"/><path fill="#efe2b5" stroke="#285266" stroke-width="4" d="M0 167H960V181H0z"/>
+<g id="outer"><path fill="#38c7c4" d="M0 0H960V300H0z"/><path stroke="#b2fff0" stroke-width="5" d="M0 0H960M55 22h53m711 12h56M97 91h49m649-26h50"/></g>
+<rect x="215" y="145" width="530" height="270" fill="url(#wall)"/><rect x="215" y="145" width="530" height="270" fill="url(#brick)"/>
+<path d="M207 144H759" stroke="#f5cf92" stroke-width="12"/><path d="M207 152H759" stroke="#244055" stroke-width="4"/>
+<g id="water"><rect x="205" width="554" height="290" fill="url(#deep)"/><path d="M204 0H755" stroke="#97fff1" stroke-width="7"/><path fill="none" stroke="#89e4da" opacity=".65" stroke-width="4" stroke-linecap="round" d="M320 22h48m214 18h46m-288 43h35m70 39h47m-86-75h17m119 36h30m45 56h32m-216 31h56"/></g>
+<rect id="overflow" x="245" width="469" height="0" fill="url(#hatch)"/><use href="#post" x="199" y="133"/><g id="gate"><use href="#post" x="712" y="133"/><path fill="#ffc450" stroke="#123953" stroke-width="4" d="M714 120h46l-3-28h-40Z"/></g>
+<g id="scale"></g>
+<g id="goal"><path stroke="#163a4d" stroke-width="6" d="M253 0H708" stroke-dasharray="11 9"/><path stroke="#ffde59" stroke-width="4" d="M253 0H708" stroke-dasharray="11 9"/>
+<path fill="#ffda59" stroke="#153c50" stroke-width="3" d="M586 0l18-25h108v50H604z"/><text id="target" x="652" y="10" text-anchor="middle" font-size="28" fill="#143a50"/></g>
+<g id="boat"><g class="float" stroke="#153c50" stroke-width="4" stroke-linejoin="round">
+<path fill="#293f51" d="M-67-42v-41h19v41z"/><path fill="#ff8b56" d="M-71-84h27v10h-27z"/>
+<path fill="#fff3bf" d="M-42-32v-58h73l12 58z"/><path fill="#ef6541" d="M-53-88v-10h93v10z"/>
+<path fill="#6acbda" d="M-31-76h22v22h-22zM2-76h21l5 22H2Z"/><path stroke="#d5ffff" d="M-27-61l11-11m22 10 9-9"/>
+<path d="M-12-100v-27"/><path fill="#ffb83d" d="M-11-128l32 10-32 7z"/>
+<path fill="#dd9651" d="M51-35v-28h36v28"/><path stroke="#236052" d="M68-63v-25"/><path fill="#8dc838" d="M68-74q-20 0-21-18 20 0 21 18m0-5q2-22 24-22-3 22-24 22"/>
+<path fill="#ed593b" d="M-99-39H43l12-8h57Q99-4 76 0H-76q-19-12-23-39Z"/>
+<path fill="#ffc962" d="M-100-39H43l12-8h59v10H57l-12 8h-145z"/>
+<path fill="#203e55" d="M-89-13H95L78 0H-76Z"/><circle cx="-49" cy="-24" r="15" fill="#fff4de"/><circle cx="-49" cy="-24" r="7" fill="#da5034"/><circle cx="67" cy="-22" r="5" fill="#fff6dc"/>
+<path d="M-113 1q18-6 38 0t38 0t38 0t38 0t38 0t38 0" fill="none" stroke="#effff1" stroke-width="5"/>
+</g></g>
+<g id="now"><path fill="#fbfff1" stroke="#153c50" stroke-width="3" d="M251-22h79l16 22-16 22h-79z"/><text id="level" x="292" y="9" text-anchor="middle" font-size="26" fill="#153c50"/></g>
+</svg>
+<section id="tray"><div id="message" role="status"></div><div id="controls"></div></section>
+</div>
+<footer><div id="calc"></div><div id="tools"><button id="undo">↶ Undo</button><button id="reset">Reset</button><button id="hint">Hint</button></div></footer></main>
+<script type="application/json" id="translations">
+{
+  "en": {
+    "title": "Tideport Locks",
+    "language": "Language",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "undo": "Undo",
+    "reset": "Reset",
+    "hint": "Hint",
+    "next": "Next lock",
+    "retry": "Try another way",
+    "replay": "Play again",
+    "select": "Choose a lock",
+    "lock": "Lock {n}",
+    "done": "Completed",
+    "sea": "Lift the boat to the dashed waterline.",
+    "jug": "Pour jug {n} ({f})",
+    "goal": "Goal · {f}",
+    "filled": "Filled · {f}",
+    "p1": "Pour the {f} jug to lift your boat to the gold line.",
+    "p2": "Can two smaller jugs make the same {f}?",
+    "p3": "Reach {f}. Can you find two ways?",
+    "h1": "The first jug fills exactly half the lock.",
+    "h2": "Try one quarter. How much more makes a half?",
+    "h3": "Think in quarters. A half is worth two quarters.",
+    "over": "Too high by {f}! Undo the last pour.",
+    "stuck": "No exact fit from here. Undo a pour and try again.",
+    "half": "You have {f}. What completes the half?",
+    "line": "Can you reach the gold line?",
+    "without": "Make {f} again without the half jug.",
+    "two": "Now make {f} using just two jugs.",
+    "open": "Target reached! Opening the gate…",
+    "win1": "The first lock is clear!",
+    "win2": "Two quarters make one half!",
+    "win3": "You made {f}! Ways found · {n}/2"
+  },
+  "es": {
+    "title": "Esclusas del puerto",
+    "language": "Idioma",
+    "soundOn": "Con sonido",
+    "soundOff": "Sin sonido",
+    "undo": "Deshacer",
+    "reset": "Reiniciar",
+    "hint": "Pista",
+    "next": "Siguiente esclusa",
+    "retry": "Busca otra forma",
+    "replay": "Volver a jugar",
+    "select": "Elige una esclusa",
+    "lock": "Esclusa {n}",
+    "done": "Completada",
+    "sea": "Haz subir el barco hasta la línea de puntos.",
+    "jug": "Vierte la jarra {n} ({f})",
+    "goal": "Meta · {f}",
+    "filled": "Nivel · {f}",
+    "p1": "Vierte la jarra de {f} para subir el barco hasta la línea dorada.",
+    "p2": "¿Puedes llegar a {f} con dos jarras pequeñas?",
+    "p3": "Llega a {f}. ¿Hay dos formas de hacerlo?",
+    "h1": "La primera jarra llena justo la mitad.",
+    "h2": "Prueba con un cuarto. ¿Cuánto falta para la mitad?",
+    "h3": "Piensa en cuartos. Dos cuartos son una mitad.",
+    "over": "¡Te pasaste por {f}! Deshaz el último paso.",
+    "stuck": "Así no puedes llegar a la meta. Deshaz un paso.",
+    "half": "Llevas {f}. ¿Cuánto falta para la mitad?",
+    "line": "¿Puedes llegar a la línea dorada?",
+    "without": "Llega a {f} sin la jarra de medio depósito.",
+    "two": "Ahora llega a {f} con solo dos jarras.",
+    "open": "¡Lo lograste! Se abre la compuerta…",
+    "win1": "¡Pasaste la primera esclusa!",
+    "win2": "¡Dos cuartos son una mitad!",
+    "win3": "¡Llegaste a {f}! Soluciones · {n}/2"
+  },
+  "pt-BR": {
+    "title": "Eclusas do porto",
+    "language": "Idioma",
+    "soundOn": "Com som",
+    "soundOff": "Sem som",
+    "undo": "Desfazer",
+    "reset": "Reiniciar",
+    "hint": "Dica",
+    "next": "Próxima eclusa",
+    "retry": "Tente outro jeito",
+    "replay": "Jogar de novo",
+    "select": "Escolha uma eclusa",
+    "lock": "Eclusa {n}",
+    "done": "Concluída",
+    "sea": "Eleve o barco até a linha tracejada.",
+    "jug": "Despeje a jarra {n} ({f})",
+    "goal": "Meta · {f}",
+    "filled": "Nível · {f}",
+    "p1": "Despeje a jarra de {f} para o barco subir até a linha dourada.",
+    "p2": "Dá para chegar a {f} com duas jarras menores?",
+    "p3": "Chegue a {f}. Que tal tentar de dois jeitos?",
+    "h1": "A primeira jarra enche exatamente a metade.",
+    "h2": "Comece com um quarto. Quanto falta para a metade?",
+    "h3": "Pense em quartos. Dois quartos formam uma metade.",
+    "over": "Passou {f} da meta! Desfaça o último passo.",
+    "stuck": "Assim não dá para chegar à meta. Desfaça uma jogada.",
+    "half": "Você já tem {f}. Quanto falta para a metade?",
+    "line": "Consegue chegar à linha dourada?",
+    "without": "Chegue a {f} sem a jarra que enche a metade.",
+    "two": "Agora chegue a {f} com apenas duas jarras.",
+    "open": "Você conseguiu! Abrindo a comporta…",
+    "win1": "Você passou pela primeira eclusa!",
+    "win2": "Dois quartos formam uma metade!",
+    "win3": "Você chegou a {f}! Soluções · {n}/2"
+  },
+  "fr": {
+    "title": "Les écluses du port",
+    "language": "Langue",
+    "soundOn": "Son activé",
+    "soundOff": "Son coupé",
+    "undo": "Annuler",
+    "reset": "Recommencer",
+    "hint": "Indice",
+    "next": "Écluse suivante",
+    "retry": "Trouver une autre solution",
+    "replay": "Rejouer",
+    "select": "Choisis une écluse",
+    "lock": "Écluse {n}",
+    "done": "Terminée",
+    "sea": "Fais monter le bateau jusqu’à la ligne en pointillés.",
+    "jug": "Verse la cruche {n} ({f})",
+    "goal": "But · {f}",
+    "filled": "Niveau · {f}",
+    "p1": "Verse la cruche de {f} pour faire monter le bateau jusqu’à la ligne dorée.",
+    "p2": "Peux-tu atteindre {f} avec deux petites cruches ?",
+    "p3": "Atteins {f} de deux façons différentes.",
+    "h1": "La première cruche remplit exactement la moitié.",
+    "h2": "Commence par un quart. Que manque-t-il pour arriver à la moitié ?",
+    "h3": "Pense en quarts. Deux quarts font une moitié.",
+    "over": "Tu as dépassé le but de {f}. Annule le dernier geste.",
+    "stuck": "Impossible d’atteindre la ligne ainsi. Annule un versement.",
+    "half": "Tu as déjà {f}. Que manque-t-il pour faire une moitié ?",
+    "line": "Peux-tu atteindre la ligne dorée ?",
+    "without": "Atteins {f} sans la cruche qui remplit la moitié.",
+    "two": "Atteins {f} avec seulement deux cruches.",
+    "open": "Bravo ! La porte s’ouvre…",
+    "win1": "Première écluse franchie !",
+    "win2": "Deux quarts font une moitié !",
+    "win3": "Tu as atteint {f} ! Solutions · {n}/2"
+  },
+  "de": {
+    "title": "Die Hafenschleusen",
+    "language": "Sprache",
+    "soundOn": "Ton an",
+    "soundOff": "Ton aus",
+    "undo": "Zurück",
+    "reset": "Neustart",
+    "hint": "Tipp",
+    "next": "Nächste Schleuse",
+    "retry": "Anderen Weg finden",
+    "replay": "Noch mal spielen",
+    "select": "Schleuse auswählen",
+    "lock": "Schleuse {n}",
+    "done": "Geschafft",
+    "sea": "Lass das Boot bis zur gestrichelten Linie steigen.",
+    "jug": "Krug {n} ausgießen ({f})",
+    "goal": "Ziel · {f}",
+    "filled": "Wasserstand · {f}",
+    "p1": "Gieße den Krug mit {f} aus. So steigt das Boot bis zur goldenen Linie.",
+    "p2": "Schaffst du {f} auch mit zwei kleineren Krügen?",
+    "p3": "Erreiche {f}. Findest du zwei Wege?",
+    "h1": "Der erste Krug füllt die Schleuse genau zur Hälfte.",
+    "h2": "Fang mit einem Viertel an. Wie viel fehlt bis zur Hälfte?",
+    "h3": "Denke in Vierteln. Zwei Viertel ergeben eine Hälfte.",
+    "over": "{f} zu viel! Nimm den letzten Schritt zurück.",
+    "stuck": "So erreichst du die Linie nicht genau. Gehe einen Schritt zurück.",
+    "half": "Du hast {f}. Wie viel fehlt noch bis zur Hälfte?",
+    "line": "Erreichst du die goldene Linie?",
+    "without": "Erreiche {f} ohne den Krug für die Hälfte.",
+    "two": "Erreiche jetzt {f} mit nur zwei Krügen.",
+    "open": "Geschafft! Das Tor öffnet sich…",
+    "win1": "Die erste Schleuse ist geschafft!",
+    "win2": "Zwei Viertel ergeben eine Hälfte!",
+    "win3": "Du hast {f} erreicht! Lösungen · {n}/2"
+  },
+  "zh": {
+    "title": "潮汐船闸",
+    "language": "语言",
+    "soundOn": "声音开",
+    "soundOff": "声音关",
+    "undo": "撤销",
+    "reset": "重来",
+    "hint": "提示",
+    "next": "下一座船闸",
+    "retry": "换一种解法",
+    "replay": "再玩一次",
+    "select": "选择船闸",
+    "lock": "第 {n} 关",
+    "done": "已通过",
+    "sea": "让小船升到虚线标出的水位。",
+    "jug": "倒入第 {n} 罐水（{f}）",
+    "goal": "目标 · {f}",
+    "filled": "水位 · {f}",
+    "p1": "倒入标着 {f} 的那罐水，让小船升到金色虚线。",
+    "p2": "用两个小水罐，也能达到 {f} 吗？",
+    "p3": "让水位达到 {f}。你能找到两种方法吗？",
+    "h1": "第一罐水刚好能装满船闸的一半。",
+    "h2": "先倒入四分之一，离一半还差多少？",
+    "h3": "把整体分成四份想一想。一半等于两个四分之一。",
+    "over": "超过了 {f}，撤销刚才那一步吧。",
+    "stuck": "这样没法刚好到达目标，撤销一步再试试。",
+    "half": "现在是 {f}，离一半还差多少？",
+    "line": "能让水位刚好达到金色虚线吗？",
+    "without": "这次不用标着 1/2 的水罐，也试着达到 {f}。",
+    "two": "现在试试只用两罐水达到 {f}。",
+    "open": "水位刚刚好！闸门正在打开…",
+    "win1": "小船通过了第一座船闸！",
+    "win2": "两个四分之一正好是一半！",
+    "win3": "水位达到 {f}！已找到的解法 · {n}/2"
+  },
+  "ja": {
+    "title": "港の水門",
+    "language": "言語",
+    "soundOn": "音あり",
+    "soundOff": "音なし",
+    "undo": "戻す",
+    "reset": "やり直す",
+    "hint": "ヒント",
+    "next": "次の水門",
+    "retry": "別の方法で挑戦",
+    "replay": "もう一度",
+    "select": "水門を選ぶ",
+    "lock": "水門 {n}",
+    "done": "クリア済み",
+    "sea": "船を点線の高さまで上げよう。",
+    "jug": "{n}番の水差しの水（{f}）を注ぐ",
+    "goal": "目標 · {f}",
+    "filled": "水位 · {f}",
+    "p1": "{f} と書いてある水差しの水を注いで、船を金色の点線まで上げよう。",
+    "p2": "水差しを2つ選んで、水位を {f} にできるかな？",
+    "p3": "目標は {f}。2つの方法を見つけよう。",
+    "h1": "最初の水差しでちょうど半分になるよ。",
+    "h2": "まず4分の1を注ごう。半分まであとどれだけ？",
+    "h3": "4分の1ずつ足す方法と、半分から始める方法を試してみよう。",
+    "over": "水位が目標より {f} 高いよ。さっき注いだ水を戻そう。",
+    "stuck": "このままでは目標に届かないよ。ひとつ戻そう。",
+    "half": "今は {f}。半分まであとどれだけ？",
+    "line": "金色の線にぴったり合わせられるかな？",
+    "without": "半分の水差しを使わずに {f} にしよう。",
+    "two": "今度は水差し2つだけで {f} にしよう。",
+    "open": "ぴったり！水門が開くよ…",
+    "win1": "最初の水門を通過したよ！",
+    "win2": "4分の1が2つで半分だね！",
+    "win3": "{f} になったよ！見つけた方法 · {n}/2"
+  },
+  "ko": {
+    "title": "항구의 수문",
+    "language": "언어",
+    "soundOn": "소리 켬",
+    "soundOff": "소리 끔",
+    "undo": "되돌리기",
+    "reset": "다시 시작",
+    "hint": "힌트",
+    "next": "다음 수문",
+    "retry": "다른 방법 찾기",
+    "replay": "다시 하기",
+    "select": "수문 선택",
+    "lock": "수문 {n}",
+    "done": "완료",
+    "sea": "배를 점선 높이까지 올려 보세요.",
+    "jug": "{n}번 물병({f}) 붓기",
+    "goal": "목표 · {f}",
+    "filled": "물 높이 · {f}",
+    "p1": "{f} 물병을 부어 배를 금색 선까지 올려 보세요.",
+    "p2": "작은 물병 두 개로도 {f}까지 채울 수 있나요?",
+    "p3": "목표는 {f}이에요. 두 가지 방법을 찾아보세요.",
+    "h1": "첫 물병을 부으면 정확히 절반이 돼요.",
+    "h2": "먼저 4분의 1을 부어 보세요. 절반까지 얼마나 더 필요할까요?",
+    "h3": "4분의 1이 두 개면 절반이에요.",
+    "over": "{f}만큼 넘쳤어요. 마지막 붓기를 되돌려 보세요.",
+    "stuck": "이대로는 목표를 맞출 수 없어요. 한 번 되돌려 보세요.",
+    "half": "지금 물 높이는 {f}. 절반까지 얼마나 남았나요?",
+    "line": "금색 선에 딱 맞출 수 있나요?",
+    "without": "절반짜리 물병 없이 {f}을 만들어 보세요.",
+    "two": "이번에는 물병 두 개로만 {f}을 만들어 보세요.",
+    "open": "딱 맞아요! 수문이 열려요…",
+    "win1": "첫 수문을 통과했어요!",
+    "win2": "4분의 1이 두 개면 절반이에요!",
+    "win3": "{f} 완성! 찾은 방법 · {n}/2"
+  },
+  "ru": {
+    "title": "Портовые шлюзы",
+    "language": "Язык",
+    "soundOn": "Звук вкл.",
+    "soundOff": "Звук выкл.",
+    "undo": "Отменить",
+    "reset": "Заново",
+    "hint": "Подсказка",
+    "next": "Дальше",
+    "retry": "Найти другой способ",
+    "replay": "Сыграть снова",
+    "select": "Выбор шлюза",
+    "lock": "Шлюз {n}",
+    "done": "Пройдено",
+    "sea": "Подними кораблик до пунктирной линии.",
+    "jug": "Вылить кувшин {n} ({f})",
+    "goal": "Цель · {f}",
+    "filled": "Уровень · {f}",
+    "p1": "Вылей воду из кувшина {f}, чтобы поднять кораблик до золотой линии.",
+    "p2": "Как набрать {f} двумя меньшими кувшинами?",
+    "p3": "Набери {f}. Найдёшь два способа?",
+    "h1": "Первый кувшин заполнит шлюз ровно наполовину.",
+    "h2": "Начни с четверти. Сколько ещё нужно до половины?",
+    "h3": "Две четверти вместе дают половину.",
+    "over": "Лишней воды — {f}. Отмени последний ход.",
+    "stuck": "Так точно до линии не добраться. Отмени один шаг.",
+    "half": "Уже есть {f}. Сколько не хватает до половины?",
+    "line": "Сможешь дойти точно до золотой линии?",
+    "without": "Набери {f} без кувшина на половину шлюза.",
+    "two": "Набери {f} всего двумя кувшинами.",
+    "open": "Точно в цель! Ворота открываются…",
+    "win1": "Первый шлюз пройден!",
+    "win2": "Две четверти — это половина!",
+    "win3": "Получилось {f}! Найдено способов · {n}/2"
+  },
+  "hi": {
+    "title": "बंदरगाह के जलद्वार",
+    "language": "भाषा",
+    "soundOn": "आवाज़ चालू",
+    "soundOff": "आवाज़ बंद",
+    "undo": "वापस",
+    "reset": "फिर से",
+    "hint": "संकेत",
+    "next": "अगला द्वार",
+    "retry": "दूसरा तरीका खोजो",
+    "replay": "फिर खेलो",
+    "select": "जलद्वार चुनो",
+    "lock": "जलद्वार {n}",
+    "done": "पूरा हुआ",
+    "sea": "नाव को टूटी हुई रेखा तक ऊपर उठाओ।",
+    "jug": "जग {n} का पानी डालो ({f})",
+    "goal": "लक्ष्य · {f}",
+    "filled": "जल स्तर · {f}",
+    "p1": "{f} वाले जग का पानी डालकर नाव को सुनहरी रेखा तक उठाओ।",
+    "p2": "क्या दो छोटे जगों से भी {f} तक पहुँच सकते हो?",
+    "p3": "{f} तक पहुँचो। क्या तुम दो तरीके खोज सकते हो?",
+    "h1": "पहले जग से ठीक आधा भरता है।",
+    "h2": "पहले एक चौथाई डालो। आधा भरने के लिए और कितना चाहिए?",
+    "h3": "एक चौथाई और एक चौथाई मिलकर आधा बनते हैं।",
+    "over": "{f} ज़्यादा भर गया! पिछला कदम वापस लो।",
+    "stuck": "अब सही स्तर तक नहीं पहुँच सकते। एक कदम पीछे जाओ।",
+    "half": "अभी {f} भरा है। आधा होने में कितनी कमी है?",
+    "line": "क्या तुम सुनहरी रेखा तक पहुँच सकते हो?",
+    "without": "आधे वाले जग के बिना {f} तक पहुँचो।",
+    "two": "अब केवल दो जगों से {f} तक पहुँचो।",
+    "open": "बिलकुल सही! द्वार खुल रहा है…",
+    "win1": "नाव ने पहला द्वार पार कर लिया!",
+    "win2": "दो चौथाई मिलकर आधा बनते हैं!",
+    "win3": "तुम {f} तक पहुँच गए! मिले तरीके · {n}/2"
+  },
+  "ar": {
+    "title": "بوابات الميناء",
+    "language": "اللغة",
+    "soundOn": "الصوت مفعّل",
+    "soundOff": "الصوت مغلق",
+    "undo": "تراجع",
+    "reset": "إعادة",
+    "hint": "تلميح",
+    "next": "البوابة التالية",
+    "retry": "جرّب طريقة أخرى",
+    "replay": "العب مجددًا",
+    "select": "اختر بوابة",
+    "lock": "البوابة {n}",
+    "done": "مكتملة",
+    "sea": "ارفع القارب إلى الخط المتقطع.",
+    "jug": "اسكب الإبريق رقم {n} ({f})",
+    "goal": "الهدف · {f}",
+    "filled": "مستوى الماء · {f}",
+    "p1": "اسكب ماء الإبريق {f} ليرتفع القارب إلى الخط الذهبي.",
+    "p2": "هل تصل إلى {f} بإبريقين أصغر؟",
+    "p3": "حاول بلوغ {f}. هل تجد طريقتين؟",
+    "h1": "الإبريق الأول يملأ الحوض حتى النصف تمامًا.",
+    "h2": "ابدأ بربع الحوض. كم تحتاج بعد لتصل إلى النصف؟",
+    "h3": "فكّر بالأرباع. ربعان يساويان نصفًا.",
+    "over": "الماء زائد بمقدار {f}. تراجع عن آخر سكب.",
+    "stuck": "لن تصل إلى الخط بدقة هكذا. تراجع خطوة.",
+    "half": "وصلت إلى {f}. كم ينقصك لتصل إلى النصف؟",
+    "line": "هل تستطيع الوصول إلى الخط الذهبي؟",
+    "without": "حاول بلوغ {f} من دون إبريق النصف.",
+    "two": "حاول الآن بلوغ {f} بإبريقين فقط.",
+    "open": "أحسنت! البوابة تفتح الآن…",
+    "win1": "عبرت البوابة الأولى!",
+    "win2": "ربعان يساويان نصفًا!",
+    "win3": "وصلت إلى {f}! الطرق المكتشفة · {n}/2"
+  },
+  "he": {
+    "title": "שערי הנמל",
+    "language": "שפה",
+    "soundOn": "צליל פעיל",
+    "soundOff": "צליל כבוי",
+    "undo": "ביטול",
+    "reset": "איפוס",
+    "hint": "רמז",
+    "next": "לשער הבא",
+    "retry": "ננסה דרך אחרת",
+    "replay": "לשחק שוב",
+    "select": "בחירת שער",
+    "lock": "שער {n}",
+    "done": "הושלם",
+    "sea": "יש להעלות את הסירה עד לקו המקווקו.",
+    "jug": "לשפוך כד מספר {n} ({f})",
+    "goal": "יעד · {f}",
+    "filled": "גובה המים · {f}",
+    "p1": "נשפוך את המים מהכד של {f} כדי להרים את הסירה עד לקו הזהוב.",
+    "p2": "אפשר להגיע ל־{f} בעזרת שני כדים קטנים יותר?",
+    "p3": "נגיע ל־{f}. אפשר למצוא שתי דרכים?",
+    "h1": "הכד הראשון ממלא בדיוק חצי מהתא.",
+    "h2": "נתחיל ברבע. כמה עוד חסר לחצי?",
+    "h3": "נחשוב ברבעים. שני רבעים הם חצי.",
+    "over": "יש {f} יותר מדי. כדאי לבטל את המזיגה האחרונה.",
+    "stuck": "כך אי אפשר להגיע בדיוק לקו. חזרו צעד אחד.",
+    "half": "כבר הגענו ל־{f}. כמה עוד חסר לחצי?",
+    "line": "אפשר להגיע בדיוק לקו הזהוב?",
+    "without": "נגיע ל־{f} בלי להשתמש בכד של חצי.",
+    "two": "עכשיו נגיע ל־{f} בעזרת שני כדים בלבד.",
+    "open": "בדיוק! השער נפתח…",
+    "win1": "עברנו את השער הראשון!",
+    "win2": "שני רבעים הם חצי!",
+    "win3": "הגענו ל־{f}! דרכים שמצאנו · {n}/2"
+  }
+}
+</script>
+<script>
+const $=id=>document.getElementById(id), levels=[{target:6,cans:[6,3]},{target:6,cans:[3,4,3]},{target:9,cans:[6,3,3,3,4]}];
+const labels={"en":"English","es":"Español","pt-BR":"Português (BR)","fr":"Français","de":"Deutsch","ja":"日本語","ko":"한국어","ar":"العربية","hi":"हिन्दी","zh":"简体中文","ru":"Русский","he":"עברית"};
+const strings=JSON.parse($('translations').textContent);
+const pref='EduGameHQ.Tideport.locale';
+function matchLocale(s){const code=String(s||'').replaceAll('_','-').toLowerCase().split('-')[0];return Object.keys(labels).find(k=>k.split('-')[0]===code)}
+let savedLocale;try{savedLocale=localStorage.getItem(pref)}catch{}
+let lang=matchLocale(new URLSearchParams(location.search).get('lang'))||matchLocale(savedLocale)||(navigator.languages||[navigator.language]).map(matchLocale).find(Boolean)||'en';
+for(const [code,label] of Object.entries(labels)){let o=new Option(label,code);o.lang=code;o.dir='auto';$('locale').add(o)}
+const iso=v=>'\u2066'+v+'\u2069';
+function tr(k,vars={}){return (strings[lang]?.[k]||strings.en[k]).replace(/\{(\w+)\}(\/2)?/g,(_,n,d)=>iso(String(vars[n])+(d||'')))}
+function navText(){
+ nav.forEach((el,i)=>{let label=tr('lock',{n:i+1});el.title=label+(done.includes(i)?' · '+tr('done'):'');el.setAttribute('aria-label',el.title)});
+}
+function finalLabel(){return ix===2?tr(answers.length===2?'replay':'retry')+' ↻':tr('next')+(isRTL()?' ←':' →')}
+function isRTL(){return ['ar','he'].includes(lang)}
+const siteOrigin='https://www.edugamehq.com';
+let onSite=document.referrer.startsWith(siteOrigin+'/');
+const reported=new Set();
+function reportProgress(type,level){
+ if(!onSite||parent===window||!['level_start','level_complete'].includes(type)||!Number.isInteger(level)||level<1||level>levels.length)return;
+ const id=type+':'+level;
+ if(reported.has(id))return;
+ // Browser enforces the exact target origin, even if the referrer is hidden.
+ parent.postMessage({source:'edugamehq-progress',gameSlug:'tideport-locks',type,level},siteOrigin);
+ reported.add(id)
+}
+window.addEventListener('message',event=>{
+ if(parent===window||event.source!==parent||event.origin!==siteOrigin||event.data?.type!=='edugamehq-locale')return;
+ onSite=true;
+ const next=matchLocale(event.data.lang);
+ if(next&&next!==lang){cancel();lang=next;localize()}
+});
+function localize(){
+ $('home').href=siteOrigin+(lang==='en'?'':'/'+lang.toLowerCase())+'/games/tideport-locks/';
+ document.documentElement.lang=lang;document.documentElement.dir=isRTL()?'rtl':'ltr';
+ $('locale').value=lang;$('locale').setAttribute('aria-label',tr('language'));
+ document.querySelector('h1').textContent=tr('title');document.title=tr('title')+' · EduGameHQ';
+ document.querySelector('nav').setAttribute('aria-label',tr('select'));navText();
+ $('sea').setAttribute('aria-label',tr('sea'));
+ $('sound').textContent=tr(audio?'soundOn':'soundOff');$('sound').setAttribute('aria-pressed',String(audio));
+ $('undo').textContent=(isRTL()?'↷ ':'↶ ')+tr('undo');
+ $('reset').textContent=tr('reset');$('hint').textContent=tr('hint');
+ for (const [i,el] of [...document.querySelectorAll('#controls .jar')].entries())el.setAttribute('aria-label',tr('jug',{n:i+1,f:fmt(current().cans[i])}));
+ const go=document.querySelector('.go');if(go)go.textContent=finalLabel();
+ drawCalc();if(notice)say(...notice)
+}
+let notice;
+function drawCalc(){
+ const values=used.map(id=>fmt(current().cans[id]));
+ $('calc').textContent=values.length>1?iso(values.join(' + ')+(ix===1&&won?' = 2/4':'')+' = '+fmt(volume())):used.length?tr('filled',{f:fmt(volume())}):tr('goal',{f:fmt(current().target)});
+}
+$('locale').onchange=()=>{cancel();lang=$('locale').value;try{localStorage.setItem(pref,lang)}catch{}localize()};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),nav=[...document.querySelectorAll('nav button')].slice(0,3);
+const key='EduGameHQ.Tideport.multi.v1';let resume=[];let ix=0,used=[],audio=false,ac,drag=null,answers=[],won=false,tid=[],done=[];
+try{const data=JSON.parse(localStorage.getItem(key));if(data&&[0,1,2].includes(data.ix)){ix=data.ix;
+ if(Array.isArray(data.used)){let sum=0;for(const j of data.used){if(!Number.isInteger(j)||!levels[ix].cans[j]||resume.includes(j)||sum>=levels[ix].target){resume=[];break}sum+=levels[ix].cans[j];resume.push(j)}if(sum===levels[ix].target)resume=[]}
+ answers=['333','36'].filter(k=>data.answers?.includes?.(k));done=[0,1,2].filter(k=>data.done?.includes?.(k))}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify({ix,answers,done,used:won?[]:used}))}catch{}}
+const current=()=>levels[ix],volume=()=>used.reduce((s,id)=>s+current().cans[id],0);
+const gcd=(a,b)=>b?gcd(b,a%b):a,fmt=v=>v%12===0?String(v/12):v/gcd(v,12)+'/'+12/gcd(v,12),y=v=>369-v*18;
+function note(freq,d=0){if(!audio)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();let t=ac.currentTime+d,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.34);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.36)}catch{}}
+function transform(id,x,v){$(id).style.transform='translate('+x+'px,'+v+'px)'}
+function move(v){transform('water',0,y(v));transform('boat',462,y(v));transform('now',0,y(v))}
+function say(k,c='',args={}){notice=[k,c,args];$('message').textContent=tr(k,args);$('message').className=c}
+function delay(fn,ms){tid.push(setTimeout(fn,reduced.matches?10:ms))}
+function makeCan(v,i){
+ let b=document.createElement('button');b.className='jar';b.setAttribute('aria-label',tr('jug',{n:i+1,f:fmt(v)}));
+ b.innerHTML='<svg viewBox="0 0 76 88"><g stroke="#14445a" stroke-width="3.4" fill="none" stroke-linejoin="round"><path stroke-width="6" d="M53 24q31-4 8 30l-9 4"/><path fill="#fff" d="M9 9H57v61q0 9-8 9H24q-8 0-8-9V22Z"/><path fill="#66dbe8" stroke="none" d="M18 '+(75-5*v)+'q8-4 18 0t19 0v'+(5*v-5)+'q0 7-6 7H24q-6 0-6-7Z"/><path d="M10 9h48" stroke-linecap="round"/></g><text style="font-weight:700" font-size="18" x="36" y="41" fill="#11394d" text-anchor="middle">'+fmt(v)+'</text></svg><b>'+(i+1)+'</b>';
+ b.onpointerdown=e=>{if(!e.isPrimary||e.button!==0||drag||won||b.disabled)return;b.setPointerCapture(e.pointerId);drag={i,id:e.pointerId,x:e.clientX,y:e.clientY,b}};
+ b.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>9){let g=b.cloneNode(true);g.id='ghost';g.style.width=b.offsetWidth+'px';g.style.background='#ffedb2';g.tabIndex=-1;g.setAttribute('aria-hidden','true');document.body.append(g);drag.g=g}if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';$('sea').classList.toggle('drop',over(e))}};
+ b.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;let ok=!drag.g||over(e);cancel();if(ok)pour(i)};b.onlostpointercapture=b.onpointercancel=cancel;
+ b.onclick=e=>{if(e.detail===0)pour(i)};return b
+}
+function over(e){let r=$('sea').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}
+function cancel(){if(drag?.g)drag.g.remove();drag=null;$('sea').classList.remove('drop')}
+function canReach(left,from=0){
+ if(left<=0)return left===0;
+ return current().cans.some((size,i)=>i>=from&&!used.includes(i)&&canReach(left-size,i+1))
+}
+function update(){
+ let v=volume(),goal=current().target,excess=v-goal;
+ move(v);$('level').textContent=fmt(v);$('undo').disabled=!used.length||won;$('hint').disabled=won;
+ drawCalc();$('overflow').setAttribute('y',y(v));$('overflow').setAttribute('height',Math.max(0,excess*18));
+ for(let [i,b] of [...$('controls').children].entries()){b.disabled=used.includes(i)||won||excess>0;b.classList.toggle('used',used.includes(i))}
+ $('undo').classList.toggle('attention',!won&&!canReach(goal-v));
+ if(excess>0)say('over','bad',{f:fmt(excess)});
+ else if(v===0)say(ix===2&&answers.length===1?(answers[0]==='36'?'without':'two'):'p'+(ix+1),'',{f:fmt(goal)});
+ else if(!won){let left=goal-v;let can=canReach(left);say(!can?'stuck':ix===1?'half':'line','',{f:fmt(v)})}
+}
+function finish(){
+ say('win'+(ix+1),'good',{f:fmt(current().target),n:answers.length});
+ const c=$('controls');c.replaceChildren();let next=document.createElement('button');next.className='go';next.textContent=finalLabel();
+ next.onclick=()=>start(ix===2&&answers.length<2?2:(ix+1)%3);c.append(next);if(document.activeElement!==$('locale'))next.focus({preventScroll:true})
+}
+function pour(i){
+ if(won||used.includes(i)||i<0||i>=current().cans.length||volume()>=current().target)return;
+ reportProgress('level_start',ix+1);used.push(i);let v=volume();won=v===current().target;update();note(v>current().target?165:300+v*30);
+ if(!won){save();return}
+ reportProgress('level_complete',ix+1);
+ let combo=used.map(id=>current().cans[id]).sort().join('');
+ if(ix===2&&!answers.includes(combo))answers.push(combo);
+ if(!done.includes(ix))done.push(ix);save();navText();say('open','good');
+ delay(()=>{transform('gate',0,310);note(523);note(659,.12);note(784,.24)},560);
+ delay(()=>transform('boat',1120,y(v)),1120);
+ delay(finish,1730)
+}
+function start(n,restore=[]){cancel();tid.forEach(clearTimeout);tid=[];ix=n;won=false;used=restore;
+ nav.forEach((b,i)=>{b.classList.toggle('is',n===i);b.setAttribute('aria-pressed',String(i===n))});navText();
+ let t=current().target;
+ $('target').textContent=fmt(t);transform('outer',0,y(t));transform('goal',0,y(t));transform('gate',0,0);
+ let instant=['boat','water','now','gate'];instant.forEach(id=>$(id).style.transition='none');move(0);$('boat').getBoundingClientRect();instant.forEach(id=>$(id).style.transition='');
+ $('controls').replaceChildren(...current().cans.map(makeCan));update();save()}
+$('scale').innerHTML=Array.from({length:13},(_,k)=>'<path stroke="#fff8d3" stroke-width="3" d="M690 '+y(k)+'h'+(k%3?10:19)+'"/>').join('');
+nav.forEach((b,n)=>b.onclick=()=>start(n));$('reset').onclick=()=>start(ix);$('undo').onclick=()=>{if(!won){used.pop();update();save();note(262)}};$('hint').onclick=()=>say('h'+(ix+1));
+$('sound').onclick=()=>{audio=!audio;localize();note(520)};
+window.addEventListener('keydown',e=>{if(e.target===$('locale')||e.repeat||e.ctrlKey||e.altKey||e.metaKey||drag)return;if(/^[1-5]$/.test(e.key))pour(+e.key-1);if(e.key==='Backspace'){e.preventDefault();$('undo').click()}if(e.key==='Escape')$('reset').click()});window.onblur=cancel;
+start(ix,resume);localize()
+</script></body></html>
