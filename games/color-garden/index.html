@@ -1,0 +1,659 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Color Garden</title><style>@media(scripting:enabled){#fallback:not([hidden]){visibility:hidden;animation:recover 0s 2s forwards!important}@keyframes recover{to{visibility:visible}}}*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#193e39;--teal:#146759;--mint:#d6eadf;--shell:#fffdf3;--rim:#a6c9b9;--wall:#c4e1d2;--rose:#f67a5e;color:var(--ink);font:600 16px/1.35 "Avenir Next","Trebuchet MS","PingFang SC",sans-serif;background-color:var(--wall);background-image:linear-gradient(90deg,#fcfff72e 1px,transparent 1px),linear-gradient(#fcfff72e 1px,transparent 1px);background-size:24px 24px}
+body{margin:0;padding:clamp(8px,2vw,26px);overflow-wrap:anywhere}
+header,button,a,.row{display:flex;align-items:center;gap:8px}
+h1{font:900 clamp(24px,3.4vw,42px)/1.08 Georgia,"Songti SC",serif;margin:0;letter-spacing:-.03em;flex:1}
+header{margin-bottom:16px}
+button,a,select,textarea{color:inherit;font:inherit;border:0;background:var(--shell);min-height:44px;min-width:44px;border-radius:15px;padding:7px 12px;box-shadow:0 3px 0 #17453b30;cursor:pointer;justify-content:center;text-decoration:none}
+select{font-size:14px;width:175px}
+.locale{position:relative;display:flex}
+#short{display:none}
+@media(max-width:810px){
+  .locale select#lang{appearance:none;color:transparent;width:74px}
+  .locale select option{color:var(--ink)}
+  #short{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;pointer-events:none}
+}
+button,a{touch-action:manipulation;font-weight:700}
+button:enabled:hover,a:hover{filter:brightness(.96)}
+button:enabled:active,a:active{transform:translateY(2px);box-shadow:none}
+:focus-visible{outline:3px solid #a42c52;outline-offset:2px}
+button:disabled{cursor:default;opacity:.63}
+.primary,[aria-pressed=true]{background:var(--teal);color:white}
+svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{position:relative;width:46px;height:46px;display:grid;place-items:center;transform:rotate(-15deg);flex:none}
+.logo:before,.logo:after{content:"";display:block;width:15px;height:15px;background:#f76a55;border-radius:50%;position:absolute;box-shadow:0 -13px #ed5943,0 13px #ed5943,-13px 0 #ed5943,13px 0 #ed5943,-9px -9px #ed5943,9px 9px #ed5943,9px -9px #ed5943,-9px 9px #ed5943}
+.logo:after{background:#ffda56;box-shadow:0 0 0 2px #843f2d}
+@media(max-width:600px){header{margin-bottom:9px;gap:6px}h1{font-size:21px}select{width:84px}.logo{display:none}button,a{padding:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+main{max-width:min(1120px,calc(142svh - 160px));min-width:min(100%,780px);margin:auto}
+#back,#help,#undo{width:44px}
+[dir=rtl] #back svg{transform:scaleX(-1)}
+#brand{font-size:14px;background:transparent;box-shadow:none;padding:0}
+#note:not(:empty),article{border-radius:13px;background:#fff2c4;padding:10px 16px;margin-bottom:10px;font-size:15px}
+#restore{background:#fff2c4;margin-bottom:12px;border:2px solid}
+#studio{display:grid;grid-template-columns:minmax(0,1fr) 248px;grid-template-areas:"tools palette" "sheet palette" "hint palette" "selection selection" "desc desc";gap:11px 24px}
+#tools{grid-area:tools;align-self:end}
+#paper{margin-inline-start:auto}
+#paper i{width:21px;height:25px;background:var(--other);transform:rotate(9deg);border:1px solid #192e4955;border-radius:4px}
+#sheet{grid-area:sheet;position:relative;border-radius:10px;background:#f9eed3;box-shadow:0 4px 0 #ffffee,0 6px 0 #9cae90,0 11px 15px #194c4126;align-self:center}
+#art{display:block;width:100%;aspect-ratio:8/5;border-radius:inherit;touch-action:none;cursor:crosshair}
+#intro{pointer-events:none;position:absolute;top:65%;width:86%;inset-inline-start:7%;text-align:center;font-size:clamp(15px,2vw,22px);font-weight:800}
+#hint{grid-area:hint;text-align:center;min-height:1.4em;align-self:center;margin-block-start:4px}
+aside{grid-area:palette;display:flex;flex-direction:column;align-items:stretch;justify-content:center;background:#fff9e8;border:2px solid #fffff5;border-radius:40px 40px 28px 28px;padding:20px 16px;box-shadow:0 5px 0 #a9bca5,0 9px 17px #183e391a}
+#dish{display:flex;flex-direction:column;align-items:center;position:relative;text-align:center;font-size:20px;gap:12px;padding-bottom:20px}
+#bowl,#drops i,#previous{border-radius:50%;background:#fffdfa;padding:8px;box-shadow:0 4px 0 #c2bba4,0 6px 10px #50391630,inset 0 0 0 2px #e6e4cb}
+#bowl{width:clamp(94px,17vh,155px);aspect-ratio:1}
+#bowl i,#drops i:before{content:'';position:relative;display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(ellipse 11% 5% at 35% 18%,#ffffffba 88%,transparent),radial-gradient(ellipse 4% 4% at 21% 30%,#ffffffae 80%,transparent),var(--paint);box-shadow:inset 0 5px 8px #46333138,inset 0 -5px 5px #ffffff5c}
+#bowl i:after{content:'';position:absolute;inset:13%;border-radius:50%;border:5px solid transparent;border-right-color:#ffffff77;border-bottom-color:#ffffff52;transform:rotate(25deg)}
+#previous{width:32px;height:32px;position:absolute;inset-inline-start:3px;top:2px;background:var(--prev);border:4px solid white;z-index:1}
+#previous:after{content:'›';position:absolute;left:31px;top:-6px}
+[dir=rtl] #previous:after{left:auto;right:31px}
+#drops{display:grid;grid-template-columns:1fr 1fr;gap:10px 4px}
+#drops button{background:none;box-shadow:none;padding:3px;font-size:14px;flex-direction:column;gap:9px}
+#drops i{width:clamp(52px,8.6vh,78px);aspect-ratio:1;padding:5px;position:relative}
+#yellow{--paint:#ffcd32}#pink{--paint:#de287c}#white{--paint:white}#dark{--paint:#36314c}
+#drops i:after{content:'';position:absolute;inset:33%;border-radius:40%;background:var(--mark)}
+#yellow i{--mark:repeating-linear-gradient(45deg,#794b19 0 3px,transparent 3px 7px)}
+#pink i{--mark:radial-gradient(#fff 2px,transparent 2.5px) 0 0/8px 8px}
+#white i{--mark:linear-gradient(#423856,#423856) center / 22% 100% no-repeat,linear-gradient(#423856,#423856) center / 100% 22% no-repeat}
+#dark i{--mark:linear-gradient(#fff,#fff) center / 100% 22% no-repeat}
+#selection{grid-area:selection;display:flex;gap:14px;align-items:center}
+#groups{min-width:0;flex:1;display:flex;gap:10px;overflow:auto;padding:5px 4px 8px;scrollbar-width:thin}
+#groups button{position:relative;flex:none;gap:5px;padding:5px 10px}
+#groups canvas{width:50px;height:50px}
+#groups svg{width:22px;color:inherit}
+#groups .pinned svg{background:#a43927;color:white;border-radius:5px;padding:1px}
+#clip[data-action=release]{background:#fff2c4;box-shadow:inset 0 0 0 2px #ab6028,0 3px 0 #17453b30}
+#clip[data-action=release] svg{color:#9f3b1a}
+#groups button:after{content:'';width:21px;height:8px;box-shadow:0 0 0 1px #4b2b2b55;border-radius:3px;background:var(--color);position:absolute;inset-inline-end:12px;bottom:5px}
+#groups .pinned{background:#ffe1b1;color:#463534}
+#groups [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+#groups button:focus-visible{outline-color:#a42c52}
+#clip{background:#ff9878;color:#402925;max-width:38%;min-height:54px}
+#description{grid-area:desc;text-align:center;font-size:15px}
+#sources{display:flex;gap:4px;justify-content:center;margin-top:-3px}
+#sources i{width:21px;height:21px;border:1px solid #60413a75;border-radius:50%;background:repeating-linear-gradient(45deg,#794b19 0 2px,#ffcd32 2px 5px)}
+#sources i:nth-child(2){background:radial-gradient(white 1.3px,transparent 1.5px) 0 0/6px 6px #de287c}
+#sources i:last-child{background:white;line-height:17px;font-size:17px}
+#sources i.minus{background:#36314c;color:white}
+@media(max-width:810px){#sources{gap:2px;margin:1px 0 -3px}#sources i{width:15px;height:15px}#sources i:last-child{font-size:12px;line-height:13px}}
+.sr{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+@media(max-width:810px){
+main{max-width:650px;min-width:0}
+#studio{grid-template-areas:"tools" "sheet" "hint" "palette" "selection" "desc";grid-template-columns:minmax(0,1fr);gap:9px}
+aside{padding:6px 3px;flex-direction:row;border-radius:23px;align-items:center;justify-content:space-around}
+#dish{width:21%;padding:0;font-size:12px;gap:5px}
+#previous{width:16px;height:16px;border-width:2px;inset-inline-start:0}
+#previous:after{display:none}
+#bowl{width:clamp(46px,15vw,68px);padding:4px}
+#drops{grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:79%}
+#drops button{font-size:12px;letter-spacing:-.02em;line-height:1.12;justify-content:flex-start;padding:2px;gap:7px}
+ #drops button{padding-inline:0}#drops i{width:clamp(42px,12vw,59px);padding:3px}
+#drops i:after{inset:30%}
+#selection{gap:6px;flex-wrap:wrap}
+#clip{max-width:100%;width:100%;font-size:15px;min-height:44px}
+#groups{flex-basis:100%;gap:8px}
+#groups canvas{width:40px;height:40px}
+#tools{font-size:14px;gap:6px}
+#tools button{gap:3px}
+#hint,#description{font-size:14px}
+#intro{font-size:clamp(13px,3.7vw,18px);top:61%}
+#brand{font-size:12px}
+#note:not(:empty){font-size:14px;padding:7px 10px}
+}
+@media(max-width:410px){
+#tools button svg{width:20px}
+#paper svg{display:none}
+#tools button{font-size:13px}
+header h1{font-size:18px;hyphens:auto}
+header:has(#brand:not([hidden])){flex-wrap:wrap}
+header:has(#brand:not([hidden])) h1{font-size:16px;min-width:105px}
+header:has(#brand:not([hidden])) #brand{min-width:100%;justify-content:start}
+#drops button{font-weight:600;hyphens:auto;font-family:"Trebuchet MS",sans-serif}
+#drops span{max-width:100%}
+#intro{line-height:1.17}
+#lang{width:76px;font-size:13px;padding-inline:4px}
+}
+</style><body><section id="fallback"><p lang="en" dir="auto">Open this file in a browser with JavaScript enabled. Reload to try again.</p> <p lang="es" dir="auto">Abre este archivo en un navegador con JavaScript activado. Recarga la página para intentarlo otra vez.</p> <p lang="pt-BR" dir="auto">Abra este arquivo em um navegador com o JavaScript ativado. Recarregue a página para tentar de novo.</p> <p lang="fr" dir="auto">Ouvre ce fichier dans un navigateur avec JavaScript activé. Recharge la page pour réessayer.</p> <p lang="de" dir="auto">Öffne diese Datei in einem Browser mit aktiviertem JavaScript. Lade die Seite neu, um es noch mal zu versuchen.</p> <p lang="ja" dir="auto">JavaScriptが使えるブラウザーでこのファイルを開こう。ページを読みこみ直すと、もう一度ためせるよ。</p> <p lang="ko" dir="auto">JavaScript를 켠 브라우저에서 이 파일을 열어요. 새로고침해서 다시 시도해요.</p> <p lang="ar" dir="auto">افتح هذا الملفّ في متصفّح فيه JavaScript مفعّل. أعد تحميل الصفحة لتحاول من جديد.</p> <p lang="hi" dir="auto">यह फ़ाइल ऐसे ब्राउज़र में खोलो जिसमें JavaScript चालू हो। फिर कोशिश करने के लिए पेज फिर से लोड करो।</p> <p lang="zh" dir="auto">请用已启用 JavaScript 的浏览器打开这个文件。刷新页面再试。</p> <p lang="ru" dir="auto">Открой этот файл в браузере с включённым JavaScript. Обнови страницу, чтобы попробовать ещё раз.</p> <p lang="he" dir="auto">פותחים את הקובץ בדפדפן שבו JavaScript מופעל. מרעננים את הדף כדי לנסות שוב.</p></section><main>
+<header><a id="back" data-icon="back" data-label="back"></a><a hidden id="brand" target="_blank" rel="noopener noreferrer" data-label="newtab">EduGameHQ ↗</a><i class="logo"></i><h1 data-word="title"></h1><button data-icon="help" data-label="help" id="help"></button><label class="locale"><select id="lang" data-label="language"></select><bdi id="short" aria-hidden="true"></bdi></label></header>
+<div id="note" role="alert"></div><button id="restore" data-word="restore" hidden></button>
+<article id="guide" hidden><p data-word="how"></p><p data-word="why"></p><p data-word="cycle"></p><p data-word="keys" id="keys"></p><p data-word="tip"></p></article>
+<section id="studio">
+<div id="tools" class="row">
+<button id="draw" data-icon="draw"><span data-word="draw"></span></button>
+<button id="select" data-icon="select"><span data-word="select"></span></button>
+<button id="paper" data-label="paper" data-icon="paper"><i></i></button>
+<button id="undo" data-label="undo" data-icon="undo"></button>
+</div>
+<div id="sheet">
+<canvas id="art" width="1600" height="1000" tabindex="0" dir="ltr" role="application" data-label="draw" aria-describedby="keys hint"></canvas>
+<div id="intro" data-word="first"></div></div>
+<aside>
+<div id="dish" data-label="dish" role="group"><span id="previous"></span><div id="bowl"><i></i></div><div id="sources" aria-hidden="true"><i></i><i></i><i></i></div><strong id="paint"></strong></div>
+<div id="drops">
+<button id="yellow" data-label="yellow"><i></i><span data-word="yellow"></span></button>
+<button id="pink" data-label="pink"><i></i><span data-word="pink"></span></button>
+<button id="white" data-label="white"><i></i><span data-word="white"></span></button>
+<button id="dark" data-label="dark"><i></i><span data-word="dark"></span></button>
+</div>
+</aside>
+<div id="hint"></div>
+<div id="selection"><div id="groups" role="group" data-label="list"></div><button id="clip" data-icon="hold"><span></span></button></div>
+<div id="description"></div>
+</section>
+<div class="sr" id="summary" role="status" aria-atomic="true"></div>
+</main>
+<script>
+"use strict";
+const strings={"en":{"title":"Color Garden","draw":"Paint","select":"Select","undo":"Undo","paper":"Switch paper","hold":"Clip to keep color","release":"Unclip and match dish now","selected":"Selected","linked":"Follows dish","kept":"Clipped · color kept","dish":"Paint dish","list":"Flower groups","yellow":"Yellow","pink":"Magenta","white":"Add white","dark":"Darken","h0":"Yellow","h1":"Gold","h2":"Orange","h3":"Coral","h4":"Magenta","light":"Light {color}","deep":"Deep {color}","group":"Group {id} · {color} · {state}","change":"Dish · {color}. Following · {live}. Clipped · {held}.","first":"Tap for a flower or drag a trail.","second":"Draw another group.","mix":"Add magenta. Watch both groups.","pick":"Select a group below, then clip it.","keys":"Use arrows to move. Press Space to start and finish a stroke or select a group. Esc cancels.","temp":"Temporary drawing. Refreshing or leaving clears it.","storage":"Saving unavailable. Refreshing or leaving clears your drawing.","sync":"Another tab changed this drawing. Latest version loaded. Check before trying again.","restore":"Add missing stroke to latest drawing","missing":"A stroke is waiting to be restored.","back":"Back to game details","language":"Language","help":"How to play","play":"Start painting","tag":"Arts & creativity · Painting","age":"Ages 6–8 · Early primary","genre":"Free drawing","before":"Two orange flower trails on cream paper. Group 1 is clipped.","after":"Same drawing after adding white. Group 1 stays orange. Only group 2 turns light orange.","intro":"Can you change one flower trail and keep the other orange?","how":"Tap or drag twice. Add magenta to yellow to make orange. Select one group and clip it before adding white.","why":"All unclipped groups share one dish. Unclip a group and it takes the current color immediately. Undo restores the clip and its color.","tip":"Try both papers. Keep different groups as you paint. These colors are just for this game.","copy":"Copy embed code","copied":"Copied","code":"Select and copy this code to embed the game.","newtab":"Open game details in a new tab","retry":"Open this file in a browser with JavaScript enabled. Reload to try again.","cream":"Cream paper","night":"Midnight blue paper","beforeShort":"Before adding white","afterShort":"After adding white","compare":"Which flowers look lighter or darker against the paper?","cycle":"Select again in the same spot to reach flowers underneath."},"es":{"title":"Jardín de colores","draw":"Pintar","select":"Elegir","undo":"Deshacer","paper":"Cambiar papel","hold":"Pon una pinza para conservar el color","release":"Quita la pinza y toma el color del plato al instante","selected":"En selección","linked":"Cambia con el color del plato","kept":"Con pinza · conserva el color","dish":"Plato de pintura","list":"Grupos de flores","yellow":"Amarillo","pink":"Magenta","white":"Añadir blanco","dark":"Oscurecer","h0":"Amarillo","h1":"Dorado","h2":"Naranja","h3":"Coral","h4":"Magenta","light":"{color} claro","deep":"{color} oscuro","group":"Grupo {id} · {color} · {state}","change":"Color del plato: {color}. Grupos que lo siguen: {live}. Grupos con pinza: {held}.","first":"Toca para pintar una flor o arrastra para pintar una hilera.","second":"Pinta otro grupo de flores.","mix":"Añade magenta. Mira los dos grupos.","pick":"Elige un grupo de abajo y ponle una pinza.","keys":"Usa las flechas para moverte. Pulsa Espacio para empezar y terminar un trazo o para elegir un grupo. Esc cancela.","temp":"El dibujo es temporal. Si recargas la página o sales, se borra.","storage":"No se puede guardar. Si recargas la página o sales, se borra tu dibujo.","sync":"El dibujo cambió en otra pestaña. Ya está cargada la versión más reciente. Mírala antes de volver a intentarlo.","restore":"Añadir el trazo que falta al dibujo más reciente","missing":"Hay un trazo que puedes recuperar.","back":"Volver a los detalles del juego","language":"Idioma","help":"Cómo jugar","play":"Empezar a pintar","tag":"Arte y creatividad · Pintura","age":"De 6 a 8 años · Primeros cursos de primaria","genre":"Dibujo libre","before":"Dos hileras de flores naranjas sobre papel crema. El grupo 1 tiene una pinza.","after":"El mismo dibujo tras añadir blanco. El grupo 1 sigue naranja. Solo el grupo 2 cambia a naranja claro.","intro":"¿Puedes cambiar el color de una hilera de flores y dejar la otra naranja?","how":"Pinta dos veces: toca o arrastra. Añade magenta al amarillo para hacer naranja. Elige un grupo y ponle una pinza antes de añadir blanco.","why":"Todos los grupos sin pinza comparten el mismo plato. Si quitas una pinza, ese grupo toma al instante el color actual del plato. Deshacer recupera la pinza y su color.","tip":"Prueba los dos papeles. Conserva el color de distintos grupos mientras pintas. Estos colores son solo para el juego.","copy":"Copiar código de inserción","copied":"Copiado","code":"Selecciona y copia este código para insertar el juego.","newtab":"Abrir los detalles del juego en otra pestaña","retry":"Abre este archivo en un navegador con JavaScript activado. Recarga la página para intentarlo otra vez.","cream":"Papel crema","night":"Papel azul noche","beforeShort":"Antes de añadir blanco","afterShort":"Después de añadir blanco","compare":"¿Qué flores se ven más claras o más oscuras sobre el papel?","cycle":"Vuelve a seleccionar en el mismo sitio para elegir las flores que hay debajo."},"pt-BR":{"title":"Jardim de cores","draw":"Pintar","select":"Selecionar","undo":"Desfazer","paper":"Trocar papel","hold":"Prenda para manter a cor","release":"Solte para usar já a cor do pratinho","selected":"Selecionado","linked":"Muda com a cor do pratinho","kept":"Com prendedor · mantém a cor","dish":"Pratinho de tinta","list":"Grupos de flores","yellow":"Amarelo","pink":"Magenta","white":"Adicionar branco","dark":"Escurecer","h0":"Amarelo","h1":"Dourado","h2":"Laranja","h3":"Coral","h4":"Magenta","light":"{color} claro","deep":"{color} escuro","group":"Grupo {id} · {color} · {state}","change":"Cor do pratinho: {color}. Grupos que mudam com ela: {live}. Grupos com prendedor: {held}.","first":"Toque para pintar uma flor ou arraste para pintar uma fileira.","second":"Pinte outro grupo de flores.","mix":"Adicione magenta. Observe os dois grupos.","pick":"Escolha um grupo abaixo e coloque um prendedor nele.","keys":"Use as setas para se mover. Pressione Espaço para começar e terminar um traço ou para selecionar um grupo. Esc cancela.","temp":"O desenho é temporário. Se recarregar a página ou sair, ele será apagado.","storage":"Não dá para salvar. Se recarregar a página ou sair, seu desenho será apagado.","sync":"O desenho mudou em outra aba. A versão mais recente já foi aberta. Confira antes de tentar de novo.","restore":"Adicionar o traço que falta à versão mais recente do desenho","missing":"Há um traço que você pode recuperar.","back":"Voltar aos detalhes do jogo","language":"Idioma","help":"Como jogar","play":"Começar a pintar","tag":"Arte e criatividade · Pintura","age":"De 6 a 8 anos · Início do ensino fundamental","genre":"Desenho livre","before":"Duas fileiras de flores laranjas no papel creme. O grupo 1 está preso com um prendedor.","after":"O mesmo desenho depois de acrescentar branco. O grupo 1 continua laranja. Só o grupo 2 fica laranja-claro.","intro":"Você consegue mudar a cor de uma fileira de flores e manter a outra laranja?","how":"Toque ou arraste duas vezes. Misture magenta com amarelo para fazer laranja. Escolha um grupo e prenda-o antes de adicionar branco.","why":"Todos os grupos sem prendedor usam o mesmo pratinho. Ao soltar um grupo, ele pega na hora a cor que está no pratinho. Desfazer traz de volta o prendedor e a cor que ele guardava.","tip":"Experimente os dois papéis. Mantenha a cor de grupos diferentes enquanto pinta. Estas cores são só para o jogo.","copy":"Copiar código de incorporação","copied":"Copiado","code":"Selecione e copie este código para incorporar o jogo.","newtab":"Abrir os detalhes do jogo em outra aba","retry":"Abra este arquivo em um navegador com o JavaScript ativado. Recarregue a página para tentar de novo.","cream":"Papel creme","night":"Papel azul-noite","beforeShort":"Antes de adicionar branco","afterShort":"Depois de adicionar branco","compare":"Quais flores parecem mais claras ou mais escuras sobre esse papel?","cycle":"Selecione de novo no mesmo lugar para escolher as flores de baixo."},"fr":{"title":"Le jardin des couleurs","draw":"Peindre","select":"Choisir","undo":"Annuler","paper":"Changer de papier","hold":"Mets une pince pour garder la couleur","release":"Retire la pince : la couleur du godet s’applique aussitôt","selected":"Sélection en cours","linked":"Suit la couleur du godet","kept":"Avec une pince · garde sa couleur","dish":"Godet de peinture","list":"Groupes de fleurs","yellow":"Jaune","pink":"Magenta","white":"Ajouter du blanc","dark":"Assombrir","h0":"Jaune","h1":"Doré","h2":"Orange","h3":"Corail","h4":"Magenta","light":"{color} clair","deep":"{color} foncé","group":"Groupe {id} · {color} · {state}","change":"Couleur du godet : {color}. Groupes qui la suivent : {live}. Groupes avec pince : {held}.","first":"Touche pour peindre une fleur ou fais glisser ton doigt pour en tracer une rangée.","second":"Peins un autre groupe de fleurs.","mix":"Ajoute du magenta. Regarde les deux groupes.","pick":"Choisis un groupe ci-dessous, puis mets-lui une pince.","keys":"Déplace-toi avec les flèches. Appuie sur Espace pour commencer et terminer un trait ou pour choisir un groupe. Appuie sur Échap pour annuler.","temp":"Ton dessin est temporaire. Il s’efface si tu recharges la page ou si tu la quittes.","storage":"Ton dessin ne peut pas être sauvegardé. Il s’efface si tu recharges la page ou si tu la quittes.","sync":"Le dessin a changé dans un autre onglet. La dernière version est affichée. Regarde-la avant de réessayer.","restore":"Remettre le trait manquant dans la dernière version du dessin","missing":"Il y a un trait que tu peux remettre.","back":"Revenir aux infos du jeu","language":"Langue","help":"Comment jouer","play":"Commencer à peindre","tag":"Arts et créativité · Peinture","age":"6 à 8 ans · Début du primaire","genre":"Dessin libre","before":"Deux rangées de fleurs orange sur du papier crème. Le groupe 1 a une pince.","after":"Le même dessin après l’ajout de blanc. Le groupe 1 reste orange. Seul le groupe 2 devient orange clair.","intro":"Peux-tu changer la couleur d’une rangée de fleurs et garder l’autre orange ?","how":"Touche ou fais glisser deux fois. Ajoute du magenta au jaune pour obtenir de l’orange. Choisis un groupe et mets-lui une pince avant d’ajouter du blanc.","why":"Tous les groupes sans pince partagent le même godet. Retire la pince d’un groupe : il prend aussitôt la couleur du godet. Annule pour retrouver la pince et sa couleur.","tip":"Essaie les deux papiers. Garde la couleur de différents groupes en peignant. Ces couleurs sont propres à ce jeu.","copy":"Copier le code d’intégration","copied":"Copié","code":"Sélectionne et copie ce code pour intégrer le jeu.","newtab":"Ouvrir les infos du jeu dans un nouvel onglet","retry":"Ouvre ce fichier dans un navigateur avec JavaScript activé. Recharge la page pour réessayer.","cream":"Papier crème","night":"Papier bleu nuit","beforeShort":"Avant d’ajouter du blanc","afterShort":"Après avoir ajouté du blanc","compare":"Sur ce papier, quelles fleurs paraissent plus claires ou plus foncées ?","cycle":"Sélectionne de nouveau au même endroit pour choisir les fleurs du dessous."},"de":{"title":"Farbgarten","draw":"Malen","select":"Auswählen","undo":"Rückgängig","paper":"Papier wechseln","hold":"Farbe festklammern","release":"Klammer lösen: Sofort die Farbe aus der Schale übernehmen","selected":"Ausgewählt","linked":"Übernimmt die Farbe aus der Schale","kept":"Mit Klammer · Farbe bleibt","dish":"Farbschale","list":"Blumengruppen","yellow":"Gelb","pink":"Magenta","white":"Weiß dazugeben","dark":"Dunkler machen","h0":"Gelb","h1":"Gold","h2":"Orange","h3":"Koralle","h4":"Magenta","light":"{color} (hell)","deep":"{color} (dunkel)","group":"Gruppe {id} · {color} · {state}","change":"Farbe in der Schale: {color}. Gruppen, die mitwechseln: {live}. Gruppen mit Klammer: {held}.","first":"Tippe für eine Blume oder ziehe eine Blumenspur.","second":"Male eine weitere Blumengruppe.","mix":"Gib Magenta dazu. Schau dir beide Gruppen an.","pick":"Wähle unten eine Gruppe und setz eine Klammer daran.","keys":"Bewege dich mit den Pfeiltasten. Starte und beende einen Strich mit der Leertaste oder wähle damit eine Gruppe aus. Mit Esc brichst du ab.","temp":"Dein Bild ist nur vorübergehend da. Wenn du die Seite neu lädst oder verlässt, wird es gelöscht.","storage":"Speichern geht gerade nicht. Wenn du die Seite neu lädst oder verlässt, wird dein Bild gelöscht.","sync":"Das Bild wurde in einem anderen Tab geändert. Die neueste Version ist jetzt da. Schau sie dir an, bevor du es noch mal versuchst.","restore":"Fehlenden Strich zum neuesten Bild hinzufügen","missing":"Einen Strich kannst du wiederherstellen.","back":"Zurück zur Spielbeschreibung","language":"Sprache","help":"So geht’s","play":"Mit dem Malen anfangen","tag":"Kunst und Kreativität · Malen","age":"6–8 Jahre · Frühe Grundschule","genre":"Freies Zeichnen","before":"Zwei Spuren aus orangefarbenen Blumen auf cremefarbenem Papier. Gruppe 1 hat eine Klammer.","after":"Dasselbe Bild, nachdem Weiß dazukam. Gruppe 1 bleibt orange. Nur Gruppe 2 wird hellorange.","intro":"Kannst du die Farbe einer Blumenspur ändern und die andere orange lassen?","how":"Tippe oder ziehe zweimal. Gib Magenta zu Gelb, damit Orange entsteht. Wähle eine Gruppe und setz eine Klammer daran, bevor du Weiß dazugibst.","why":"Alle Gruppen ohne Klammer teilen sich eine Farbschale. Löse die Klammer, und die Gruppe nimmt sofort die Farbe an, die gerade in der Schale ist. Rückgängig bringt die Klammer und ihre Farbe zurück.","tip":"Probier beide Papiere aus. Halte beim Malen die Farben verschiedener Gruppen fest. Diese Farben gelten nur in diesem Spiel.","copy":"Einbettungscode kopieren","copied":"Kopiert","code":"Markiere und kopiere diesen Code, um das Spiel einzubetten.","newtab":"Spielbeschreibung in einem neuen Tab öffnen","retry":"Öffne diese Datei in einem Browser mit aktiviertem JavaScript. Lade die Seite neu, um es noch mal zu versuchen.","cream":"Cremefarbenes Papier","night":"Nachtblaues Papier","beforeShort":"Vor dem Zugeben von Weiß","afterShort":"Nach dem Zugeben von Weiß","compare":"Welche Blumen wirken auf dem Papier heller oder dunkler?","cycle":"Wähle dieselbe Stelle noch mal aus, um die Blumen darunter zu erreichen."},"ja":{"title":"いろの花ばたけ","draw":"かく","select":"えらぶ","undo":"もどす","paper":"紙をかえる","hold":"クリップで色をのこす","release":"クリップを外してすぐお皿の色にする","selected":"えらんでいる","linked":"お皿の色に合わせて変わる","kept":"クリップつき・色はそのまま","dish":"絵の具のお皿","list":"花のまとまり","yellow":"黄色","pink":"マゼンタ","white":"白を足す","dark":"暗くする","h0":"黄色","h1":"金色","h2":"オレンジ","h3":"コーラル","h4":"マゼンタ","light":"明るい{color}","deep":"暗い{color}","group":"花のまとまり {id}・{color}・{state}","change":"お皿の色：{color}。色が変わる花のまとまり：{live}。クリップつき：{held}。","first":"タップで花を1つ、指をすべらせて花の列をかこう。","second":"もう一つ花のまとまりをかこう。","mix":"マゼンタを足して、2つの花のまとまりを見よう。","pick":"下から花のまとまりをえらんで、クリップをつけよう。","keys":"矢印キーで動こう。スペースキーで線をかき始めたり、かき終わったり、花のまとまりをえらんだりできるよ。Escキーで取り消せるよ。","temp":"この絵は一時的なものだよ。ページを読みこみ直したり、はなれたりすると消えるよ。","storage":"絵を保存できないよ。ページを読みこみ直したり、はなれたりすると絵が消えるよ。","sync":"別のタブでこの絵が変わったよ。新しい絵を読みこんだよ。もう一度やる前に見てね。","restore":"新しい絵にもとの一筆を足す","missing":"絵にもどせる一筆があるよ。","back":"ゲームの説明にもどる","language":"言語","help":"あそびかた","play":"かきはじめる","tag":"アート・創作｜絵をかく","age":"6〜8歳・小学校低学年","genre":"じゆうにおえかき","before":"クリーム色の紙に、オレンジの花の列が2つ。1つ目にクリップがついている。","after":"白を足したあとの同じ絵。1つ目はオレンジのまま。2つ目だけが明るいオレンジになった。","intro":"片方の花の色をかえて、もう片方はオレンジのままにできるかな？","how":"2回タップするか、2回指をすべらせてかこう。黄色にマゼンタを足すと、オレンジになるよ。白を足す前に、花のまとまりを1つえらんでクリップをつけよう。","why":"クリップのない花は、みんな同じお皿の色を使うよ。クリップを外すと、すぐ今のお皿の色に変わるよ。「もどす」でクリップと前の色がもどるよ。","tip":"2しゅるいの紙をためそう。かきながら、いろいろな花のまとまりの色をのこしてみよう。この色はゲームの中だけのものだよ。","copy":"埋め込みコードをコピー","copied":"コピーしたよ","code":"ゲームを埋めこむには、このコードを選んでコピーしよう。","newtab":"ゲームの説明を新しいタブで開く","retry":"JavaScriptが使えるブラウザーでこのファイルを開こう。ページを読みこみ直すと、もう一度ためせるよ。","cream":"クリーム色の紙","night":"夜空色の紙","beforeShort":"白を足す前","afterShort":"白を足した後","compare":"この紙の上で、どの花が明るく見えるかな？ 暗く見えるのはどの花かな？","cycle":"同じところをもう一度えらぶと、下にかくれた花をえらべるよ。"},"ko":{"title":"색깔 꽃밭","draw":"그리기","select":"선택하기","undo":"되돌리기","paper":"종이 바꾸기","hold":"집게로 색 지키기","release":"집게를 빼면 바로 물감 접시 색으로 바뀌어요","selected":"선택됨","linked":"물감 접시 색을 따라가요","kept":"집게 있음 · 색 그대로","dish":"물감 접시","list":"꽃무리","yellow":"노랑","pink":"마젠타","white":"흰색 더하기","dark":"어둡게 하기","h0":"노랑","h1":"금빛","h2":"주황","h3":"산호색","h4":"마젠타","light":"밝은 {color}","deep":"짙은 {color}","group":"꽃무리 {id} · {color} · {state}","change":"접시의 색: {color}. 색을 따라가는 꽃무리: {live}. 집게를 꽂은 꽃무리: {held}.","first":"한 번 누르면 꽃 하나, 끌면 꽃길이 생겨요.","second":"꽃무리를 하나 더 그려요.","mix":"마젠타를 더해요. 두 꽃무리를 보세요.","pick":"아래에서 꽃무리를 고른 뒤 집게를 꽂아요.","keys":"방향키로 움직여요. 스페이스바로 선을 그리기 시작하거나 끝내고, 꽃무리도 고를 수 있어요. Esc로 취소해요.","temp":"이 그림은 잠깐만 남아요. 페이지를 새로고침하거나 나가면 지워져요.","storage":"그림을 저장할 수 없어요. 페이지를 새로고침하거나 나가면 그림이 지워져요.","sync":"다른 탭에서 그림이 바뀌었어요. 최신 그림을 불러왔어요. 다시 하기 전에 확인해요.","restore":"최신 그림에 빠진 선 더하기","missing":"다시 넣을 수 있는 선이 하나 있어요.","back":"게임 소개로 돌아가기","language":"언어","help":"게임 방법","play":"그리기 시작","tag":"예술과 창의력 · 그림 그리기","age":"6~8세 · 초등 저학년","genre":"자유롭게 그리기","before":"크림색 종이에 주황색 꽃길이 두 줄 있어요. 첫 번째 꽃무리에는 집게가 꽂혀 있어요.","after":"흰색을 더한 뒤의 같은 그림이에요. 첫 번째 꽃무리는 주황색 그대로예요. 두 번째 꽃무리만 밝은 주황색으로 바뀌어요.","intro":"한 꽃길의 색을 바꾸면서 다른 꽃길은 주황색으로 남길 수 있나요?","how":"두 번 누르거나 두 번 끌어서 그려요. 노랑에 마젠타를 더해 주황을 만들어요. 흰색을 더하기 전에 꽃무리 하나를 골라 집게를 꽂아요.","why":"집게가 없는 꽃무리는 같은 물감 접시를 써요. 집게를 빼면 꽃무리가 바로 지금 접시 색으로 바뀌어요. 되돌리면 집게와 원래 지키던 색이 돌아와요.","tip":"종이 두 가지를 다 써 봐요. 그림을 그리면서 여러 꽃무리의 색을 지켜 봐요. 이 색은 이 게임에서만 쓰는 색이에요.","copy":"삽입 코드 복사","copied":"복사했어요","code":"게임을 삽입하려면 이 코드를 선택해서 복사해요.","newtab":"새 탭에서 게임 소개 열기","retry":"JavaScript를 켠 브라우저에서 이 파일을 열어요. 새로고침해서 다시 시도해요.","cream":"크림색 종이","night":"밤하늘색 종이","beforeShort":"흰색을 더하기 전","afterShort":"흰색을 더한 뒤","compare":"이 종이 위에서 어떤 꽃이 더 밝거나 어둡게 보이나요?","cycle":"같은 곳을 다시 선택하면 아래에 가려진 꽃을 고를 수 있어요."},"ar":{"title":"حديقة الألوان","draw":"ارسم","select":"اختر","undo":"تراجع","paper":"بدّل الورق","hold":"ثبّت اللون بمشبك","release":"أزل المشبك ليصبح اللون فورًا مثل لون الصحن","selected":"تمّ الاختيار","linked":"يتغيّر مع لون الصحن","kept":"بمشبك · اللون ثابت","dish":"صحن الألوان","list":"مجموعات الزهور","yellow":"أصفر","pink":"أرجواني وردي","white":"أضف الأبيض","dark":"اجعل اللون أغمق","h0":"أصفر","h1":"ذهبي","h2":"برتقالي","h3":"مرجاني","h4":"أرجواني وردي","light":"{color} فاتح","deep":"{color} غامق","group":"مجموعة {id} · {color} · {state}","change":"لون الصحن: {color}. مجموعات تتبع لونه: {live}. مجموعات بمشبك: {held}.","first":"اضغط لترسم زهرة أو اسحب لترسم صفًّا من الزهور.","second":"ارسم مجموعة زهور أخرى.","mix":"أضف الأرجواني الوردي. راقب المجموعتين.","pick":"اختر مجموعة أدناه، ثم ضع عليها مشبكًا.","keys":"تحرّك بمفاتيح الأسهم. اضغط مفتاح المسافة لتبدأ خطًّا وتنهيه أو لتختار مجموعة. اضغط Esc للإلغاء.","temp":"هذا الرسم مؤقّت. إذا أعدت تحميل الصفحة أو غادرتها، فسيُمحى.","storage":"لا يمكن حفظ الرسم. إذا أعدت تحميل الصفحة أو غادرتها، فسيُمحى رسمك.","sync":"تغيّر الرسم في تبويب آخر. تظهر الآن نسخته الأحدث. انظر إليها قبل أن تحاول من جديد.","restore":"أضف الخطّ المفقود إلى أحدث نسخة من الرسم","missing":"هناك خطّ يمكنك استعادته.","back":"العودة إلى تفاصيل اللعبة","language":"اللغة","help":"طريقة اللعب","play":"ابدأ الرسم","tag":"الفنون والإبداع · الرسم بالألوان","age":"للأعمار من ٦ إلى ٨ سنوات · بداية المرحلة الابتدائية","genre":"رسم حرّ","before":"صفّان من الزهور البرتقالية على ورق كريميّ اللون. على المجموعة ١ مشبك.","after":"الرسم نفسه بعد إضافة الأبيض. تبقى المجموعة ١ برتقالية، وتتحوّل المجموعة ٢ وحدها إلى برتقالي فاتح.","intro":"هل يمكنك تغيير لون صفّ من الزهور وترك الصفّ الآخر برتقاليًّا؟","how":"اضغط أو اسحب مرّتين. أضف الأرجواني الوردي إلى الأصفر ليصبح برتقاليًّا. اختر مجموعة وضع عليها مشبكًا قبل إضافة الأبيض.","why":"كلّ المجموعات بلا مشبك تشترك في صحن واحد. أزل مشبك مجموعة فتأخذ فورًا لون الصحن الحاليّ. يعيد التراجع المشبك ولونه.","tip":"جرّب نوعَي الورق. وأنت ترسم، احتفظ بألوان مجموعات مختلفة. هذه الألوان خاصّة بهذه اللعبة.","copy":"نسخ رمز التضمين","copied":"تمّ النسخ","code":"حدّد هذا الرمز وانسخه لتضمين اللعبة.","newtab":"فتح تفاصيل اللعبة في تبويب جديد","retry":"افتح هذا الملفّ في متصفّح فيه JavaScript مفعّل. أعد تحميل الصفحة لتحاول من جديد.","cream":"ورق كريميّ اللون","night":"ورق أزرق ليليّ","beforeShort":"قبل إضافة الأبيض","afterShort":"بعد إضافة الأبيض","compare":"على خلفيّة الورق، أيّ الزهور تبدو أفتح أو أغمق؟","cycle":"اختر الموضع نفسه من جديد لتصل إلى الزهور الموجودة تحته."},"hi":{"title":"रंगों की बगिया","draw":"रंग भरो","select":"चुनो","undo":"वापस लो","paper":"कागज़ बदलो","hold":"रंग बनाए रखने के लिए क्लिप लगाओ","release":"क्लिप हटाओ, रंग तुरंत कटोरी जैसा हो जाएगा","selected":"चुना गया","linked":"कटोरी के रंग के साथ बदलता है","kept":"क्लिप लगी है · रंग वही रहेगा","dish":"रंग की कटोरी","list":"फूलों के समूह","yellow":"पीला","pink":"मैजेंटा","white":"सफ़ेद मिलाओ","dark":"रंग गहरा करो","h0":"पीला","h1":"सुनहरा","h2":"नारंगी","h3":"मूँगा रंग","h4":"मैजेंटा","light":"हल्का {color}","deep":"गहरा {color}","group":"समूह {id} · {color} · {state}","change":"कटोरी का रंग: {color}। साथ बदलने वाले समूह: {live}। क्लिप लगे समूह: {held}।","first":"एक फूल के लिए टैप करो या फूलों की लड़ी बनाने के लिए खींचो।","second":"फूलों का एक और समूह बनाओ।","mix":"मैजेंटा मिलाओ। दोनों समूहों को देखो।","pick":"नीचे से एक समूह चुनो, फिर उस पर क्लिप लगाओ।","keys":"चलने के लिए तीर वाली कुंजियाँ दबाओ। रेखा शुरू या पूरी करने, या समूह चुनने के लिए Space दबाओ। रद्द करने के लिए Esc दबाओ।","temp":"यह चित्र थोड़ी देर के लिए है। पेज फिर से लोड करने या छोड़ने पर यह मिट जाएगा।","storage":"चित्र सेव नहीं हो सकता। पेज फिर से लोड करने या छोड़ने पर तुम्हारा चित्र मिट जाएगा।","sync":"दूसरे टैब में चित्र बदल गया। नया चित्र लोड हो गया है। फिर कोशिश करने से पहले उसे देखो।","restore":"छूटी हुई रेखा नए चित्र में जोड़ो","missing":"एक रेखा है जिसे तुम वापस ला सकते हो।","back":"खेल की जानकारी पर लौटो","language":"भाषा","help":"कैसे खेलें","play":"रंग भरना शुरू करो","tag":"कला और रचनात्मकता · चित्रकारी","age":"6–8 साल · शुरुआती प्राथमिक कक्षाएँ","genre":"मनचाहा चित्र","before":"क्रीम रंग के कागज़ पर नारंगी फूलों की दो लड़ियाँ हैं। समूह 1 पर क्लिप लगी है।","after":"सफ़ेद मिलाने के बाद वही चित्र। समूह 1 नारंगी ही रहता है। सिर्फ़ समूह 2 हल्का नारंगी हो जाता है।","intro":"क्या तुम फूलों की एक लड़ी का रंग बदलकर दूसरी को नारंगी रख सकते हो?","how":"दो बार टैप करो या खींचो। नारंगी बनाने के लिए पीले में मैजेंटा मिलाओ। सफ़ेद मिलाने से पहले एक समूह चुनो और उस पर क्लिप लगाओ।","why":"बिना क्लिप वाले सभी समूह एक ही कटोरी का रंग लेते हैं। क्लिप हटाते ही समूह कटोरी का अभी वाला रंग ले लेता है। वापस लेने पर क्लिप और उसका पुराना रंग लौट आते हैं।","tip":"दोनों कागज़ आज़माओ। चित्र बनाते हुए अलग-अलग समूहों के रंग बनाए रखो। ये रंग इसी खेल के लिए हैं।","copy":"एम्बेड कोड कॉपी करो","copied":"कॉपी हो गया","code":"खेल एम्बेड करने के लिए यह कोड चुनो और कॉपी करो।","newtab":"खेल की जानकारी नए टैब में खोलो","retry":"यह फ़ाइल ऐसे ब्राउज़र में खोलो जिसमें JavaScript चालू हो। फिर कोशिश करने के लिए पेज फिर से लोड करो।","cream":"क्रीम रंग का कागज़","night":"रात जैसा गहरा नीला कागज़","beforeShort":"सफ़ेद मिलाने से पहले","afterShort":"सफ़ेद मिलाने के बाद","compare":"इस कागज़ पर कौन-से फूल हल्के या गहरे दिखते हैं?","cycle":"नीचे छिपे फूलों को चुनने के लिए उसी जगह पर फिर से चुनो।"},"zh":{"title":"色彩花圃","draw":"画花","select":"选择","undo":"撤销","paper":"换张纸","hold":"夹住保色","release":"解夹，立刻用碟里的颜色","selected":"已选中","linked":"跟随调色碟","kept":"已夹住 · 颜色保留","dish":"调色碟","list":"花丛","yellow":"黄色","pink":"洋红","white":"加白色","dark":"调深","h0":"黄色","h1":"金黄","h2":"橙色","h3":"珊瑚色","h4":"洋红","light":"浅{color}","deep":"深{color}","group":"第 {id} 丛 · {color} · {state}","change":"碟里的颜色：{color}。跟色的花丛：{live}。夹住的花丛：{held}。","first":"点一下画一朵花，拖一拖画一串花。","second":"再画一丛花。","mix":"加一点洋红，看看两丛花。","pick":"在下面选一丛，再把它夹住。","keys":"用方向键移动。按空格键开始或结束一笔，也可以选中一丛花。按 Esc 取消。","temp":"这是临时画作。刷新或离开页面会清空。","storage":"无法保存。刷新或离开页面会清空你的画。","sync":"另一个标签页改了这幅画。已加载最新版，再试前先看看。","restore":"把漏掉的一笔加到最新版画里","missing":"有一笔可以恢复。","back":"返回游戏详情","language":"语言","help":"怎么玩","play":"开始画花","tag":"艺术与创造 · 美术绘画","age":"6–8岁 · 小学低年级","genre":"自由绘画","before":"奶油色纸上有两丛橙花，第 1 丛夹着夹子。","after":"加白色后，还是同一幅画。第 1 丛还是橙色，只有第 2 丛变成浅橙色。","intro":"你能让一丛花变色，另一丛还是橙色吗？","how":"点按或拖画两次。往黄色里加洋红，调出橙色。加白色前，选一丛花夹住。","why":"没夹住的花丛共用同一个调色碟。解开夹子，那丛花立刻换成碟里的当前颜色。撤销可以恢复夹子和原来保留的颜色。","tip":"两种纸都试试。画的时候，试着保留不同花丛的颜色。这些颜色只用于这个游戏。","copy":"复制嵌入代码","copied":"已复制","code":"选中并复制这段代码，就能嵌入游戏。","newtab":"在新标签页打开游戏详情","retry":"请用已启用 JavaScript 的浏览器打开这个文件。刷新页面再试。","cream":"奶油色纸","night":"深夜蓝纸","beforeShort":"加白前","afterShort":"加白后","compare":"在这张纸上，哪些花看起来更亮，哪些看起来更暗？","cycle":"在同一处再选一次，就能选到下面的花。"},"ru":{"title":"Сад красок","draw":"Рисовать","select":"Выбрать","undo":"Отменить","paper":"Сменить бумагу","hold":"Закрепить цвет зажимом","release":"Снять зажим: цвет сразу станет как в мисочке","selected":"Выбрано","linked":"Меняет цвет вместе с краской в мисочке","kept":"С зажимом · цвет сохраняется","dish":"Мисочка с краской","list":"Группы цветов","yellow":"Жёлтый","pink":"Маджента","white":"Добавить белый","dark":"Сделать темнее","h0":"Жёлтый","h1":"Золотистый","h2":"Оранжевый","h3":"Коралловый","h4":"Маджента","light":"{color} (светлый)","deep":"{color} (тёмный)","group":"Группа {id} · {color} · {state}","change":"Цвет в мисочке: {color}. Групп, которые меняют цвет: {live}. Групп с зажимом: {held}.","first":"Нажми, чтобы нарисовать цветок, или проведи, чтобы нарисовать дорожку из цветов.","second":"Нарисуй ещё одну группу цветов.","mix":"Добавь мадженту. Посмотри на обе группы.","pick":"Выбери группу внизу и поставь на неё зажим.","keys":"Перемещайся стрелками. Нажимай пробел, чтобы начать и закончить мазок или выбрать группу. Esc отменяет действие.","temp":"Рисунок временный. Он исчезнет, если обновить страницу или уйти с неё.","storage":"Рисунок нельзя сохранить. Если обновить страницу или уйти с неё, он исчезнет.","sync":"Рисунок изменился в другой вкладке. Открылась последняя версия. Посмотри на неё перед новой попыткой.","restore":"Добавить пропавший мазок в последнюю версию рисунка","missing":"Один мазок можно вернуть.","back":"Вернуться к описанию игры","language":"Язык","help":"Как играть","play":"Начать рисовать","tag":"Искусство и творчество · Рисование красками","age":"6–8 лет · Первые классы школы","genre":"Свободное рисование","before":"Две дорожки из оранжевых цветов на кремовой бумаге. На первой группе стоит зажим.","after":"Тот же рисунок после добавления белого. Группа 1 остаётся оранжевой. Только группа 2 становится светло-оранжевой.","intro":"Сможешь изменить цвет одной дорожки, а другую оставить оранжевой?","how":"Дважды нажми или проведи по бумаге. Добавь мадженту к жёлтому, чтобы получить оранжевый. Прежде чем добавить белый, выбери одну группу и поставь на неё зажим.","why":"Все группы без зажима берут краску из одной мисочки. Сними зажим, и группа сразу станет того цвета, который сейчас в мисочке. Отмена вернёт зажим и его цвет.","tip":"Попробуй оба вида бумаги. Пока рисуешь, сохраняй цвета разных групп. Эти цвета только для этой игры.","copy":"Копировать код вставки","copied":"Скопировано","code":"Выдели и скопируй этот код, чтобы встроить игру.","newtab":"Открыть описание игры в новой вкладке","retry":"Открой этот файл в браузере с включённым JavaScript. Обнови страницу, чтобы попробовать ещё раз.","cream":"Кремовая бумага","night":"Тёмно-синяя бумага","beforeShort":"До добавления белого","afterShort":"После добавления белого","compare":"Какие цветы на фоне бумаги кажутся светлее или темнее?","cycle":"Выбери то же место ещё раз, чтобы добраться до цветов под верхними."},"he":{"title":"גן הצבעים","draw":"לצייר","select":"לבחור","undo":"ביטול","paper":"להחליף נייר","hold":"להצמיד אטב ולשמור על הצבע","release":"להסיר את האטב ולקבל מיד את הצבע שבצלוחית","selected":"בחירה פעילה","linked":"משתנה עם הצבע שבצלוחית","kept":"עם אטב · הצבע נשאר","dish":"צלוחית צבע","list":"קבוצות פרחים","yellow":"צהוב","pink":"מג'נטה","white":"להוסיף לבן","dark":"להכהות","h0":"צהוב","h1":"זהוב","h2":"כתום","h3":"אלמוג","h4":"מג'נטה","light":"{color} בהיר","deep":"{color} כהה","group":"קבוצה {id} · {color} · {state}","change":"צבע בצלוחית: {color}. קבוצות שמשתנות איתו: {live}. קבוצות עם אטב: {held}.","first":"נוגעים כדי לצייר פרח, או גוררים כדי לצייר שורת פרחים.","second":"מציירים עוד קבוצת פרחים.","mix":"מוסיפים מג'נטה ומסתכלים על שתי הקבוצות.","pick":"בוחרים קבוצה למטה ומצמידים לה אטב.","keys":"זזים עם מקשי החצים. מקש הרווח מתחיל ומסיים קו או בוחר קבוצה. Esc מבטל.","temp":"הציור זמני. רענון הדף או יציאה ממנו ימחקו אותו.","storage":"אי אפשר לשמור את הציור. רענון הדף או יציאה ממנו ימחקו אותו.","sync":"הציור השתנה בלשונית אחרת. הגרסה האחרונה נטענה. כדאי להסתכל בה לפני שמנסים שוב.","restore":"להוסיף את הקו החסר לגרסה האחרונה של הציור","missing":"יש קו שאפשר להחזיר.","back":"חזרה לפרטי המשחק","language":"שפה","help":"איך משחקים","play":"להתחיל לצייר","tag":"אמנות ויצירתיות · ציור בצבע","age":"גילאי 6–8 · תחילת בית הספר היסודי","genre":"ציור חופשי","before":"שתי שורות של פרחים כתומים על נייר בצבע שמנת. לקבוצה 1 מוצמד אטב.","after":"אותו הציור אחרי הוספת לבן. קבוצה 1 נשארת כתומה. רק קבוצה 2 הופכת לכתום בהיר.","intro":"אפשר לשנות את הצבע של שורת פרחים אחת ולהשאיר את השנייה כתומה?","how":"נוגעים או גוררים פעמיים. מוסיפים מג'נטה לצהוב כדי ליצור כתום. בוחרים קבוצה אחת ומצמידים לה אטב לפני שמוסיפים לבן.","why":"כל הקבוצות בלי אטב חולקות צלוחית אחת. כשמסירים אטב, הקבוצה מקבלת מיד את הצבע שבצלוחית. ביטול מחזיר את האטב ואת הצבע שהוא שמר.","tip":"מנסים את שני סוגי הנייר. תוך כדי ציור שומרים על הצבעים של קבוצות שונות. הצבעים האלה מיוחדים למשחק הזה.","copy":"העתקת קוד ההטמעה","copied":"הועתק","code":"מסמנים ומעתיקים את הקוד הזה כדי להטמיע את המשחק.","newtab":"פתיחת פרטי המשחק בלשונית חדשה","retry":"פותחים את הקובץ בדפדפן שבו JavaScript מופעל. מרעננים את הדף כדי לנסות שוב.","cream":"נייר בצבע שמנת","night":"נייר כחול לילה","beforeShort":"לפני הוספת לבן","afterShort":"אחרי הוספת לבן","compare":"אילו פרחים נראים בהירים או כהים יותר על הרקע של הנייר?","cycle":"בוחרים שוב באותו מקום כדי להגיע לפרחים שמתחת."}};
+const $=id=>document.getElementById(id), embedded=window!==top;
+const locales={en:'English',es:'Español','pt-BR':'Português (Brasil)',fr:'Français',de:'Deutsch',ja:'日本語',ko:'한국어',ar:'العربية',hi:'हिन्दी',zh:'简体中文',ru:'Русский',he:'עברית'};
+const params=new URL(location.href);
+const supported=s=>Object.keys(strings).find(l=>l.toLowerCase()===s?.toLowerCase());
+let lang=supported(params.searchParams.get('lang'))||navigator.languages.map(s=>supported(s)||supported(s.split('-')[0])||(/^pt/i.test(s)&&supported('pt-BR'))).find(Boolean)||'en';
+const t=(key,fields={})=>strings[lang][key].replace(/\{(\w+)\}/g,(_,k)=>'\u2068'+fields[k]+'\u2069');
+const number=n=>n.toLocaleString(lang);
+const site=()=> 'https://www.edugamehq.com/'+(lang==='en'?'':lang.toLowerCase()+'/')+'games/color-garden/';
+const local=file=>{let url=new URL(file,location.href);url.search=params.search;url.searchParams.set('lang',lang);url.hash=params.hash;return url.href};
+for(const l in strings)$('lang').add(new Option(locales[l],l));
+function translate(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=['ar','he'].includes(lang)?'rtl':'ltr';
+  document.title=t('title');
+  $('lang').value=lang;
+  $('lang').title=locales[lang];
+  $('short').textContent=lang.toUpperCase()+' ▾';
+  document.querySelectorAll('[data-word]').forEach(el=>el.textContent=t(el.dataset.word));
+  document.querySelectorAll('[data-label]').forEach(el=>label(el,t(el.dataset.label)));
+  $('fallback').hidden=true;
+}
+function label(el,title){el.title=title;el.setAttribute('aria-label',title)}
+$('lang').onchange=e=>{
+  lang=e.target.value;
+  params.searchParams.set('lang',lang);
+  try{history.replaceState(null,'',params.href)}catch{}
+  translate(); refresh();
+};
+const paths={
+ hold:'M6 15H26V29H6Z M10 15V10A6 6 0 0 1 22 10V15 M16 20V24',
+ release:'M4 16H23V29H4Z M9 16V9A7 7 0 0 1 23 9 M13 20H29 M25 16L29 20 25 24',
+ draw:'M14 15 26 4Q29 1 29 5L19 19ZM16 18C4 13 10 27 3 26Q15 31 17 20Z',
+ select:'M6 3 26 16 17 18 23 26 18 29 13 20 6 26Z',
+ paper:'M4 9 20 4 26 23 10 28Z M12 7V3H29V22H26',
+ undo:'M13 7 5 15 13 22 M6 15Q28 6 27 26',
+ clip:'M22 22 11 11Q6 6 3 11Q2 14 6 18L15 27C23 34 34 23 26 15L15 4Q11 0 7 4 M10 15 18 23Q22 26 24 22',
+ link:'M13 10 17 6C24 -1 33 9 26 16L21 21 M19 22 15 26C8 33 -1 23 6 16L11 11 M10 22 22 10',
+ back:'M14 6 4 16 14 26 M4 16H28',help:'M16 29A13 13 0 1 1 16.1 29 M11 12A5 5 0 1 1 18 16Q16 17 16 19 M16 23v.4'
+};
+function icon(i){return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+translate()
+
+// A drawing is an append-only sequence except for explicit undo.
+// Never reuse a stroke number, even after removing the latest entry.
+const uuid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+const fresh=()=>({version:1,id:uuid(),rev:0,token:uuid(),next:1,log:[],waiting:[]});
+const same=(a,b)=>a.id===b.id&&a.rev===b.rev&&a.token===b.token;
+const palette=[
+ ['#956719','#A05A19','#994112','#A42C34','#911052'],
+ ['#FFCD32','#F7A91B','#ED872F','#F05559','#DE287C'],
+ ['#FFF398','#FFDC80','#FCBD83','#FFAFA6','#F694C6']
+];
+const papers=['#F9EED3','#212C49'];
+const hex=c=>palette[c.tone+1][c.hue];
+function colorName(c){
+  const color=t('h'+c.hue);
+  return c.tone?t(c.tone>0?'light':'deep',{color}):color;
+}
+function mix(c,type){
+  let {hue,tone}=c;
+  if(type==='pink') hue=Math.min(4,hue+(hue===0?2:1));
+  if(type==='yellow') hue=Math.max(0,hue-(hue===4?2:1));
+  if(type==='white') tone=Math.min(1,tone+1);
+  if(type==='dark') tone=Math.max(-1,tone-1);
+  return {hue,tone};
+}
+const paints=['yellow','pink','white','dark'];
+function replay(d){
+  let paper=0,dish={hue:0,tone:0},prev=dish;
+  const groups=new Map();
+  for(const a of d.log){
+    if(a.type==='stroke')groups.set(a.n,{...a,clip:null});
+    else if(a.type==='clip'){
+      const g=groups.get(a.n);
+      g.clip=g.clip?null:dish;
+    }else if(a.type==='paper')paper=1-paper;
+    else if(paints.includes(a.type)){prev=dish;dish=mix(dish,a.type)}
+    else throw Error();
+  }
+  return {paper,dish,prev,groups:[...groups.values()]};
+}
+function valid(d){
+  try{
+    if(d.version!==1||!Number.isSafeInteger(d.rev)||d.rev<d.log.length||!Number.isSafeInteger(d.next)||d.next<1||
+       typeof d.id!=='string'||typeof d.token!=='string'||!Array.isArray(d.log)||!Array.isArray(d.waiting))return false;
+    let n=0;
+    const stroke=a=>a.type==='stroke'&&Number.isInteger(a.seed)&&typeof a.uid==='string'&&Array.isArray(a.points)&&a.points.length&&
+      a.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
+    for(const a of d.log)if(a.type==='stroke'){
+      if(!stroke(a)||!Number.isSafeInteger(a.n)||a.n<=n||a.n>=d.next)return false;
+      n=a.n;
+    }
+    replay(d);
+    return d.waiting.every(stroke);
+  }catch{return false}
+}
+function apply(d,a){
+  let {next,waiting}=d,log=d.log.slice();
+  if(a.type==='restore'){
+    const old=waiting.find(x=>x.uid===a.uid);
+    if(!old)return d;
+    waiting=waiting.filter(x=>x!==old);
+    log.push({...old,n:next++});
+  }else if(a.type==='undo')log.pop();
+  else if(a.type==='stroke')log.push({...a,n:next++});
+  else log.push(a);
+  return {...d,log,waiting,next,rev:d.rev+1,token:uuid()};
+}
+let draft=fresh(), state=replay(draft), db, ready=false, volatile=false, conflict=false;
+function transaction(run){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('drawings','readwrite'),store=tx.objectStore('drawings');
+    const read=store.get('current');
+    let result;
+    tx.onabort=()=>reject(tx.error);
+    tx.oncomplete=()=>resolve(result);
+    read.onsuccess=()=>{
+      try{
+        const old=read.result;
+        if(old!==undefined&&!valid(old))throw Error();
+        result=run(old??fresh());
+        if(result!==old)store.put(result,'current');
+      }catch{tx.abort()}
+    };
+  });
+}
+async function init(){
+  if(!embedded)try{
+    db=await new Promise((resolve,reject)=>{
+      const r=indexedDB.open('ehq.color-garden.v1',1);
+      r.onupgradeneeded=()=>r.result.createObjectStore('drawings');
+      r.onsuccess=()=>resolve(r.result);
+      r.onerror=r.onblocked=reject;
+    });
+    draft=await transaction(d=>d);
+    db.onversionchange=()=>{db.close();unavailable()};
+  }catch{unavailable()}
+  state=replay(draft);ready=true;refresh();
+}
+function unavailable(){db=null;volatile=true;notice()}
+let inFlight=0;
+function persist(base,action,next){
+  if(!db)return;
+  inFlight++;
+  // IDB serializes these checks with writes in every top-level tab.
+  // A unique token also distinguishes simultaneous successors of the same revision.
+  transaction(current=>{
+    if(!action)return current;
+    if(same(base,current))return next;
+    conflict=true;
+    if(action?.type==='stroke'&&![...current.log,...current.waiting].some(a=>a.uid===action.uid))
+      return {...current,waiting:[...current.waiting,action],rev:current.rev+1,token:uuid()};
+    return current;
+  }).then(actual=>{
+    if(!--inFlight&&db&&!same(actual,draft)){
+      draft=actual;state=replay(actual);conflict=true;
+      inspect(null);refresh();
+    }
+  },()=>{inFlight--;unavailable()});
+}
+function sync(){
+  if(ready&&db&&!inFlight&&!gesture)persist(draft,null,draft);
+}
+function commit(action,base=draft){
+  if(!ready)return;
+  if(!same(base,draft)){persist(base,action,draft);return}
+  const old=state;
+  conflict=false;
+  draft=apply(base,action);
+  persist(base,action,draft);
+  state=replay(draft);
+  changed(action,old);
+}
+
+// All coordinates here are on the same landscape sheet. No mirroring in RTL.
+const W=800,H=500,TAU=2*Math.PI;
+function blossoms(g){
+  let seed=g.seed,rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  let [x,y]=g.points[0],left=0;
+  x*=W;y*=H;
+  const flowers=[];
+  function add(){
+    const r=flowers.length%3===0?38:21+rand()*12;
+    flowers.push({x,y,r,angle:rand()*TAU,count:6+Math.floor(rand()*4),side:rand()>.5?1:-1});
+    left=r+25+rand()*9;
+  }
+  add();
+  for(const [u,v] of g.points){
+    const a=u*W,b=v*H;
+    let length=Math.hypot(a-x,b-y);
+    while(length>=left){
+      x+=(a-x)*left/length;y+=(b-y)*left/length;
+      length-=left;add();
+    }
+    left-=length;x=a;y=b;
+  }
+  const end=flowers.at(-1);
+  if(Math.hypot(end.x-x,end.y-y)>33){add();flowers.at(-1).r=19}
+  return flowers;
+}
+function dot(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=fill;c.fill()}
+function shape(c,d,fill,line,width=1){
+  const path=new Path2D(d);
+  c.fillStyle=fill;c.fill(path);
+  if(line){c.strokeStyle=line;c.lineWidth=width;c.stroke(path)}
+}
+function leaf(c,angle,scale,side){
+  c.save();c.rotate(angle);c.scale(scale*side,scale);
+  shape(c,'M0 -8 Q-28 -41 7 -66 Q25 -30 0 -8','#388461','#205C4F',1.4);
+  shape(c,'M0 -10 Q8 -39 7 -66 Q25 -30 0 -10','#67AA70');
+  shape(c,'M0 -12 Q6 -30 6 -58 Q8 -30 0 -12','#E1E6A5');
+  c.restore();
+}
+const petal=new Path2D('M0 -5 C-9 -9 -18 -29 -9 -36 Q-3 -41 0 -37 Q7 -41 12 -33 C17 -22 7 -9 0 -5');
+function bloom(c,f,paint,simple=false){
+  c.save();c.translate(f.x,f.y);c.scale(f.r/38,f.r/38);c.rotate(f.angle);
+  for(let i=0;i<f.count;i++){
+    c.rotate(TAU/f.count);
+    c.fillStyle=paint;c.fill(petal);
+    c.lineWidth=1.65;c.strokeStyle='#50263970';c.stroke(petal);
+    if(!simple){
+      shape(c,'M-10 -21 Q-15 -36 -3 -36 Q-9 -33 -10 -21','#FFFFFF88');
+      shape(c,'M-5 -9 Q-5 -13 -7 -23 L0 -15 L4 -22 L4 -10Z','#7F253B36');
+    }
+  }
+  dot(c,0,0,12,'#673D38');dot(c,0,-1,9,'#FFDC69');
+  if(!simple)for(let i=0;i<7;i++){
+    c.rotate(1.72);dot(c,0,i===0?0:6,1.7,'#995329');
+  }
+  c.restore();
+}
+function trail(c,g,paint,simple=false){
+  const flowers=blossoms(g);
+  c.lineCap='round';c.lineJoin='round';
+  for(const [width,col] of [[5,'#225845'],[2,'#8EB55B']]){
+    c.strokeStyle=col;c.lineWidth=width;c.beginPath();
+    for(const [x,y] of g.points)c.lineTo(x*W,y*H);
+    c.stroke();
+  }
+  for(const f of flowers){
+    c.save();c.translate(f.x,f.y);c.scale(f.r/38,f.r/38);c.rotate(f.angle);
+    leaf(c,.3,1,f.side);leaf(c,1,.86,-f.side);leaf(c,3.5,.82,1);
+    if(!simple){
+      c.rotate(-1.2);
+      shape(c,'M0 -22 Q-7 -45 11 -52 Q-5 -40 0 -22','#225845');
+      for(const [x,y] of [[10,-51],[1,-47],[-6,-40]]){
+        dot(c,x,y,4,'#633947');dot(c,x,y-.6,3.1,paint);
+      }
+    }
+    c.restore();
+  }
+  for(const f of flowers)bloom(c,f,paint,simple);
+}
+function ring(c,x,y,r){
+  c.save();c.beginPath();c.arc(x,y,r,0,TAU);
+  c.strokeStyle='white';c.lineWidth=5;c.stroke();
+  c.setLineDash([7,4]);c.strokeStyle='#174442';c.lineWidth=3;c.stroke();c.restore();
+}
+function thumbnail(canvas,g,color){
+  const c=canvas.getContext('2d'),ff=blossoms(g);
+  let l=W,r=0,u=H,b=0;
+  for(const f of ff){l=Math.min(l,f.x);r=Math.max(r,f.x);u=Math.min(u,f.y);b=Math.max(b,f.y)}
+  const z=canvas.width/Math.max(r-l+125,b-u+125);
+  c.reset();c.translate(canvas.width/2,canvas.height/2);c.scale(z,z);c.translate(-(l+r)/2,-(u+b)/2);
+  trail(c,g,color,true);
+}
+function demo(c){
+  const points=Array.from({length:26},(_,i)=>[(254+11*i)/W,(223-37*Math.sin(i*.2))/H]);
+  trail(c,{points,seed:393},hex(state.dish));
+  c.save();c.translate(534,258);c.rotate(.79);
+  shape(c,'M-10 -60 Q-10 -177 0 -182 Q10 -177 10 -60Z','#DE5C43','#462F35',3);
+  shape(c,'M-10 -64H10L13 -29H-13Z','#8ED5BB','#214844',3);
+  shape(c,'M-11 -47H11V-42H-11Z','#FFFAD1');
+  shape(c,'M-12 -29Q-26 -7 0 1Q21 -5 12 -29Z','#975340','#462F35',3);
+  shape(c,'M-15 -14Q-6 -20 0 -13T14 -15Q14 -5 0 0Q-13 -3 -15 -14',hex(state.dish));c.restore();
+}
+
+const outlineLayer=document.createElement('canvas');
+outlineLayer.width=1600;outlineLayer.height=1000;
+function outline(c,g){
+  const o=outlineLayer.getContext('2d');o.reset();o.scale(2,2);
+  const ff=blossoms(g);
+  for(const f of ff)ring(o,f.x,f.y,f.r+6);
+  o.globalCompositeOperation='destination-out';
+  for(const f of ff)dot(o,f.x,f.y,f.r+3.5,'black');
+  c.drawImage(outlineLayer,0,0,W,H);
+}
+const art=$('art'),ctx=art.getContext('2d',{alpha:false}),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const baseLayer=document.createElement('canvas');
+baseLayer.width=art.width;baseLayer.height=art.height;
+const baseCtx=baseLayer.getContext('2d',{alpha:false});
+let selected=null,mode='draw',gesture=null,cursor=[.5,.5],keyboard=false,raf;
+let cycle=null;
+const chosen=()=>state.groups.find(g=>g.n===selected);
+function paintBase(old=null,frac=1){
+  baseCtx.setTransform(2,0,0,2,0,0);
+  baseCtx.fillStyle=papers[state.paper];baseCtx.fillRect(0,0,W,H);
+  state.groups.forEach((g,i)=>{
+    const col=old&&frac<(i+1)/(state.groups.length+1)?old.dish:state.dish;
+    trail(baseCtx,g,hex(g.clip||col));
+  });
+}
+function render(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(baseLayer,0,0);ctx.scale(2,2);
+  const empty=!state.groups.length&&!gesture&&!keyboard;
+  $('intro').hidden=!empty;
+  if(empty)demo(ctx);
+  if(gesture?.mode==='draw')trail(ctx,gesture.stroke,hex(state.dish));
+  if(chosen())outline(ctx,chosen());
+  if(keyboard)ring(ctx,cursor[0]*W,cursor[1]*H,16);
+}
+function notice(){
+  $('note').textContent=[embedded?'temp':volatile?'storage':null,conflict?'sync':null,draft.waiting.length?'missing':null].filter(Boolean).map(k=>t(k)).join(' ');
+  $('restore').hidden=!draft.waiting.length;
+}
+function groupText(g){
+  return t('group',{id:number(g.n),state:t(g.clip?'kept':'linked'),color:colorName(g.clip||state.dish)});
+}
+function summary(){
+  const held=state.groups.filter(g=>g.clip).length;
+  const msg=t('change',{color:colorName(state.dish),live:number(state.groups.length-held),held:number(held)});
+  $('summary').textContent=[t(state.paper?'night':'cream'),msg,$('description').textContent].join(' · ');
+}
+function tools(){
+  for(const k of ['draw','select'])$(k).setAttribute('aria-pressed',mode===k);
+  label(art,t(mode));art.style.cursor=mode==='draw'?'crosshair':'pointer';
+  const g=chosen();
+  $('clip').disabled=!g;
+  const action=g?.clip?'release':'hold';
+  $('clip').dataset.action=action;
+  $('clip').querySelector('svg').outerHTML=icon(action);
+  $('clip').querySelector('span').textContent=t(action);
+  label($('clip'),t(action)+(g?' · '+groupText(g):''));
+  if(g)label(art,[t(mode),t('selected'),groupText(g)].join(' · '));
+  $('description').textContent=g?t('selected')+' · '+groupText(g):'';
+  $('selection').hidden=!state.groups.length;
+  for(const b of $('groups').children){
+    const active=+b.dataset.n===selected;
+    b.setAttribute('aria-pressed',active);
+    b.setAttribute('aria-label',active?t('selected')+' · '+b.title:b.title);
+  }
+  const n=state.groups.length;
+  const key=n===0?'':cycle?.ids.length>1?'cycle':n===1?'second':
+    draft.log.length===2&&state.dish.hue===0?'mix':
+    draft.log.length===3&&draft.log.at(-1).type==='pink'&&!g?'pick':'compare';
+  $('hint').textContent=key?t(key):'';
+  summary();
+}
+function inspect(n){
+  cycle=null;
+  selected=n;mode=n?'select':'draw';tools();render();
+}
+function reveal(n){
+  const b=$('groups').querySelector('[data-n="'+n+'"]');
+  if(b){
+    // Keep the physical drawing surface stationary while inspecting a stack.
+    const box=$('groups').getBoundingClientRect(),r=b.getBoundingClientRect();
+    $('groups').scrollLeft+=r.left<box.left? r.left-box.left-4 : r.right>box.right?r.right-box.right+4:0;
+  }
+}
+function updateList(){
+  const list=$('groups');
+  while(list.childElementCount>state.groups.length)list.lastChild.remove();
+  state.groups.forEach((g,i)=>{
+    let b=list.children[i];
+    if(!b){
+      b=document.createElement('button');list.append(b);
+      b.onclick=()=>{if(!gesture){inspect(+b.dataset.n);reveal(selected)}};
+    }
+    const color=hex(g.clip||state.dish),signature=[lang,g.uid,g.n,color,!!g.clip].join('/');
+    if(b.dataset.signature===signature)return;
+    b.dataset.signature=signature;b.dataset.n=g.n;b.dataset.color=color;
+    label(b,groupText(g));b.classList.toggle('pinned',!!g.clip);
+    b.style.setProperty('--color',color);
+    b.innerHTML='<bdi>'+number(g.n)+'</bdi><canvas aria-hidden="true" width="120" height="120"></canvas>'+icon(g.clip?'clip':'link');
+    thumbnail(b.querySelector('canvas'),g,color);
+  });
+}
+function refresh(){
+  $('brand').hidden=!embedded;$('back').hidden=embedded;
+  $('brand').href=site();
+  $('back').href=location.origin==='https://games.edugamehq.com'?site():local('detail.html');
+  $('undo').disabled=!draft.log.length;
+  $('paper').style.setProperty('--other',papers[1-state.paper]);
+  label($('paper'),t('paper')+' · '+t(state.paper?'night':'cream'));
+  $('intro').style.color=state.paper?'white':'#193e39';
+  $('paint').textContent=colorName(state.dish);
+  const [y,m,v]=$('sources').children;
+  y.hidden=state.dish.hue===4;m.hidden=!state.dish.hue;
+  v.hidden=!state.dish.tone;v.classList.toggle('minus',state.dish.tone<0);
+  v.textContent=state.dish.tone>0?'+':'−';
+  $('dish').style.setProperty('--paint',hex(state.dish));
+  $('previous').style.setProperty('--prev',hex(state.prev));
+  $('previous').title=colorName(state.prev);
+  $('previous').hidden=hex(state.prev)===hex(state.dish);
+  for(const k of paints)$(k).disabled=hex(mix(state.dish,k))===hex(state.dish);
+  notice();updateList();tools();cancelAnimationFrame(raf);paintBase();render();
+}
+function changed(a,old){
+  if(['stroke','restore','undo'].includes(a.type))cycle=null;
+  if(!chosen())selected=null;
+  const added=a.type==='stroke'||a.type==='restore';
+  if(added){selected=null;mode='draw'}
+  refresh();
+  if(added)reveal(state.groups.at(-1).n);
+  if(reduced.matches)return;
+  if(a.type==='clip')$('clip').querySelector('svg').animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:170,easing:'ease-out'});
+  if(!paints.includes(a.type))return;
+  const bowl=$('bowl').firstChild;
+  bowl.getAnimations().forEach(x=>x.cancel());
+  bowl.animate([{transform:'scale(.72) rotate(-150deg)',backgroundColor:hex(old.dish)},{transform:'none',backgroundColor:hex(state.dish)}],{duration:340,easing:'ease-out'});
+  if(state.groups.length<45){
+    const start=performance.now();
+    const wave=now=>{
+      const f=(now-start)/290;
+      paintBase(old,f);render();
+      if(f<1)raf=requestAnimationFrame(wave);
+    };
+    wave(start);
+  }
+}
+function control(id,fn){$(id).onclick=()=>{if(!gesture&&ready)fn()}}
+for(const type of [...paints,'paper','undo'])control(type,()=>commit({type}));
+control('restore',()=>commit({type:'restore',uid:draft.waiting[0].uid}));
+control('clip',()=>{if(chosen())commit({type:'clip',n:selected})});
+control('draw',()=>inspect(null));
+control('select',()=>{cycle=null;mode='select';tools();render()});
+$('help').onclick=()=>{
+  $('guide').hidden=!$('guide').hidden;
+  $('help').setAttribute('aria-expanded',!$('guide').hidden);
+};
+// One candidate per stroke, even when several blossoms in it overlap.
+function selectAt([x,y]){
+  const ids=state.groups.filter(g=>blossoms(g).some(f=>
+    Math.hypot(x*W-f.x,y*H-f.y)<=Math.max(f.r+8,22*W/art.clientWidth)
+  )).map(g=>g.n).reverse();
+  const sameSpot=cycle&&Math.hypot((cycle.x-x)*art.clientWidth,(cycle.y-y)*art.clientHeight)<=3;
+  const again=sameSpot&&ids.length===cycle.ids.length&&ids.every((n,i)=>n===cycle.ids[i]);
+  if(!ids.length)cycle=null;
+  else if(again)cycle.index=(cycle.index+1)%ids.length;
+  else cycle={x,y,ids,index:0};
+  selected=cycle?ids[cycle.index]:null;
+  tools();render();reveal(selected);
+}
+const clamp=n=>Math.max(0,Math.min(1,n));
+function coords(e){
+  const r=art.getBoundingClientRect();
+  return [clamp((e.clientX-r.x)/r.width),clamp((e.clientY-r.y)/r.height)];
+}
+function start(id,point){
+  gesture={id,mode,base:draft,stroke:{type:'stroke',uid:uuid(),seed:crypto.getRandomValues(new Uint32Array(1))[0],points:[point]}};
+  render();
+}
+function extend(point){
+  const p=gesture.stroke.points,[x,y]=p.at(-1);
+  if(Math.hypot((point[0]-x)*W,(point[1]-y)*H)>1.5)p.push(point);
+  render();
+}
+function finish(p){
+  const a=gesture;extend(p);gesture=null;
+  if(a.mode==='draw'){
+    if(!ready)firstInputs.push(a.stroke);
+    else commit(a.stroke,a.base);
+  }
+  else{
+    const [x,y]=a.stroke.points[0];
+    if(a.stroke.points.some(([u,v])=>Math.hypot((u-x)*art.clientWidth,(v-y)*art.clientHeight)>8)){render();return}
+    selectAt(p);
+  }
+}
+function cancel(){gesture=null;keyboard=false;render()}
+art.onpointerdown=e=>{
+  if(gesture||!e.isPrimary||e.button!==0)return;
+  e.preventDefault();keyboard=false;art.focus({preventScroll:true});art.setPointerCapture(e.pointerId);
+  cursor=coords(e);start(e.pointerId,cursor);
+};
+art.onpointermove=e=>{if(gesture?.id===e.pointerId)extend(coords(e))};
+art.onpointerup=e=>{if(gesture?.id===e.pointerId){cursor=coords(e);finish(cursor)}};
+art.onlostpointercapture=art.onpointercancel=e=>{if(gesture?.id===e.pointerId)cancel()};
+art.oncontextmenu=e=>e.preventDefault();
+art.onkeydown=e=>{
+  if(!ready||gesture&&gesture.id!=='key')return;
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(dir){
+    e.preventDefault();keyboard=true;cycle=null;
+    cursor=cursor.map((v,i)=>clamp(v+dir[i]*18/(i?H:W)));
+    if(gesture)extend(cursor);else render();
+  }else if([' ','Enter'].includes(e.key)){
+    e.preventDefault();if(e.repeat)return;keyboard=true;
+    if(gesture)finish(cursor);
+    else{start('key',cursor);if(mode==='select')finish(cursor)}
+  }else if(e.key==='Escape')cancel();
+};
+art.onblur=()=>{if(keyboard)cancel()};
+window.addEventListener('blur',cancel);
+window.addEventListener('focus',sync);
+window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
+document.addEventListener('visibilitychange',()=>document.hidden?cancel():sync());
+if(embedded)window.addEventListener('pagehide',()=>{
+  gesture=null;keyboard=false;selected=null;cycle=null;mode='draw';cursor=[.5,.5];
+  draft=fresh();state=replay(draft);refresh();
+});
+if(!embedded)window.addEventListener('beforeunload',e=>{if(inFlight){e.preventDefault();e.returnValue=true}});
+const firstInputs=[];
+refresh();init().then(()=>{
+  if(gesture)gesture.base=draft;
+  for(const a of firstInputs)commit(a);
+});
+</script></body></html>
