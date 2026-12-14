@@ -1,0 +1,885 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="version" content="EHQ-E07-A-R1.3"><link rel="icon" href="data:,"><title>Star Shell Abacus</title><style>*{box-sizing:border-box}
+:root{--ink:#14254e;--milk:#fff5d9;--aqua:#7bfff1;--sun:#ffdf62;--edge:#683247;--rh:clamp(48px,min(14vw,11.5svh),90px);--gap:clamp(10px,2svh,18px);--rim:clamp(8px,calc((100vw - 304px)/2),20px)}
+[hidden]{display:none!important}
+body{margin:0;background:#10275a;color:var(--milk);font:700 17px/1.3 ui-rounded,"Avenir Next","Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button,.orb,#brand{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:0;color:inherit;font:inherit;position:relative;touch-action:manipulation}
+button,.orb,#round,#tries{background:linear-gradient(#35598f,#18376a);border-radius:32px;box-shadow:inset 0 2px #ffffff4d,0 3px #081942,0 0 0 2px #111c48}
+button:active:not(.rail),.orb:active{transform:translateY(2px)}
+:focus-visible,.orb:focus-within{outline:4px solid white;outline-offset:3px;z-index:5}
+button[aria-disabled=true]:not(.rail){color:#96afbd}
+header{display:flex;align-items:center;padding:10px clamp(10px,3vw,42px);gap:12px}
+#brand{font-size:16px;text-decoration:none;margin-inline-end:auto;text-shadow:0 2px var(--ink);direction:ltr}
+#brand:after{content:"↗";margin-left:4px;font-size:13px}
+.orb select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+#help,.close,#add,#less,#cancel{font-size:28px;font-weight:900}
+i,button>svg{display:grid;place-items:center;width:26px;height:26px}
+i svg{width:100%;height:100%}
+main{width:min(100%,760px,calc(91svh + 100px));margin:auto;display:flex;flex-direction:column;align-items:center;min-height:calc(100svh - 64px);justify-content:center;gap:clamp(9px,1.7svh,18px);padding:5px 0 clamp(14px,5svh,48px)}
+.logo,#score,#coins,#tries,.tools,#tray,#adjust,#note,#twins{display:flex;align-items:center;justify-content:center}
+.logo{gap:12px;padding-inline:10px}
+.logo svg{width:clamp(40px,8vw,74px);height:clamp(40px,8vw,74px);transform:rotate(-16deg);filter:drop-shadow(0 3px 0 var(--ink));flex:none}
+h1{font:1000 clamp(21px,5.8vw,44px)/1.1 ui-rounded,"Avenir Next",system-ui,sans-serif;margin:0;letter-spacing:-.04em;text-shadow:0 3px var(--ink),0 5px 10px #111c48;overflow-wrap:anywhere;text-align:center}
+#score{gap:10px;width:100%;padding:0 8px;font-size:clamp(16px,3.6vw,24px)}
+#round,#tries{display:flex;align-items:center;justify-content:center;min-width:44px;padding:5px 10px;gap:4px;color:#fff}
+#round:before{content:"⚑";color:var(--sun)}
+#coins{gap:4px;min-width:0;background:#0b1c4ec9;box-shadow:0 2px 0 #86baff;border-radius:40px;padding:4px 12px;min-height:44px}
+#coins svg{width:clamp(28px,6vw,48px);height:auto;flex:none;filter:drop-shadow(0 0 6px #ffc45788)}
+#coins bdi{white-space:nowrap;unicode-bidi:isolate}
+#coins svg.dim{filter:grayscale(1) brightness(.6);opacity:.68}
+#board{width:calc(100% - 2 * var(--rim));margin:var(--rim) auto;position:relative;display:grid;gap:var(--gap);isolation:isolate}
+#board:before{content:"";position:absolute;inset:calc(0px - var(--rim));background:repeating-linear-gradient(3deg,#fff1 0 2px,transparent 4px 11px),linear-gradient(#ffd889,#b95537 22%,#ffb854 51%,#bf5f34 73%,#ffb84f);border-radius:calc(var(--rim) + 18px);box-shadow:inset 0 4px #fff2bd,inset 0 -4px #a2482e,0 6px #6b3241,0 0 0 3px #5e3041,0 11px 0 1px #172344,0 19px 26px #09265085;z-index:-1}
+.rail{width:100%;height:var(--rh);display:grid;grid-template-columns:repeat(5,1fr) .44fr repeat(5,1fr);padding:0 1.2%;border-radius:calc(.31 * var(--rh));background:linear-gradient(#0b2b51,#1a5d80 74%,#19718b);box-shadow:inset 0 5px 6px #051332bb,0 -2px 0 1px #863b2b,0 3px #ffe5a6;touch-action:none}
+.rail:before{content:"";position:absolute;left:0;right:0;top:45%;height:10%;background:linear-gradient(#935239,#fff6c4 22%,#fdd378 49%,#b05b41);box-shadow:0 3px 3px #082349}
+.rail:after{content:"";position:absolute;left:49.35%;width:1.3%;height:34%;border-radius:12px;background:linear-gradient(90deg,#9b5030,#fff2b2,#ca7838);box-shadow:0 2px 3px var(--ink)}
+.slot{position:relative;height:100%;display:grid;align-items:center;pointer-events:none}
+.slot:nth-child(6){grid-column:7}
+.slot:before{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:#0b294ca8;box-shadow:inset 0 3px #091e3e,0 2px #69b6c8;left:11%}
+.a{--deep:#b83652;--body:#ff8267;--light:#ffdd9b}
+.b{--deep:#187194;--body:#42ead4;--light:#d1ffdc}
+.c{--deep:#6d389f;--body:#cf94ff;--light:#ffe1fc}
+.bead{width:100%;aspect-ratio:1;overflow:visible;position:relative;filter:drop-shadow(0 4px 1px #041e3d99)}
+.wait{background:linear-gradient(#272e60,#454988);outline:2px dashed #ddcbff;outline-offset:-3px;cursor:default}
+.wait .bead{transform:scale(.76)}
+.wait:before{opacity:.35}
+.wait:after{content:"⇈";font-size:calc(var(--rh)*.42);color:#fff;text-shadow:0 2px var(--ink);height:auto;left:auto;right:3%;width:auto;background:none;box-shadow:none}
+.wait:first-child:after{content:"⇊"}
+.wait:focus-visible{outline:4px dashed white}
+.rail.target,.rail.target .slot,.rail.target .slot::before,.rail.target .bead{cursor:pointer}
+.rail.target{outline:3px solid #fff595;outline-offset:-2px}
+.rail.target:focus-visible,.rail.hover{outline:4px solid var(--aqua);outline-offset:1px}
+.lift .bead,.show .bead{transform:translateY(-18%) scale(1.08);filter:drop-shadow(0 0 3px white) drop-shadow(0 4px 3px #ffb608)}
+.lift:after,.show:after{content:"";position:absolute;bottom:6%;height:6%;width:100%;background:var(--sun);border-radius:2px}
+#lesson{position:absolute;pointer-events:none;inset:0;z-index:2}
+#lesson>svg{width:100%;height:100%}
+#lesson i{position:absolute;left:33%;top:48%;color:#fff;height:calc(.72 * var(--rh));width:calc(.72 * var(--rh));filter:drop-shadow(0 2px 1px #0d164c);animation:teach 2.6s ease-in-out 2 forwards}
+@keyframes teach{0%,15%{transform:translateY(10%)}25%{transform:scale(.86)}65%,80%{transform:translate(285%, -115%)}95%,100%{opacity:0}}
+#tray{margin-top:10px;min-height:54px;max-width:97%}
+#note,#adjust,#next{gap:10px;padding:5px 15px;border-radius:32px;min-height:46px;background:#102555ed;color:white;box-shadow:0 3px 0 #071937, inset 0 2px #7aa6d6;text-align:center;overflow-wrap:anywhere}
+#note{font-size:clamp(16px,3vw,22px)}
+#adjust{padding:4px 6px}
+#amount{font-size:26px;min-width:36px;color:var(--sun)}
+#cancel{margin-inline-start:8px}
+.tools{gap:clamp(16px,4vw,36px)}
+.tools button,#next{min-height:52px;min-width:56px}
+#map,#next,#add,#less{background:linear-gradient(#fff29a,#ffbc46);color:var(--ink);box-shadow:inset 0 3px #fff9cd,0 3px #cb672f,0 5px 0 1px var(--ink)}
+#map,#next{padding:6px 20px;gap:10px;font-size:21px}
+#won{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:clamp(22px,5vw,38px);text-shadow:0 3px var(--ink);background:#112451cd;border-radius:18px;pointer-events:none}
+#twins svg{width:calc(var(--rh)*1.35);filter:drop-shadow(0 0 14px #ffc533)}
+#twins svg:first-child{transform:rotate(-12deg)}
+#twins svg:last-child{transform:rotate(12deg)}
+dialog{width:min(96vw,480px);max-width:96vw;padding:16px;background:linear-gradient(#182458,#184976);color:var(--milk);border:3px solid #ffdb82;border-radius:24px;overflow-wrap:anywhere}
+dialog::backdrop{background:#040f38b0}
+.close{float:inline-end;margin-inline-start:5px}
+h2{margin:6px 0 16px}
+#motion{gap:8px;padding:6px 16px}
+#motion:before{content:'○'}
+#motion[aria-pressed=true]:before{content:'✓';color:var(--aqua)}
+#plot{display:grid;grid-template-columns:repeat(6,1fr);position:relative;background:#10245e;border-radius:20px}
+#plot>svg{position:absolute;width:100%;height:100%;filter:drop-shadow(0 0 4px #fff386)}
+#plot button{background:none;box-shadow:none;aspect-ratio:1;padding:0}
+#plot button svg{width:70%;height:70%}
+#plot button:empty:before{content:"";width:10px;height:10px;border:2px solid #a5cafa;border-radius:50%}
+#available{color:var(--sun);text-align:center}
+.reduce *{animation:none!important;transition:none!important}
+@media(max-width:540px){
+ #score{gap:5px;font-size:15px}
+ #coins{padding:4px 7px;gap:2px}
+ #round,#tries{padding:4px 6px}
+ #tries i{width:18px}
+ main{gap:12px}
+ #chart{padding:10px}
+}
+@media(max-height:600px){
+ main{gap:7px;min-height:calc(100svh - 56px);padding:0 0 12px}
+ .logo svg{width:34px;height:34px}h1{font-size:20px}
+ header{padding-block:6px}
+ #coins svg{width:30px}
+}
+@media(max-height:490px) and (min-width:550px){
+ :root{--rim:10px;--rh:48px}
+ header{position:absolute;inset:0 auto auto 0;flex-direction:column;gap:6px;padding:5px}
+ #brand{font-size:12px}
+ .logo{display:none}main{min-height:0;width:min(64vw,470px);padding-top:8px}
+ .tools{position:absolute;top:10px;right:3vw;flex-direction:column}
+ #tray{margin-top:6px}
+}
+#sketch{position:fixed;pointer-events:none;left:4vw;top:12vh;width:17vw;filter:drop-shadow(0 0 10px #ffea67)}
+#sketch svg{width:100%;height:auto}
+@media(max-width:1050px){#sketch{display:none}}
+#note bdi{color:var(--sun);white-space:nowrap;font-variant-numeric:tabular-nums}
+#score.full #coins{gap:4px}
+@media(max-width:390px){
+ #score.full{font-size:14px;gap:4px;padding:0 4px}
+ #score.full #coins{padding:2px 6px;gap:3px}
+ #score.full #coins svg{width:23px}
+ #score.full #round,#score.full #tries{min-width:38px;padding-inline:4px}
+ #score.full bdi{letter-spacing:-.45px}
+ #note{gap:6px;font-size:15px}
+}
+@media(max-width:360px){#score.full #round{display:none}}
+@media(max-height:600px){#tray{margin-top:10px}}
+#board{grid-template-columns:minmax(0,1fr)}
+.rail{grid-template-columns:repeat(5,minmax(0,1fr)) .44fr repeat(5,minmax(0,1fr))}
+.slot{min-width:0}
+
+#tries{min-height:44px}
+#challenge{gap:10px;padding:12px;text-align:start}
+#challenge:before{content:"○"}
+#challenge[aria-pressed=true]:before{content:"✓";color:var(--aqua)}
+#tries[aria-pressed=true]{color:var(--sun);box-shadow:0 0 0 2px var(--sun)}
+@media(max-width:410px){#score.full #round{display:none}}
+@media(max-width:330px){#score.full #tries i{display:none}}
+
+
+.coast{display:none}
+@media(max-aspect-ratio:4/5) and (min-height:530px){
+ .coast{display:block;position:fixed;width:100%;height:16svh;inset:auto 0 0;z-index:-1}
+}
+@media(min-width:420px) and (max-height:530px){
+ .rail .bead{max-height:calc(var(--rh) * .92)}
+}
+
+.stop{display:inline-grid;place-items:center;font:900 27px/1 system-ui;background:#ffe28c;color:#14254e;flex:0 0 34px;height:34px;border-radius:50%;border:2px solid white}
+#temporary{padding:4px 12px;max-width:94%;background:#0c2051ed;border-radius:14px;font-size:14px;text-align:center;overflow-wrap:anywhere}
+@media(max-width:400px){
+ #note bdi{font-size:18px}
+ #coins bdi{font-size:18px}
+ #score.full bdi{font-size:14px}
+ #note{max-width:100%;padding-inline:10px;line-height:1.2}
+ #note bdi{flex:none}
+}
+
+#mode{min-width:52px;flex-direction:column;gap:3px;font-size:19px;font-weight:900;line-height:1}
+#mode i{display:block;width:7px;height:7px;border-radius:50%;background:#80ffea;box-shadow:-10px 0 #ff9278,10px 0 #e9adff}
+#mode[aria-pressed=true]{color:#14254e;background:linear-gradient(#fffac3,#ffbe47);box-shadow:inset 0 3px white,0 3px #9c4e37,0 0 0 2px #fff4a1}
+#mode[aria-pressed=true] i{background:#19657d;box-shadow:-10px 0 #be3442,10px 0 #703d9d}
+#swap{padding:7px 18px;color:#14254e;background:#ffdd76}
+#guide{max-height:90svh;overflow:auto}
+#guide .close{position:sticky;top:0;z-index:2}
+#note{min-width:0}
+@media(max-width:380px){
+ header{gap:6px;padding-inline:7px}
+ #brand{font-size:14px}
+ #brand:after{margin-left:1px}
+}
+@media(max-width:350px){
+ #brand{font-size:13px}
+ header{gap:5px}
+ #mode{min-width:46px}
+}
+@media(max-height:360px) and (min-width:550px){header{gap:3px}}
+</style><body><noscript><style>main,header{display:none}noscript{display:block;margin:10vh auto;background:#10245a;padding:20px}</style><div lang="en" dir="ltr">Enable JavaScript to play.</div><div lang="es" dir="ltr">Activa JavaScript para jugar.</div><div lang="pt-BR" dir="ltr">Ative o JavaScript para jogar.</div><div lang="fr" dir="ltr">Active JavaScript pour jouer.</div><div lang="de" dir="ltr">Aktiviere JavaScript, um zu spielen.</div><div lang="ja" dir="ltr">遊ぶにはJavaScriptを有効にしてね。</div><div lang="ko" dir="ltr">플레이하려면 자바스크립트를 켜 주세요.</div><div lang="ar" dir="rtl">فعّل JavaScript لتلعب.</div><div lang="hi" dir="ltr">खेलने के लिए JavaScript चालू करें।</div><div lang="zh" dir="ltr">请启用 JavaScript 后再玩。</div><div lang="ru" dir="ltr">Включи JavaScript, чтобы играть.</div><div lang="he" dir="rtl">כדי לשחק, הפעילו JavaScript.</div></noscript><svg id="sky" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="air" x2="0" y2="1">
+  <stop stop-color="#101b52"/><stop offset=".32" stop-color="#214b96"/><stop offset=".64" stop-color="#448ac1"/><stop offset=".92" stop-color="#ffb99c"/><stop offset="1" stop-color="#ffe3b6"/>
+ </linearGradient>
+ <linearGradient id="sea" x2=".05" y2="1">
+  <stop stop-color="#70ece6"/><stop offset=".23" stop-color="#1f9fbc"/><stop offset=".65" stop-color="#125289"/><stop offset="1" stop-color="#0e2f64"/>
+ </linearGradient>
+ <radialGradient id="halo"><stop stop-color="#ffedab" stop-opacity=".66"/><stop offset=".45" stop-color="#fff498" stop-opacity=".2"/><stop offset="1" stop-color="#ffd7aa" stop-opacity="0"/></radialGradient>
+ <linearGradient id="rock" x2=".25" y2="1"><stop stop-color="#315c9b"/><stop offset="1" stop-color="#162659"/></linearGradient>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="#ffe4cc"/><stop offset="1" stop-color="#cc89c0" stop-opacity=".1"/></linearGradient>
+ <path id="palm" d="M-10 4Q21-86 3-174Q-26-160-64-105L-55-134L-70-123Q-59-169-8-179Q-70-183-110-151Q-79-199-42-195L-32-190L-36-198L-10-190Q-35-226-89-222Q-52-239-17-219L-5-207L-9-221L7-197Q31-252 92-234Q49-228 19-191Q84-217 116-170L81-180L80-186L74-179L27-181Q85-161 77-96L55-133L54-145L50-139L10-174Q39-72 9 4Z"/>
+ <path id="puff" d="M0 80Q12 50 62 57C88 15 121 11 153 35C186-23 277-9 288 44Q350 30 360 61Q430 57 455 82Z" fill="url(#cloud)"/>
+ <path id="spark" d="M0-12 Q1-2 8 0Q1 2 0 12Q-1 2-8 0Q-1-2 0-12" fill="#ffeaa8"/>
+ <path id="fern" d="M0 0Q4-35-33-69Q-13-70 0-43Q-1-89 11-118Q19-95 10-57Q28-79 47-81Q15-49 9-22Q44-56 62-40Q23-34 9 0Z"/>
+</defs>
+<path fill="url(#air)" d="M0 0H1440V600H0Z"/>
+<circle cx="1187" cy="189" r="248" fill="url(#halo)"/>
+<path fill="#fff5b4" d="M1203 115A76 76 0 1 0 1258 225A70 70 0 0 1 1203 115"/>
+<g id="dust"></g>
+<g opacity=".5"><use href="#puff" transform="translate(-56 316)"/><use href="#puff" transform="translate(1060 370) scale(1.1)"/><use href="#puff" transform="translate(45 438) scale(.67)"/></g>
+<path fill="#7164a1" d="M0 500Q65 421 160 520T311 522Q358 460 450 535L912 580Q1065 470 1134 516T1240 500T1440 466V600H0Z"/>
+<path fill="url(#sea)" d="M0 590H1440V900H0Z"/>
+<g id="glints"></g>
+<g fill="url(#rock)">
+ <path d="M0 429Q115 450 152 528Q266 528 307 590L379 610H0Z"/>
+ <path d="M1440 460Q1396 471 1357 530Q1256 490 1211 570L1126 602H1440Z"/>
+</g>
+<g fill="#193566"><use href="#palm" transform="translate(150 551) rotate(14) scale(.7)"/><use href="#palm" transform="translate(115 530) rotate(-12) scale(.52)"/><use href="#palm" transform="translate(1350 551) rotate(-12) scale(.56)"/></g>
+<g transform="translate(1242 556)">
+ <path fill="#ffdbad" d="M-19 0L-12-87H12L19 0"/>
+ <path fill="#bc515c" d="M-16-22L-15-49L14-61L16-36Z M-17-78H17V-85H-17Z M-21-106L0-125L21-106Z"/>
+ <circle cy="-95" r="98" fill="url(#halo)"/><path fill="#fffec4" stroke="#713e54" stroke-width="3" d="M-13-105H13V-86H-13Z"/>
+ <path fill="#233469" d="M-65 31L-28-6L-7-12L19-7L73 9L81 31Z"/>
+</g>
+<path fill="#10234f" d="M0 716Q110 683 168 817Q220 782 310 899L1110 900Q1158 830 1230 823Q1333 699 1440 741V900H0"/>
+<g fill="#146383"><use href="#fern" transform="translate(124 810) rotate(-19)"/><use href="#fern" transform="translate(1290 836) scale(-1.3 1.4)"/></g>
+<g fill="#0b3d60"><use href="#fern" transform="translate(64 910) scale(2)"/><use href="#fern" transform="translate(215 898)"/><use href="#fern" transform="translate(1387 910) scale(-1.8 1.7)"/></g>
+<g fill="#ff9575"><use href="#fern" transform="translate(184 873) rotate(28) scale(.7)"/><use href="#fern" transform="translate(1309 902) rotate(-28) scale(.88)"/></g>
+</svg>
+<svg class="defs" aria-hidden="true"><defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fffad2"/><stop offset=".45" stop-color="#ffde50"/><stop offset="1" stop-color="#ff8b27"/></linearGradient>
+ <symbol id="star" viewBox="0 0 64 64"><path stroke="#954525" stroke-width="5" fill="url(#gold)" d="M26 9Q32-4 38 9L44 20L57 22Q68 24 58 34L49 43L51 55Q52 66 40 59L32 54L21 60Q10 65 13 53L15 42L5 32Q-3 22 10 21L22 20Z"/><path d="M11 26L25 24L32 10" fill="none" stroke="#fff9cd" stroke-width="4" stroke-linecap="round"/><g fill="#63344a"><ellipse cx="24" cy="34" rx="2.6" ry="4"/><ellipse cx="40" cy="34" rx="2.6" ry="4"/></g><path d="M28 41Q32 46 36 41" fill="none" stroke="#63344a" stroke-width="2.5" stroke-linecap="round"/></symbol>
+ <radialGradient id="enamel" cx=".35" cy=".18" r=".85">
+ <stop stop-color="#fff" stop-opacity=".49"/><stop offset=".33" stop-color="white" stop-opacity=".02"/>
+ <stop offset=".79" stop-color="#3a073f" stop-opacity=".17"/><stop offset=".9" stop-color="#fffdce" stop-opacity=".25"/><stop offset="1" stop-color="#782353" stop-opacity=".4"/>
+ </radialGradient>
+ <symbol id="shell" viewBox="0 0 64 64">
+ <path fill="var(--deep)" stroke="#172949" stroke-width="2.4" d="M12 48Q-2 40 4 27Q2 16 13 13Q16 5 24 7Q32 0 40 7Q49 5 52 14Q63 17 60 27Q67 40 51 49L44 54Q45 63 32 60Q18 64 20 54Z"/>
+ <path fill="var(--body)" d="M21 51Q-1 36 6 26Q6 17 15 15Q17 7 25 9Q33 2 40 9Q47 7 50 15Q60 18 58 27Q63 38 42 51L32 54Z"/>
+ <g fill="var(--light)"><path d="M30 48Q6 11 23 9Q20 17 30 48M32 44Q20-1 37 9Q31 10 32 44M35 48Q40 0 48 15Q43 13 35 48M25 47Q-4 22 13 17Q10 24 25 47M39 47Q49 17 54 20Q49 23 39 47"/></g>
+ <path fill="var(--deep)" opacity=".64" d="M15 15Q17 29 26 44Q13 31 15 15M25 9L31 44Q24 28 25 9M39 9L35 44Q41 28 39 9M50 16L39 45Q51 28 50 16"/>
+ <path fill="var(--body)" d="M21 56L32 52L43 56Q39 60 32 57Q22 60 21 56"/>
+ <path fill="url(#enamel)" d="M21 51Q-1 36 6 26Q6 17 15 15Q17 7 25 9Q33 2 40 9Q47 7 50 15Q60 18 58 27Q63 38 42 51L32 54Z"/>
+ <ellipse fill="white" cx="21" cy="15" rx="4" ry="3" transform="rotate(-30 21 15)"/><circle cx="12" cy="24" r="2" fill="white"/><circle cx="32" cy="49" r="6" fill="var(--light)"/><circle cx="31" cy="47" r="3" fill="white"/>
+ </symbol>
+</defs></svg>
+<svg class="coast" aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none">
+ <path d="M0 50Q30 49 50 95Q72 89 84 113H0M360 45Q333 57 320 97L300 112H360" fill="#112b55"/>
+ <g fill="#188096"><use href="#fern" transform="translate(26 81) rotate(-8) scale(.46)"/><use href="#fern" transform="translate(342 84) rotate(13) scale(-.5 .49)"/></g>
+ <g fill="#0d4666"><use href="#fern" transform="translate(10 115) scale(.63)"/><use href="#fern" transform="translate(340 113) scale(-.52 .6)"/></g>
+ <g fill="#ff987d"><use href="#fern" transform="translate(43 108) rotate(31) scale(.3)"/><use href="#fern" transform="translate(322 113) rotate(-33) scale(.34)"/></g>
+</svg><header>
+ <a id="brand" data-label="brand" target="_blank" rel="noopener noreferrer">EduGameHQ</a>
+ <button id="mode" dir="ltr" data-label="advanced"><span>≤3</span><i aria-hidden="true"></i></button>
+ <label class="orb"><i data-icon="language"></i><select id="language" data-label="language"></select></label>
+ <button id="sound" data-label="sound"></button><button id="help" data-label="help">?</button>
+</header>
+<main>
+ <small id="temporary" data-t="offline" hidden></small>
+ <div class="logo"><svg class="b"><use href="#shell"/></svg><h1 data-t="title"></h1></div>
+ <div id="score" dir="ltr">
+  <span id="round"></span>
+  <span id="coins"></span>
+  <button id="tries"><i data-icon="tap"></i><b></b></button>
+ </div>
+ <div id="board" dir="ltr" role="group" data-label="beads">
+  <button class="rail"></button><button class="rail"></button><button class="rail"></button>
+  <div id="lesson" aria-hidden="true" hidden>
+    <svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M43 32Q67 38 86 13" stroke="#fff6b4" stroke-width="1.4" stroke-dasharray="2 2" fill="none"/><path d="M81 11L89 10L86 18" stroke="#fff6b4" fill="#fff6b4"/></svg>
+    <i data-icon="tap"></i>
+  </div>
+  <div id="won" hidden><div id="twins"></div><strong id="result" dir="auto"></strong></div>
+ </div>
+ <div id="tray" dir="ltr">
+   <div id="note" dir="auto"></div>
+   <div id="adjust" hidden><button data-label="less" id="less">−</button><strong id="amount"></strong><button data-label="add" id="add">+</button><button id="cancel" data-label="cancel">×</button></div>
+   <button id="next" hidden data-label="next"><span data-t="next" dir="auto"></span><i data-icon="next"></i></button>
+ </div>
+ <div id="sketch"></div><div class="tools" dir="ltr">
+  <button id="undo" data-label="undo"><i data-icon="undo"></i></button>
+  <button id="map" data-label="map"><i data-icon="map"></i><span id="bank"></span></button>
+  <button id="retry" data-label="retry"><i data-icon="retry"></i></button>
+ </div>
+</main>
+<div class="sr" role="status" aria-atomic="true" id="announce"></div>
+<dialog id="guide" aria-labelledby="how">
+ <button data-label="close" class="close">×</button>
+ <h2 data-t="help" id="how"></h2>
+ <p data-t="pick"></p><p data-t="rule"></p><button id="challenge" data-t="challenge"></button><p data-t="keys"></p>
+ <p data-t="modes"></p><button id="swap"></button>
+ <p data-t="advancedHelp"></p><button id="motion"><span data-t="motion"></span></button>
+ <p data-t="offline" id="offline"></p>
+</dialog>
+<dialog id="chart" aria-labelledby="chartTitle">
+ <button data-label="close" class="close">×</button>
+ <h2 data-t="map" id="chartTitle"></h2><p data-t="draw"></p>
+ <div id="plot" dir="ltr"><svg viewBox="0 0 600 500" aria-hidden="true"><polyline id="line" fill="none" stroke="#fff18c" stroke-width="5"/></svg></div>
+ <p id="available" role="status"></p>
+</dialog><script type="application/json" id="dict">{"en":{"title":"Star Shell Abacus","language":"Language","sound":"Sound","motion":"Reduce motion","help":"How to play","close":"Close","undo":"Undo","retry":"Retry this puzzle","next":"Next puzzle","add":"Select one more","less":"Select one fewer","cancel":"Cancel","perfect":"Two perfect moves!","win":"Two stars!","over":"Too many! Try a smaller group.","goal":"Make ten twice","top":{"=1":"The top row has # bead.","other":"The top row has # beads."},"mid":{"=1":"The middle row has # bead.","other":"The middle row has # beads."},"bottom":{"=1":"The bottom row has # bead.","other":"The bottom row has # beads."},"above":{"=1":"# bead will join from above.","other":"# beads will join from above."},"below":{"=1":"# bead will join from below.","other":"# beads will join from below."},"selected":{"=1":"You picked # bead.","other":"You picked # beads."},"left":{"=1":"# bead is left.","other":"# beads are left."},"tries":{"=1":"You made # try.","other":"You made # tries."},"map":"My star map","spot":"Star spot {n}","stars":{"=1":"You can place # star.","other":"You can place # stars."},"draw":"Tap empty spots to join your stars. Tap a star to take it back.","pick":"Tap a bead to pick it and all the beads to its right. Tap the next row or drag the group there.","rule":"Ten beads make a star. The waiting beads join on the dotted row. You can move a whole string into an empty row, but you can’t jump over it.","keys":"Use ↑ and ↓ to choose a row, Space to pick or drop, ← and → to change the amount, and Esc to cancel.","challenge":"Can you make both stars in two tries? Too many beads count as a try. Undo keeps the count. Retry starts it over.","start":"Play","copy":"Copy HTML","copied":"Copied!","embed":"Embed this game","subject":"Math & logic · Number sense and arithmetic","age":"Ages 5–8 · Kindergarten to early primary","genre":"Creative sandbox · Build constellations","example":"Move 2 of the 5 beads to the row of 8. The 3 left beside the new 7 can make another ten. What if the 7 comes from the other side?","cover":"8 + 2 makes one star. Three beads remain beside seven.","offline":"Progress stays in this tab only.","script":"Enable JavaScript to play.","round":"Puzzle {n}","brand":"Open EduGameHQ in a new tab","hint":"Try again with the same beads.","beads":"Beads","advanced":"Three-bead challenge","practice":"Free play","cap":"Move up to 3 beads at a time.","limit":"Only 3 at a time! Try a smaller group.","best":{"other":"Perfect in # moves!"},"target":{"other":"Try to make both stars in # moves."},"advancedHelp":"Choose ≤3 to move up to three beads at a time. Try to make both stars in the fewest moves. Moving too many counts as a try. Undo keeps the count. Retry resets it.","modes":"Switch between free play and the three-bead challenge. Each keeps your puzzle."},"es":{"title":"Ábaco de conchas y estrellas","language":"Idioma","sound":"Sonido","motion":"Menos movimiento","help":"Cómo jugar","close":"Cerrar","undo":"Deshacer","retry":"Reintentar este reto","next":"Siguiente reto","add":"Elegir una cuenta más","less":"Elegir una cuenta menos","cancel":"Cancelar","perfect":"¡Dos jugadas perfectas!","win":"¡Dos estrellas!","over":"¡Son demasiadas! Prueba con un grupo más pequeño.","goal":"Forma dos grupos de diez","top":{"=1":"La fila de arriba tiene # cuenta.","other":"La fila de arriba tiene # cuentas."},"mid":{"=1":"La fila del medio tiene # cuenta.","other":"La fila del medio tiene # cuentas."},"bottom":{"=1":"La fila de abajo tiene # cuenta.","other":"La fila de abajo tiene # cuentas."},"above":{"=1":"Se unirá # cuenta desde arriba.","other":"Se unirán # cuentas desde arriba."},"below":{"=1":"Se unirá # cuenta desde abajo.","other":"Se unirán # cuentas desde abajo."},"selected":{"=1":"Elegiste # cuenta.","other":"Elegiste # cuentas."},"left":{"=1":"Queda # cuenta.","other":"Quedan # cuentas."},"tries":{"=1":"Hiciste # intento.","other":"Hiciste # intentos."},"map":"Mi mapa estelar","spot":"Lugar {n} para una estrella","stars":{"=1":"Puedes colocar # estrella.","other":"Puedes colocar # estrellas."},"draw":"Toca un lugar vacío para colocar una estrella y unirla con las otras. Toca una estrella para recuperarla.","pick":"Toca una cuenta para elegirla junto con todas las que están a su derecha. Toca la fila de al lado o arrastra el grupo hasta ella.","rule":"Diez cuentas forman una estrella. Las cuentas que esperan entran por la fila de puntos. Puedes mover una tira entera de cuentas a una fila vacía, pero no saltarla.","keys":"Usa ↑ y ↓ para elegir fila, la barra espaciadora para recoger o soltar cuentas, ← y → para cambiar la cantidad y Esc para cancelar.","challenge":"¿Puedes conseguir las dos estrellas en dos intentos? Si mueves demasiadas cuentas, cuenta como un intento. Deshacer no cambia el contador. Al reintentar, el contador vuelve a cero.","start":"Jugar","copy":"Copiar HTML","copied":"¡Copiado!","embed":"Insertar este juego","subject":"Matemáticas y lógica · Sentido numérico y cálculo","age":"De 5 a 8 años · De infantil a los primeros cursos de primaria","genre":"Creación libre · Dibuja constelaciones","example":"Mueve 2 de las 5 cuentas a la fila que tiene 8. Las 3 que quedan junto a las 7 nuevas pueden formar otro grupo de diez. ¿Y si las 7 llegan por el otro lado?","cover":"8 + 2 forma una estrella. Quedan tres cuentas al lado de las siete.","offline":"Tu progreso se queda solo en esta pestaña.","script":"Activa JavaScript para jugar.","round":"Reto {n}","brand":"Abrir EduGameHQ en una pestaña nueva","hint":"Inténtalo otra vez con las mismas cuentas.","beads":"Cuentas","advanced":"Reto de tres cuentas","practice":"Juego libre","cap":"Mueve hasta 3 cuentas a la vez.","limit":"¡Hasta 3 a la vez! Prueba con menos cuentas.","best":{"other":"¡Perfecto en # jugadas!"},"target":{"other":"Intenta conseguir las dos estrellas en # jugadas."},"advancedHelp":"Elige ≤3 para mover hasta tres cuentas a la vez. Intenta conseguir las dos estrellas en la menor cantidad de jugadas. Si mueves demasiadas cuentas, cuenta como un intento. Deshacer no cambia el contador. Al reintentar, el contador vuelve a cero.","modes":"Cambia entre el juego libre y el reto de tres cuentas. Cada modo guarda el reto tal como lo dejaste."},"pt-BR":{"title":"Ábaco de Conchas e Estrelas","language":"Idioma","sound":"Som","motion":"Menos movimento","help":"Como jogar","close":"Fechar","undo":"Desfazer","retry":"Tentar este desafio de novo","next":"Próximo desafio","add":"Selecionar mais uma conta","less":"Selecionar uma conta a menos","cancel":"Cancelar","perfect":"Duas jogadas perfeitas!","win":"Duas estrelas!","over":"São contas demais! Tente com um grupo menor.","goal":"Faça dois grupos de dez","top":{"=1":"A fileira de cima tem # conta.","other":"A fileira de cima tem # contas."},"mid":{"=1":"A fileira do meio tem # conta.","other":"A fileira do meio tem # contas."},"bottom":{"=1":"A fileira de baixo tem # conta.","other":"A fileira de baixo tem # contas."},"above":{"=1":"Vai chegar # conta de cima.","other":"Vão chegar # contas de cima."},"below":{"=1":"Vai chegar # conta de baixo.","other":"Vão chegar # contas de baixo."},"selected":{"=1":"Você escolheu # conta.","other":"Você escolheu # contas."},"left":{"=1":"Sobrou # conta.","other":"Sobraram # contas."},"tries":{"=1":"Você fez # tentativa.","other":"Você fez # tentativas."},"map":"Meu mapa das estrelas","spot":"Lugar {n} para uma estrela","stars":{"=1":"Você pode colocar # estrela.","other":"Você pode colocar # estrelas."},"draw":"Toque em um espaço vazio para colocar uma estrela e ligá-la às outras. Toque em uma estrela para pegá-la de volta.","pick":"Toque em uma conta para selecionar essa conta e todas as que estão à direita dela. Toque na fileira ao lado ou arraste o grupo até lá.","rule":"Dez contas formam uma estrela. As contas que estão esperando entram na fileira pontilhada. Você pode levar uma fileira inteira de contas para uma fileira vazia, mas não pode pular essa fileira.","keys":"Use ↑ e ↓ para escolher a fileira, a barra de espaço para pegar ou soltar as contas, ← e → para mudar a quantidade e Esc para cancelar.","challenge":"Você consegue fazer as duas estrelas em duas tentativas? Mover contas demais conta como uma tentativa. Desfazer não muda a contagem. Tentar de novo zera a contagem.","start":"Jogar","copy":"Copiar HTML","copied":"Copiado!","embed":"Incorporar este jogo","subject":"Matemática e lógica · Noção de números e cálculo","age":"De 5 a 8 anos · Da pré-escola aos primeiros anos do ensino fundamental","genre":"Criação livre · Monte constelações","example":"Mova 2 das 5 contas para a fileira que tem 8. As 3 que sobram ao lado das 7 novas podem formar outro grupo de dez. E se as 7 chegarem pelo outro lado?","cover":"8 + 2 forma uma estrela. Sobram três contas ao lado das sete.","offline":"Seu progresso fica só nesta aba.","script":"Ative o JavaScript para jogar.","round":"Desafio {n}","brand":"Abrir o EduGameHQ em uma nova aba","hint":"Tente de novo com as mesmas contas.","beads":"Contas","advanced":"Desafio de três contas","practice":"Jogo livre","cap":"Mova até 3 contas de cada vez.","limit":"Até 3 de cada vez! Tente com menos contas.","best":{"other":"Perfeito em # jogadas!"},"target":{"other":"Tente fazer as duas estrelas em # jogadas."},"advancedHelp":"Escolha ≤3 para mover até três contas por vez. Tente fazer as duas estrelas com o menor número de jogadas. Mover contas demais conta como tentativa. Desfazer não muda a contagem. Tentar de novo zera a contagem.","modes":"Alterne entre o jogo livre e o desafio de três contas. Cada modo guarda o desafio do jeito que você deixou."},"fr":{"title":"Le boulier des coquillages étoilés","language":"Langue","sound":"Son","motion":"Moins de mouvement","help":"Comment jouer","close":"Fermer","undo":"Annuler le coup","retry":"Réessayer ce défi","next":"Défi suivant","add":"Choisir une perle de plus","less":"Choisir une perle de moins","cancel":"Annuler","perfect":"Deux coups parfaits !","win":"Deux étoiles !","over":"Il y en a trop ! Essaie avec moins de perles.","goal":"Forme deux groupes de dix","top":{"=1":"Il y a # perle sur la rangée du haut.","other":"Il y a # perles sur la rangée du haut."},"mid":{"=1":"Il y a # perle sur la rangée du milieu.","other":"Il y a # perles sur la rangée du milieu."},"bottom":{"=1":"Il y a # perle sur la rangée du bas.","other":"Il y a # perles sur la rangée du bas."},"above":{"=1":"# perle va arriver par le haut.","other":"# perles vont arriver par le haut."},"below":{"=1":"# perle va arriver par le bas.","other":"# perles vont arriver par le bas."},"selected":{"=1":"Tu as choisi # perle.","other":"Tu as choisi # perles."},"left":{"=1":"Il reste # perle.","other":"Il reste # perles."},"tries":{"=1":"Tu as fait # essai.","other":"Tu as fait # essais."},"map":"Ma carte du ciel","spot":"Emplacement d’étoile {n}","stars":{"=1":"Tu peux placer # étoile.","other":"Tu peux placer # étoiles."},"draw":"Touche un emplacement vide pour y poser une étoile et la relier aux autres. Touche une étoile pour la reprendre.","pick":"Touche une perle pour la choisir avec toutes celles à sa droite. Touche la rangée voisine ou fais glisser le groupe jusque-là.","rule":"Dix perles forment une étoile. Les perles en attente arrivent sur la rangée en pointillés. Tu peux déplacer tout un groupe de perles dans une rangée vide, mais tu ne peux pas sauter cette rangée.","keys":"Utilise ↑ et ↓ pour choisir une rangée, la barre d’espace pour prendre ou poser les perles, ← et → pour changer leur nombre et Échap pour annuler.","challenge":"Peux-tu faire les deux étoiles en deux essais ? Déplacer trop de perles compte comme un essai. Annuler un coup ne change pas le compteur. Réessayer remet le compteur à zéro.","start":"Jouer","copy":"Copier le HTML","copied":"Copié !","embed":"Intégrer ce jeu","subject":"Maths et logique · Sens des nombres et calcul","age":"De 5 à 8 ans · De la maternelle au début du primaire","genre":"Création libre · Dessine des constellations","example":"Déplace 2 des 5 perles vers la rangée qui en a 8. Les 3 perles qui restent à côté des 7 nouvelles peuvent former un autre groupe de dix. Et si les 7 perles arrivent de l’autre côté ?","cover":"8 + 2 donne une étoile. Il reste trois perles à côté des sept.","offline":"Ta progression reste dans cet onglet uniquement.","script":"Active JavaScript pour jouer.","round":"Défi {n}","brand":"Ouvrir EduGameHQ dans un nouvel onglet","hint":"Réessaie avec les mêmes perles.","beads":"Perles","advanced":"Défi des trois perles","practice":"Jeu libre","cap":"Déplace jusqu’à 3 perles à la fois.","limit":"3 perles au maximum ! Essaie avec moins de perles.","best":{"other":"Parfait en # coups !"},"target":{"other":"Essaie de faire les deux étoiles en # coups."},"advancedHelp":"Choisis ≤3 pour déplacer jusqu’à trois perles à la fois. Essaie de faire les deux étoiles en le moins de coups possible. Déplacer trop de perles compte comme un essai. Annuler un coup ne change pas le compteur. Réessayer le remet à zéro.","modes":"Passe du jeu libre au défi des trois perles. Dans chaque mode, tu retrouves ton défi là où tu l’as laissé."},"de":{"title":"Das Sternmuschel-Rechenbrett","language":"Sprache","sound":"Ton","motion":"Weniger Bewegung","help":"So geht’s","close":"Schließen","undo":"Rückgängig","retry":"Dieses Rätsel erneut versuchen","next":"Nächstes Rätsel","add":"Eine Perle mehr auswählen","less":"Eine Perle weniger auswählen","cancel":"Abbrechen","perfect":"Zwei perfekte Züge!","win":"Zwei Sterne!","over":"Zu viele Perlen! Versuch es mit einer kleineren Gruppe.","goal":"Bilde zweimal eine Zehnergruppe","top":{"=1":"In der oberen Reihe liegt # Perle.","other":"In der oberen Reihe liegen # Perlen."},"mid":{"=1":"In der mittleren Reihe liegt # Perle.","other":"In der mittleren Reihe liegen # Perlen."},"bottom":{"=1":"In der unteren Reihe liegt # Perle.","other":"In der unteren Reihe liegen # Perlen."},"above":{"=1":"Von oben kommt # Perle dazu.","other":"Von oben kommen # Perlen dazu."},"below":{"=1":"Von unten kommt # Perle dazu.","other":"Von unten kommen # Perlen dazu."},"selected":{"=1":"Du hast # Perle ausgewählt.","other":"Du hast # Perlen ausgewählt."},"left":{"=1":"# Perle bleibt übrig.","other":"# Perlen bleiben übrig."},"tries":{"other":"Du hast es # Mal versucht."},"map":"Meine Sternkarte","spot":"Sternplatz {n}","stars":{"=1":"Du kannst # Stern setzen.","other":"Du kannst # Sterne setzen."},"draw":"Tippe auf einen freien Platz, um einen Stern zu setzen und mit den anderen zu verbinden. Tippe auf einen Stern, um ihn zurückzunehmen.","pick":"Tippe auf eine Perle, um sie und alle Perlen rechts davon auszuwählen. Tippe auf die Nachbarreihe oder ziehe die Gruppe dorthin.","rule":"Zehn Perlen ergeben einen Stern. Die wartenden Perlen kommen in die gepunktete Reihe. Du kannst eine ganze Perlenreihe in eine leere Reihe schieben, aber nicht über die leere Reihe springen.","keys":"Wähle mit ↑ und ↓ eine Reihe. Mit der Leertaste nimmst du Perlen auf oder legst sie ab. Mit ← und → änderst du die Anzahl, mit Esc brichst du ab.","challenge":"Schaffst du beide Sterne in zwei Versuchen? Auch zu viele Perlen zählen als Versuch. Rückgängig ändert den Zähler nicht. Ein neuer Versuch mit demselben Rätsel setzt den Zähler zurück.","start":"Spielen","copy":"HTML kopieren","copied":"Kopiert!","embed":"Dieses Spiel einbetten","subject":"Mathe und Logik · Zahlenverständnis und Rechnen","age":"5–8 Jahre · Vom Kindergarten bis zu den ersten Grundschuljahren","genre":"Freies Gestalten · Sternbilder bauen","example":"Schiebe 2 der 5 Perlen zu den 8 Perlen in der anderen Reihe. Die 3 übrigen Perlen ergeben mit den 7 neuen nebenan noch einmal zehn. Was passiert, wenn die 7 Perlen von der anderen Seite kommen?","cover":"8 + 2 ergibt einen Stern. Drei Perlen bleiben neben den sieben liegen.","offline":"Dein Spielfortschritt bleibt nur in diesem Tab.","script":"Aktiviere JavaScript, um zu spielen.","round":"Rätsel {n}","brand":"EduGameHQ in einem neuen Tab öffnen","hint":"Versuch es mit denselben Perlen noch einmal.","beads":"Perlen","advanced":"Drei-Perlen-Aufgabe","practice":"Freies Spiel","cap":"Verschiebe höchstens 3 Perlen auf einmal.","limit":"Höchstens 3 auf einmal! Versuch es mit weniger Perlen.","best":{"other":"Perfekt in # Zügen!"},"target":{"other":"Versuch, beide Sterne in # Zügen zu schaffen."},"advancedHelp":"Wähle ≤3, um höchstens drei Perlen auf einmal zu verschieben. Versuche, beide Sterne mit möglichst wenigen Zügen zu schaffen. Auch zu viele Perlen zählen als Versuch. Rückgängig ändert den Zähler nicht. Wenn du das Rätsel erneut versuchst, geht der Zähler auf null.","modes":"Wechsle zwischen freiem Spiel und der Drei-Perlen-Aufgabe. In beiden Modi bleibt dein Rätsel so, wie du es verlassen hast."},"ja":{"title":"星の貝がらそろばん","language":"言語","sound":"音","motion":"動きを減らす","help":"遊び方","close":"閉じる","undo":"戻す","retry":"このパズルをやり直す","next":"次のパズル","add":"ビーズを1つ多く選ぶ","less":"ビーズを1つ少なく選ぶ","cancel":"取り消す","perfect":"2手でぴったり！","win":"星が2つ！","over":"多すぎるよ！ ビーズを少なくしてみよう。","goal":"10を2回作ろう","top":{"other":"上の段にビーズが#個あるよ。"},"mid":{"other":"真ん中の段にビーズが#個あるよ。"},"bottom":{"other":"下の段にビーズが#個あるよ。"},"above":{"other":"上からビーズが#個入るよ。"},"below":{"other":"下からビーズが#個入るよ。"},"selected":{"other":"ビーズを#個選んだよ。"},"left":{"other":"ビーズが#個残っているよ。"},"tries":{"other":"#回試したよ。"},"map":"わたしの星の地図","spot":"星を置く場所 {n}","stars":{"other":"星を#個置けるよ。"},"draw":"空いている場所をタップして星を置き、星どうしをつなごう。星をタップすると手元に戻せるよ。","pick":"ビーズをタップすると、そのビーズと右にあるビーズをまとめて選べるよ。となりの段をタップするか、そこまでまとめて動かそう。","rule":"ビーズ10個で星が1つできるよ。待っているビーズは点線の段に入るよ。空の段にはひとまとまり全部を移せるけど、その段を飛びこすことはできないよ。","keys":"↑と↓で段を選び、スペースキーでビーズを取るか置くよ。←と→で数を変え、Escキーで取り消せるよ。","challenge":"2回で星を2つ作れるかな？ ビーズが多すぎても1回に数えるよ。「戻す」では回数は変わらないよ。「やり直す」と回数が0に戻るよ。","start":"遊ぶ","copy":"HTMLをコピー","copied":"コピーしました！","embed":"このゲームを埋め込む","subject":"算数と論理 · 数の感覚と計算","age":"5〜8歳向け · 幼児から小学校低学年まで","genre":"自由に作る · 星座を作ろう","example":"5個のビーズから2個を、8個ある段に移そう。残った3個ととなりに入る7個で、もう一度10を作れるよ。7個が反対側から入ったらどうなるかな？","cover":"8 + 2で星が1つできるよ。残ったビーズ3個は、7個のとなりにあるよ。","offline":"遊んだところは、このタブの中だけに残るよ。","script":"遊ぶにはJavaScriptを有効にしてね。","round":"パズル {n}","brand":"EduGameHQを新しいタブで開く","hint":"同じビーズでもう一度試そう。","beads":"ビーズ","advanced":"ビーズ3個チャレンジ","practice":"自由に遊ぶ","cap":"ビーズは一度に3個まで動かせるよ。","limit":"一度に3個まで！ ビーズを少なくしてみよう。","best":{"other":"#手でぴったり！"},"target":{"other":"#手で星を2つ作ってみよう。"},"advancedHelp":"≤3を選ぶと、ビーズは一度に3個まで動かせるよ。できるだけ少ない手数で星を2つ作ろう。ビーズが多すぎても1回に数えるよ。「戻す」では回数は変わらないよ。「やり直す」と0に戻るよ。","modes":"自由に遊ぶモードとビーズ3個チャレンジは切り替えられるよ。どちらもパズルの続きから遊べるよ。"},"ko":{"title":"별조개 주판","language":"언어","sound":"소리","motion":"움직임 줄이기","help":"놀이 방법","close":"닫기","undo":"되돌리기","retry":"이 퍼즐 다시 도전","next":"다음 퍼즐","add":"구슬 하나 더 고르기","less":"구슬 하나 덜 고르기","cancel":"취소","perfect":"두 번 만에 딱 맞췄어요!","win":"별 두 개!","over":"너무 많아요! 구슬을 더 적게 골라 봐요.","goal":"10개를 두 번 모아요","top":{"other":"위쪽 줄에 구슬이 #개 있어요."},"mid":{"other":"가운데 줄에 구슬이 #개 있어요."},"bottom":{"other":"아래쪽 줄에 구슬이 #개 있어요."},"above":{"other":"위에서 구슬 #개가 들어와요."},"below":{"other":"아래에서 구슬 #개가 들어와요."},"selected":{"other":"구슬 #개를 골랐어요."},"left":{"other":"구슬이 #개 남았어요."},"tries":{"other":"#번 시도했어요."},"map":"나의 별 지도","spot":"별 자리 {n}","stars":{"other":"별을 #개 놓을 수 있어요."},"draw":"빈자리를 눌러 별을 놓고 다른 별과 이어 봐요. 별을 누르면 다시 가져올 수 있어요.","pick":"구슬 하나를 누르면 그 구슬과 오른쪽 구슬을 모두 고를 수 있어요. 옆 줄을 누르거나, 고른 구슬을 옆 줄로 끌어 놓아요.","rule":"구슬 열 개가 모이면 별이 돼요. 기다리던 구슬은 점선 줄로 들어와요. 구슬 한 줄을 통째로 빈 줄에 옮길 수 있지만, 빈 줄을 건너뛸 수는 없어요.","keys":"↑와 ↓로 줄을 고르고, 스페이스바로 구슬을 집거나 놓아요. ←와 →로 개수를 바꾸고 Esc로 취소해요.","challenge":"두 번 만에 별 두 개를 만들 수 있나요? 구슬을 너무 많이 옮겨도 한 번으로 세어요. 되돌려도 횟수는 그대로예요. 다시 도전하면 0번부터 세어요.","start":"시작하기","copy":"HTML 복사","copied":"복사했어요!","embed":"이 게임 삽입하기","subject":"수학과 논리 · 수 감각과 계산","age":"5~8세 · 유치원부터 초등학교 저학년까지","genre":"자유 창작 · 별자리 만들기","example":"구슬 5개 중 2개를 8개가 있는 줄로 옮겨요. 남은 3개와 옆에 들어온 7개를 더하면 다시 10개가 돼요. 7개가 반대쪽으로 들어오면 어떻게 될까요?","cover":"8 + 2로 별 하나를 만들어요. 구슬 세 개가 일곱 개 옆에 남아요.","offline":"진행 내용은 이 탭에만 남아요.","script":"플레이하려면 자바스크립트를 켜 주세요.","round":"퍼즐 {n}","brand":"새 탭에서 EduGameHQ 열기","hint":"같은 구슬로 다시 해 봐요.","beads":"구슬","advanced":"구슬 세 개 도전","practice":"자유 놀이","cap":"한 번에 구슬을 3개까지 옮겨요.","limit":"한 번에 3개까지예요! 구슬을 더 적게 골라 봐요.","best":{"other":"#번 만에 딱 맞췄어요!"},"target":{"other":"#번 옮겨서 별 두 개를 만들어 봐요."},"advancedHelp":"≤3을 고르면 한 번에 구슬을 세 개까지 옮길 수 있어요. 되도록 적게 옮겨 별 두 개를 만들어 봐요. 구슬을 너무 많이 옮겨도 한 번으로 세어요. 되돌려도 횟수는 그대로예요. 다시 도전하면 0번부터 세어요.","modes":"자유 놀이와 구슬 세 개 도전을 바꿔 가며 놀 수 있어요. 각 모드에서 풀던 퍼즐은 그대로 남아요."},"ar":{"title":"معداد الأصداف والنجوم","language":"اللغة","sound":"الصوت","motion":"تقليل الحركة","help":"طريقة اللعب","close":"إغلاق","undo":"تراجع","retry":"أعد محاولة هذا اللغز","next":"اللغز التالي","add":"اختر خرزة إضافية","less":"اختر خرزة أقل","cancel":"إلغاء","perfect":"حركتان رائعتان!","win":"نجمتان!","over":"الخرز كثير! جرّب مجموعة أصغر.","goal":"كوّن مجموعتين من عشر خرزات","top":{"other":"عدد الخرزات في الصف العلوي: #."},"mid":{"other":"عدد الخرزات في الصف الأوسط: #."},"bottom":{"other":"عدد الخرزات في الصف السفلي: #."},"above":{"other":"عدد الخرزات التي ستنضم من الأعلى: #."},"below":{"other":"عدد الخرزات التي ستنضم من الأسفل: #."},"selected":{"other":"عدد الخرزات التي اخترتها: #."},"left":{"other":"عدد الخرزات المتبقية: #."},"tries":{"other":"عدد محاولاتك: #."},"map":"خريطة نجومي","spot":"مكان النجمة {n}","stars":{"other":"عدد النجوم التي يمكنك وضعها: #."},"draw":"اضغط على مكان فارغ لتضع نجمة وتصلها بالنجوم الأخرى. اضغط على نجمة لتستعيدها.","pick":"اضغط على خرزة لتختارها مع كل الخرزات التي على يمينها. اضغط على الصف المجاور أو اسحب المجموعة إليه.","rule":"عشر خرزات تصنع نجمة. تدخل الخرزات المنتظرة في الصف المنقّط. يمكنك نقل سلسلة كاملة من الخرز إلى صف فارغ، لكن لا يمكنك القفز فوقه.","keys":"استخدم ↑ و↓ لاختيار صف، ومفتاح المسافة لأخذ الخرز أو وضعه، و← و→ لتغيير العدد، وEsc للإلغاء.","challenge":"هل يمكنك صنع النجمتين في محاولتين؟ نقل خرزات أكثر من اللازم يُحسب محاولة. التراجع لا يغيّر عدّاد المحاولات. إعادة المحاولة تصفّر العدّاد.","start":"العب","copy":"نسخ HTML","copied":"تم النسخ!","embed":"تضمين هذه اللعبة","subject":"الرياضيات والمنطق · الحس العددي والحساب","age":"من 5 إلى 8 سنوات · من الروضة إلى الصفوف الأولى من الابتدائية","genre":"إبداع حر · كوّن أشكالًا من النجوم","example":"انقل خرزتين من الخرزات الخمس إلى الصف الذي فيه 8 خرزات. يمكن للخرزات الثلاث المتبقية أن تكوّن عشرة أخرى مع الخرزات السبع الجديدة بجانبها. ماذا لو جاءت الخرزات السبع من الجهة الأخرى؟","cover":"8 + 2 يصنع نجمة واحدة. تبقى ثلاث خرزات بجوار السبع.","offline":"يبقى تقدّمك في علامة التبويب هذه فقط.","script":"فعّل JavaScript لتلعب.","round":"اللغز {n}","brand":"افتح EduGameHQ في علامة تبويب جديدة","hint":"حاول مجددًا بالخرز نفسه.","beads":"خرز","advanced":"تحدّي الخرزات الثلاث","practice":"لعب حر","cap":"حرّك حتى 3 خرزات في كل مرة.","limit":"3 خرزات على الأكثر في كل مرة! جرّب مجموعة أصغر.","best":{"other":"أحسنت! عدد الحركات: #."},"target":{"other":"حاول صنع النجمتين بهذا العدد من الحركات: #."},"advancedHelp":"اختر ≤3 لتحريك ثلاث خرزات على الأكثر في كل مرة. حاول صنع النجمتين بأقل عدد من الحركات. نقل خرزات أكثر من اللازم يُحسب محاولة. التراجع لا يغيّر العدّاد. إعادة المحاولة تصفّره.","modes":"تنقّل بين اللعب الحر وتحدّي الخرزات الثلاث. يبقى لغزك كما تركته في كل وضع."},"hi":{"title":"तारा-सीपी का अबेकस","language":"भाषा","sound":"आवाज़","motion":"कम हलचल","help":"कैसे खेलें","close":"बंद करें","undo":"पिछली चाल वापस लें","retry":"इस पहेली को फिर खेलें","next":"अगली पहेली","add":"एक और मनका चुनें","less":"एक मनका कम चुनें","cancel":"रद्द करें","perfect":"दो शानदार चालें!","win":"दो तारे!","over":"मनके ज़्यादा हैं! छोटा समूह चुनकर देखें।","goal":"दस के दो समूह बनाएँ","top":{"=1":"ऊपर की कतार में # मनका है।","other":"ऊपर की कतार में # मनके हैं।"},"mid":{"=1":"बीच की कतार में # मनका है।","other":"बीच की कतार में # मनके हैं।"},"bottom":{"=1":"नीचे की कतार में # मनका है।","other":"नीचे की कतार में # मनके हैं।"},"above":{"=1":"ऊपर से # मनका जुड़ेगा।","other":"ऊपर से # मनके जुड़ेंगे।"},"below":{"=1":"नीचे से # मनका जुड़ेगा।","other":"नीचे से # मनके जुड़ेंगे।"},"selected":{"=1":"आपने # मनका चुना।","other":"आपने # मनके चुने।"},"left":{"=1":"# मनका बचा है।","other":"# मनके बचे हैं।"},"tries":{"other":"आपने # बार कोशिश की।"},"map":"मेरे तारों का नक्शा","spot":"तारे की जगह {n}","stars":{"=1":"आप # तारा रख सकते हैं।","other":"आप # तारे रख सकते हैं।"},"draw":"तारों को जोड़ने के लिए खाली जगह छुएँ। किसी तारे को वापस लेने के लिए उसे छुएँ।","pick":"किसी मनके को छुएँ। वह मनका और उसके दाईं ओर के सारे मनके चुन लिए जाएँगे। बगल की कतार छुएँ या मनकों के समूह को खींचकर वहाँ छोड़ें।","rule":"दस मनकों से एक तारा बनता है। इंतज़ार कर रहे मनके बिंदुओं वाली कतार में आएँगे। पूरी लड़ी को खाली कतार में ले जा सकते हैं, पर उसके ऊपर से छलाँग नहीं लगा सकते।","keys":"↑ और ↓ से कतार चुनें। मनके उठाने या रखने के लिए स्पेस बार, संख्या बदलने के लिए ← और →, और रद्द करने के लिए Esc दबाएँ।","challenge":"क्या आप दो कोशिशों में दोनों तारे बना सकते हैं? ज़्यादा मनके ले जाना भी एक कोशिश है। चाल वापस लेने पर गिनती नहीं बदलती। फिर खेलने पर गिनती शून्य से शुरू होती है।","start":"खेलें","copy":"HTML कॉपी करें","copied":"कॉपी हो गया!","embed":"इस खेल को एम्बेड करें","subject":"गणित और तर्क · संख्याओं की समझ और गणना","age":"5–8 साल · किंडरगार्टन से प्राथमिक स्कूल की शुरुआती कक्षाओं तक","genre":"खुली रचनात्मक दुनिया · तारों के समूह बनाएँ","example":"5 में से 2 मनके उस कतार में ले जाएँ जिसमें 8 मनके हैं। बचे हुए 3 मनके बगल में आए नए 7 मनकों के साथ फिर से दस बना सकते हैं। अगर 7 मनके दूसरी ओर से आएँ तो क्या होगा?","cover":"8 + 2 से एक तारा बनता है। सात मनकों के बगल में तीन मनके बचते हैं।","offline":"आपकी प्रगति सिर्फ़ इसी टैब में रहती है।","script":"खेलने के लिए JavaScript चालू करें।","round":"पहेली {n}","brand":"EduGameHQ नए टैब में खोलें","hint":"उन्हीं मनकों से फिर कोशिश करें।","beads":"मनके","advanced":"तीन मनकों की चुनौती","practice":"खुला खेल","cap":"एक बार में ज़्यादा से ज़्यादा 3 मनके खिसकाएँ।","limit":"एक बार में सिर्फ़ 3 तक! कम मनके चुनकर देखें।","best":{"other":"# चालों में कमाल कर दिया!"},"target":{"other":"# चालों में दोनों तारे बनाने की कोशिश करें।"},"advancedHelp":"≤3 चुनें, ताकि एक बार में तीन तक मनके खिसका सकें। कम से कम चालों में दोनों तारे बनाने की कोशिश करें। ज़्यादा मनके ले जाना भी एक कोशिश है। चाल वापस लेने पर गिनती नहीं बदलती। फिर खेलने पर गिनती शून्य से शुरू होती है।","modes":"खुले खेल और तीन मनकों की चुनौती के बीच बदलें। दोनों में आपकी पहेली वहीं रहेगी जहाँ आपने छोड़ी थी।"},"zh":{"title":"星贝算盘","language":"语言","sound":"声音","motion":"减少动效","help":"怎么玩","close":"关闭","undo":"撤销","retry":"重试本局","next":"下一题","add":"多选一颗","less":"少选一颗","cancel":"取消","perfect":"完美两步！","win":"两颗星！","over":"太多啦！试试少拨几颗。","goal":"凑两次十","top":{"other":"上排有 # 颗珠子。"},"mid":{"other":"中间一排有 # 颗珠子。"},"bottom":{"other":"下排有 # 颗珠子。"},"above":{"other":"上方将接入 # 颗珠子。"},"below":{"other":"下方将接入 # 颗珠子。"},"selected":{"other":"你选了 # 颗珠子。"},"left":{"other":"还剩 # 颗珠子。"},"tries":{"other":"你试了 # 次。"},"map":"我的星图","spot":"星位 {n}","stars":{"other":"你可以放 # 颗星。"},"draw":"点空位，放星星并把它们连起来。点星星可以收回。","pick":"点一颗珠子，选中它和右边的所有珠子。点相邻一排，或把选中的珠子拖过去。","rule":"十颗珠子变成一颗星。等候的珠串会接入虚线那一排。可以把整串珠子移到空排，但不能跳过空排。","keys":"按 ↑ 和 ↓ 选排，按空格键拿起或放下珠子，按 ← 和 → 调整数量，按 Esc 取消。","challenge":"能用两次尝试点亮两颗星吗？拨多了也算一次。撤销不减次数，重试会从零开始计数。","start":"开始游戏","copy":"复制 HTML","copied":"已复制！","embed":"嵌入此游戏","subject":"数学与逻辑 · 数感计算","age":"5–8 岁 · 学前大班至小学低年级","genre":"自由创作 · 拼星座","example":"从 5 颗珠子里拨 2 颗到有 8 颗的那一排。剩下的 3 颗挨着新来的 7 颗，还能再凑一个十。如果 7 颗从另一边接入呢？","cover":"8 + 2 凑成一颗星。剩下的三颗珠子挨着那七颗。","offline":"进度只保留在当前标签页。","script":"请启用 JavaScript 后再玩。","round":"第 {n} 题","brand":"在新标签页打开 EduGameHQ","hint":"用这组珠子再试一次。","beads":"珠子","advanced":"三珠挑战","practice":"自由玩","cap":"一次最多拨 3 颗珠子。","limit":"一次最多 3 颗！试试少拨几颗。","best":{"other":"# 步完美点亮双星！"},"target":{"other":"试试用 # 步点亮两颗星。"},"advancedHelp":"选 ≤3，一次最多拨三颗珠子。试试用最少的步数点亮两颗星。拨多了也算一次尝试。撤销不减次数，重试会从零开始计数。","modes":"可以在自由玩和三珠挑战之间切换。两个模式都会保留各自的盘面。"},"ru":{"title":"Счёты из ракушек и звёзд","language":"Язык","sound":"Звук","motion":"Меньше движения","help":"Как играть","close":"Закрыть","undo":"Отменить ход","retry":"Попробовать эту головоломку снова","next":"Следующая головоломка","add":"Выбрать на одну бусину больше","less":"Выбрать на одну бусину меньше","cancel":"Отмена","perfect":"Два отличных хода!","win":"Две звезды!","over":"Бусин слишком много! Попробуй взять меньше.","goal":"Собери по десять дважды","top":{"one":"В верхнем ряду # бусина.","few":"В верхнем ряду # бусины.","many":"В верхнем ряду # бусин.","other":"В верхнем ряду # бусины."},"mid":{"one":"В среднем ряду # бусина.","few":"В среднем ряду # бусины.","many":"В среднем ряду # бусин.","other":"В среднем ряду # бусины."},"bottom":{"one":"В нижнем ряду # бусина.","few":"В нижнем ряду # бусины.","many":"В нижнем ряду # бусин.","other":"В нижнем ряду # бусины."},"above":{"one":"Сверху добавится # бусина.","few":"Сверху добавятся # бусины.","many":"Сверху добавится # бусин.","other":"Сверху добавится # бусины."},"below":{"one":"Снизу добавится # бусина.","few":"Снизу добавятся # бусины.","many":"Снизу добавится # бусин.","other":"Снизу добавится # бусины."},"selected":{"one":"Выбрана # бусина.","few":"Выбраны # бусины.","many":"Выбрано # бусин.","other":"Выбрано # бусины."},"left":{"one":"Осталась # бусина.","few":"Остались # бусины.","many":"Осталось # бусин.","other":"Осталось # бусины."},"tries":{"one":"У тебя # попытка.","few":"У тебя # попытки.","many":"У тебя # попыток.","other":"У тебя # попытки."},"map":"Моя звёздная карта","spot":"Место для звезды {n}","stars":{"one":"Можно поставить # звезду.","few":"Можно поставить # звезды.","many":"Можно поставить # звёзд.","other":"Можно поставить # звезды."},"draw":"Нажми на пустое место, чтобы поставить звезду и соединить её с другими. Нажми на звезду, чтобы забрать её обратно.","pick":"Нажми на бусину, чтобы выбрать её и все бусины справа от неё. Нажми на соседний ряд или перетащи туда выбранные бусины.","rule":"Из десяти бусин получается звезда. Бусины, которые ждут своей очереди, появятся в ряду, отмеченном точками. Можно перенести всю цепочку бусин в пустой ряд, но перескакивать через этот ряд нельзя.","keys":"Нажимай ↑ и ↓, чтобы выбрать ряд. Пробелом бери или клади бусины, клавишами ← и → меняй их число, а клавишей Esc отменяй выбор.","challenge":"Сможешь собрать обе звезды за две попытки? Если бусин слишком много, попытка всё равно засчитывается. Отмена хода не меняет счётчик. Если начать головоломку заново, счётчик обнулится.","start":"Играть","copy":"Скопировать HTML","copied":"Скопировано!","embed":"Встроить эту игру","subject":"Математика и логика · Чувство числа и счёт","age":"5–8 лет · От детского сада до младших классов","genre":"Свободное творчество · Создавай созвездия","example":"Перенеси 2 бусины из 5 в ряд, где уже 8 бусин. Из 3 оставшихся и 7 новых рядом снова получится десять. А если 7 бусин появятся с другой стороны?","cover":"Из 8 + 2 получается одна звезда. Три бусины остаются рядом с семью.","offline":"Прогресс сохраняется только в этой вкладке.","script":"Включи JavaScript, чтобы играть.","round":"Головоломка {n}","brand":"Открыть EduGameHQ в новой вкладке","hint":"Попробуй ещё раз с теми же бусинами.","beads":"Бусины","advanced":"Задача на три бусины","practice":"Свободная игра","cap":"Передвигай не больше 3 бусин за ход.","limit":"Не больше 3 за ход! Возьми меньше бусин.","best":{"few":"Отлично, за # хода!","other":"Отлично, за # ходов!"},"target":{"few":"Попробуй собрать обе звезды за # хода.","other":"Попробуй собрать обе звезды за # ходов."},"advancedHelp":"Выбери ≤3, чтобы передвигать до трёх бусин за ход. Попробуй собрать обе звезды за как можно меньше ходов. Если бусин слишком много, попытка всё равно засчитывается. Отмена хода не меняет счётчик. Если начать головоломку заново, счётчик обнулится.","modes":"Переключайся между свободной игрой и задачей на три бусины. В каждом режиме головоломка останется такой, какой ты её оставил."},"he":{"title":"חשבוניית הצדפים והכוכבים","language":"שפה","sound":"צליל","motion":"פחות תנועה","help":"איך משחקים","close":"סגירה","undo":"ביטול מהלך","retry":"לנסות שוב את החידה","next":"החידה הבאה","add":"לבחור עוד חרוז","less":"לבחור חרוז אחד פחות","cancel":"ביטול","perfect":"שני מהלכים מושלמים!","win":"שני כוכבים!","over":"יש יותר מדי חרוזים! נסו קבוצה קטנה יותר.","goal":"צרו שתי קבוצות של עשרה","top":{"=1":"בשורה העליונה יש # חרוז.","other":"בשורה העליונה יש # חרוזים."},"mid":{"=1":"בשורה האמצעית יש # חרוז.","other":"בשורה האמצעית יש # חרוזים."},"bottom":{"=1":"בשורה התחתונה יש # חרוז.","other":"בשורה התחתונה יש # חרוזים."},"above":{"=1":"מלמעלה יצטרף # חרוז.","other":"מלמעלה יצטרפו # חרוזים."},"below":{"=1":"מלמטה יצטרף # חרוז.","other":"מלמטה יצטרפו # חרוזים."},"selected":{"=1":"בחרתם # חרוז.","other":"בחרתם # חרוזים."},"left":{"=1":"נשאר # חרוז.","other":"נשארו # חרוזים."},"tries":{"=1":"ניסיתם # פעם.","other":"ניסיתם # פעמים."},"map":"מפת הכוכבים שלי","spot":"מקום לכוכב {n}","stars":{"=1":"אפשר להניח # כוכב.","other":"אפשר להניח # כוכבים."},"draw":"לחצו על מקום ריק כדי להניח כוכב ולחבר אותו לכוכבים האחרים. לחצו על כוכב כדי לקחת אותו בחזרה.","pick":"לחצו על חרוז כדי לבחור אותו ואת כל החרוזים שמימינו. לחצו על השורה הסמוכה או גררו אליה את החרוזים שבחרתם.","rule":"עשרה חרוזים יוצרים כוכב. החרוזים שמחכים יצטרפו בשורה המנוקדת. אפשר להעביר שרשרת שלמה לשורה ריקה, אבל אי אפשר לדלג מעל השורה הריקה.","keys":"בחרו שורה בעזרת ↑ ו־↓. הרימו או הניחו חרוזים בעזרת מקש הרווח, שנו את הכמות בעזרת ← ו־→ ובטלו בעזרת Esc.","challenge":"האם תצליחו ליצור את שני הכוכבים בשני ניסיונות? גם העברה של יותר מדי חרוזים נחשבת לניסיון. ביטול מהלך לא משנה את הספירה. התחלה מחדש מאפסת אותה.","start":"לשחק","copy":"העתקת HTML","copied":"הועתק!","embed":"הטמעת המשחק","subject":"מתמטיקה והיגיון · הבנת מספרים וחשבון","age":"גילאי 5–8 · מגן הילדים ועד כיתות היסוד הראשונות","genre":"יצירה חופשית · בונים קבוצות כוכבים","example":"העבירו 2 מתוך 5 החרוזים לשורה שיש בה 8. שלושת החרוזים שנשארו לצד 7 החרוזים החדשים יכולים ליצור עוד קבוצה של עשרה. מה יקרה אם 7 החרוזים יגיעו מהצד השני?","cover":"8 + 2 יוצרים כוכב אחד. שלושה חרוזים נשארים ליד השבעה.","offline":"ההתקדמות נשמרת בלשונית הזאת בלבד.","script":"כדי לשחק, הפעילו JavaScript.","round":"חידה {n}","brand":"פתיחת EduGameHQ בלשונית חדשה","hint":"נסו שוב עם אותם חרוזים.","beads":"חרוזים","advanced":"אתגר שלושת החרוזים","practice":"משחק חופשי","cap":"העבירו עד 3 חרוזים בכל פעם.","limit":"עד 3 חרוזים בכל פעם! נסו קבוצה קטנה יותר.","best":{"other":"מושלם ב־# מהלכים!"},"target":{"other":"נסו ליצור את שני הכוכבים ב־# מהלכים."},"advancedHelp":"בחרו ≤3 כדי להעביר עד שלושה חרוזים בכל פעם. נסו ליצור את שני הכוכבים בכמה שפחות מהלכים. גם העברה של יותר מדי חרוזים נחשבת לניסיון. ביטול מהלך לא משנה את הספירה. התחלה מחדש מאפסת אותה.","modes":"עברו בין משחק חופשי לאתגר שלושת החרוזים. בכל מצב החידה נשארת כמו שהשארתם אותה."}}</script><script>
+"use strict";
+const words=JSON.parse(document.getElementById("dict").textContent);
+'use strict';
+// A position is three physical strings. The waiting string is present but locked.
+const Abacus = (() => {
+ const opening=[[8,5,2],[8,5,0],[8,4,0],[6,9,2],[7,8,2]];
+ const all=[];
+ for(let a=1;a<=9;a++) for(let b=11-a;b<=9;b++) for(const side of [0,2]) all.push([a,b,side]);
+ const series=[[2,9],[3,8],[3,9],[5,6],[7,8],[7,9]].flatMap(([outer,middle])=>[[outer,middle,2],[middle,outer,0]]);
+ function limitedDeal(seed,round){
+   const i=round-13,first=i<0;
+   const deck=(first?series:all).slice();
+   let x=(seed^Math.imul(first?1:2+Math.floor(i/72),0x9e3779b1))>>>0;
+   for(let j=deck.length-1;j>0;j--){
+     x=(Math.imul(x,1664525)+1013904223)>>>0;
+     const k=Math.floor(x/4294967296*(j+1));
+     [deck[j],deck[k]]=[deck[k],deck[j]];
+   }
+   return deck[first?round-1:i%72];
+ }
+ function deal(seed,round,limited=false){
+   if(limited)return limitedDeal(seed,round);
+   if(round<=5)return opening[round-1];
+   const i=round-6, deck=all.slice();
+   let x=(seed ^ Math.imul(1+Math.floor(i/72),2654435761))>>>0;
+   for(let j=71;j>0;j--){
+     x=(Math.imul(x,1664525)+1013904223)>>>0;
+     const k=Math.floor(x/4294967296*(j+1));
+     [deck[j],deck[k]]=[deck[k],deck[j]];
+   }
+   return deck[i%72];
+ }
+ function layout([a,b,side]){
+   const rows=['a'.repeat(a),'b'.repeat(b)];
+   rows.splice(side,0,'c'.repeat(20-a-b));
+   return {rows,wait:side,eq:[]};
+ }
+ // Compute par once from the initial board. Never consult a pending pick.
+ function par(initial){
+   const queue=[[initial,0]],seen=new Set();
+   for(const [board,d] of queue){
+     if(board.eq.length===2)return d;
+     const k=board.rows.map(x=>x.length).join('/')+'@'+board.wait;
+     if(seen.has(k))continue;
+     seen.add(k);
+     for(const [i,j] of [[0,1],[1,0],[1,2],[2,1]])for(let n=1;n<=3;n++){
+       const m=move(board,i,j,n,true);
+       if(m&&m.kind!=='over')queue.push([m.board,d+1]);
+     }
+   }
+   throw Error('No path');
+ }
+ function start(seed,round=1,limited=false){
+   const board=layout(deal(seed,round,limited));
+   return {seed,round,limited,board,goal:limited?par(board):2,tries:0,history:[],map:[],paused:null,picked:null};
+ }
+ function move(board,i,j,n,limited=false){
+   const {rows,wait,eq}=board;
+   if(![i,j,n].every(Number.isInteger)||!rows[i]||rows[j]==null||i===wait||j===wait||Math.abs(i-j)!==1||n<1||n>rows[i].length)return null;
+   const a=rows[j].length;
+   if((limited&&n>3)||a+n>10)return {kind:'over',board};
+   const next=rows.slice();
+   next[j]+=next[i].slice(-n);
+   next[i]=next[i].slice(0,-n);
+   if(a+n<10)return {kind:'slide',board:{rows:next,wait,eq}};
+   next[j]='';
+   return {kind:'star',board:{rows:next,wait:-1,eq:[...eq,{a,n,left:next[i].length,row:j}]}};
+ }
+ function play(s,from,to,n){
+   const result=move(s.board,from,to,n,s.limited);
+   if(!result)return 'ignore';
+   s.tries++;
+   if(result.kind!=='over'){
+     s.history.push([from,to,n]);
+     s.board=result.board;
+   }
+   return result.kind;
+ }
+ function replay(s){
+   let b=layout(deal(s.seed,s.round,s.limited));
+   for(const step of s.history){
+     if(!Array.isArray(step)||step.length!==3)throw Error('step');
+     const m=move(b,...step,s.limited);
+     if(!m||m.kind==='over')throw Error('move');
+     b=m.board;
+   }
+   return b;
+ }
+ function undo(s){
+   if(!s.history.length)return;
+   s.history.pop();
+   s.board=replay(s);
+ }
+ function retry(s){
+   s.history=[];
+   s.tries=0;
+   s.board=replay(s);
+ }
+ function next(s){
+   if(s.board.eq.length===2){s.round++; retry(s);s.goal=s.limited?par(s.board):2}
+ }
+ // A successful drop empties its destination only when the string made a star.
+ // History follows undo and storage replay; failed attempts have no entry.
+ function currentSplit(s){
+   const step=s.history.at(-1);
+   if(!step||s.board.eq.length!==1||s.board.rows[step[1]].length)return null;
+   return s.board.eq[0];
+ }
+ function snapshot(s){
+   const {round,tries,history,picked}=s;
+   return {round,tries,history,picked,stars:s.board.eq.length};
+ }
+ function switchMode(s){
+   const paused=snapshot(s),next=s.paused||{round:1,history:[],tries:0,picked:null};
+   const fresh=start(s.seed,next.round,!s.limited);
+   Object.assign(s,{limited:fresh.limited,goal:fresh.goal,round:next.round,history:next.history,tries:next.tries,picked:next.picked,paused});
+   s.board=replay(s);
+ }
+ function perfect(s){return s.tries===s.goal&&s.board.eq.length===2}
+ function credit(s){return 2*(s.round-1)+s.board.eq.length+(s.paused?2*(s.paused.round-1)+s.paused.stars:0)}
+ function visible(s){return s.map.slice(0,credit(s))}
+ function toggle(s,p){
+   if(!Number.isInteger(p)||p<0||p>=30)return;
+   const placed=visible(s),i=placed.indexOf(p);
+   if(i!==-1)placed.splice(i,1);
+   else if(credit(s)>placed.length)placed.push(p);
+   else return;
+   s.map=placed;
+ }
+ return {par,switchMode,series,currentSplit,opening,all,deal,layout,start,move,play,replay,undo,retry,next,perfect,credit,visible,toggle};
+})();
+if(typeof module==='object')module.exports=Abacus;
+
+const Vault=(()=>{
+ const key='ehq.star-shell-abacus.r1.3';
+ const framed=window.top!==window;
+ let available=!framed;
+ function verifyRun(s){
+   if(![s.round,s.tries].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=4294967295)||s.round<1||
+     !Array.isArray(s.history)||s.tries<s.history.length)throw Error('run');
+   const board=Abacus.replay(s),p=s.picked;
+   if(p!==null&&(!Number.isInteger(p.i)||!Number.isInteger(p.n)||p.i===board.wait||
+      !board.rows[p.i]||p.n<1||p.n>board.rows[p.i].length))throw Error('selection');
+   return board;
+ }
+ function read(){
+   let data;
+   try{if(available)data=localStorage.getItem(key)}catch{available=false}
+   try{
+     const s=JSON.parse(data);
+     if(s?.v!==1||![s.seed,s.round,s.tries].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=4294967295)||
+       typeof s.challenge!=='boolean'||s.round===0||!Array.isArray(s.history)||s.tries<s.history.length||!Array.isArray(s.map)||s.map.length>30||
+       !s.map.every(p=>Number.isInteger(p)&&p>=0&&p<30)||new Set(s.map).size!==s.map.length||
+       typeof s.sound!=='boolean'||typeof s.motion!=='boolean'||!Object.hasOwn(words,s.lang))throw Error();
+     if(typeof s.limited!=='boolean')throw Error();
+     const board=verifyRun(s);
+     if(s.paused!==null){
+       const other=verifyRun({...s.paused,seed:s.seed,limited:!s.limited});
+       if(other.eq.length!==s.paused.stars)throw Error();
+     }
+     s.goal=Abacus.start(s.seed,s.round,s.limited).goal;
+     if(JSON.stringify(board)!==JSON.stringify(s.board)||s.map.length>2*(s.round+(s.paused?.round||0)))throw Error();
+     return {...s,board};
+   }catch{
+     return {...Abacus.start(Math.floor(Math.random()*4294967296)),v:1,challenge:false,sound:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches};
+   }
+ }
+ function save(s){
+   try{if(available)localStorage.setItem(key,JSON.stringify(s))}catch{available=false}
+   return available;
+ }
+ return {read,save,framed};
+})();
+
+const codes=Object.keys(words);
+const names=['English','Español','Português (Brasil)','Français','Deutsch','日本語','한국어','العربية','हिन्दी','简体中文','Русский','עברית'];
+function matchCode(code){
+ const base=String(code).toLowerCase().split(/[-_]/)[0];
+ return codes.find(l=>l.toLowerCase().split('-')[0]===base);
+}
+// If the host disallows query replacement, keep a same-document hash
+// override bound to the incoming language. Never navigate to reload the game.
+const suffix=/#?&ehqLang=([a-zA-Z-]*)\.([a-zA-Z-]+)$/;
+function initial(saved){
+ const url=new URL(location.href),query=matchCode(url.searchParams.get('lang'));
+ const m=url.hash.match(suffix);
+ if(m&&m[1]===(query||'')&&codes.includes(m[2])&&(!query||performance.getEntriesByType('navigation')[0]?.type==='reload'))return m[2];
+ return query||matchCode(saved)||matchCode(navigator.language)||'en';
+}
+function setLanguageURL(lang){
+ const current=new URL(location.href),next=new URL(current);
+ next.searchParams.set('lang',lang);
+ next.hash=current.hash.replace(suffix,'');
+ try{history.replaceState(history.state,'',next.href);return}catch{}
+ const from=matchCode(current.searchParams.get('lang'))||'';
+ current.hash=next.hash+'&ehqLang='+from+'.'+lang;
+ try{history.replaceState(history.state,'',current.href)}catch{
+   try{location.replace(current.hash)}catch{}
+ }
+}
+const urlFor=lang=>'https://www.edugamehq.com/'+(lang==='en'?'':lang.toLowerCase()+'/')+'games/star-shell-abacus/';
+const by=id=>document.getElementById(id);
+function labels(lang){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=['he','ar'].includes(lang)?'rtl':'ltr';
+ const select=by('language');
+ if(!select.options.length) codes.forEach((l,i)=>select.add(new Option(names[i],l)));
+ select.value=lang;
+ const rules=new Intl.PluralRules(lang),format=new Intl.NumberFormat(lang);
+ const t=(k,n)=>{
+   const v=words[lang][k];
+   return typeof v==='string'?v.replace('{n}',()=>format.format(n)):(v['='+n]||v[rules.select(n)]||v.other).replace('#',()=>format.format(n));
+ };
+ document.title=t('title');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t).replaceAll('≤3','\u2066≤3\u2069'));
+ document.querySelectorAll('[data-label]').forEach(e=>{
+   e.title=t(e.dataset.label);
+   e.setAttribute('aria-label',e.title);
+ });
+ return t;
+}
+
+const A=Abacus,s=Vault.read(),rails=[...document.querySelectorAll('.rail')];
+s.lang=initial(s.lang);
+let t,selection=s.picked,error=false,teach=!s.limited&&!s.picked&&s.round===1&&!s.tries,drag=null;
+const paths={
+ language:'M3 12h18M12 3a9 9 0 1 0 .001 0M12 3q-8 9 0 18q8-9 0-18',
+ undo:'M9 5L3 11l6 6M4 11h11q6 0 6 8',
+ retry:'M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7',
+ next:'M4 12h16M13 5l7 7-7 7',
+ map:'M5 5l10 4 4-5M15 9l3 10-12-3M5 5h.1M6 16h.1M18 19h.1M19 4h.1',
+ sound:'M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 6q5 6 0 12',
+ mute:'M3 9h4l5-5v16l-5-5H3zM16 10l5 5M16 15l5-5',
+ tap:'M8 14V4c0-3 4-3 4 0v5q2-2 3 0q2-1 3 1q4 0 3 5l-2 7H9l-6-8q-1-4 5 0Z'
+};
+function icon(k){
+ const dots=k==='map'?[[5,5],[15,9],[19,4],[18,19],[6,16]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.5" fill="currentColor"/>').join(''):'';
+ return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'" fill="'+(k==='tap'?'currentColor':'none')+'" stroke="'+(k==='tap'?'#14254e':'currentColor')+'" stroke-width="'+(k==='tap'?1.4:2)+'" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'</svg>';
+}
+const star='<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#star"/></svg>';
+function bead(color){
+ return '<svg class="bead '+color+'" viewBox="0 0 64 64" aria-hidden="true"><use href="#shell"/></svg>';
+}
+function scene(){
+ let seed=123;
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ let dots='',waves='';
+ for(let i=0;i<220;i++){
+   const x=rand()*1440,y=rand()*460;
+   dots+=i%8?'<circle cx="'+x+'" cy="'+y+'" r="'+(rand()*1.9)+'" fill="#fff6e3" opacity=".75"/>':'<use href="#spark" transform="translate('+x+' '+y+') scale('+(rand()+.24)+')"/>';
+   waves+='<rect x="'+rand()*1440+'" y="'+(590+rand()*310)+'" width="'+(rand()*75+4)+'" height="'+(rand()*4+1)+'" rx="2" opacity="'+(rand()*.43)+'" fill="#b7fff6"/>';
+ }
+ by('dust').innerHTML=dots;by('glints').innerHTML=waves;
+ document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
+ by('twins').innerHTML=star+star;
+ for(const rail of rails)rail.innerHTML='<span class="slot" aria-hidden="true"></span>'.repeat(10);
+ for(let p=0;p<30;p++){
+   const btn=document.createElement('button');
+   btn.onclick=()=>{A.toggle(s,p);save();mapView();tone([523,659,784,988,1175][p%5])};
+   by('plot').append(btn);
+ }
+}
+function constellation(){
+ const placed=A.visible(s);
+ const points=placed.map(p=>(p%6*100+50)+','+(Math.floor(p/6)*100+50));
+ by('sketch').innerHTML='<svg viewBox="0 0 600 500" aria-hidden="true"><polyline points="'+points.join(' ')+'" fill="none" stroke="#fff3af" stroke-width="4"/>'+points.map(p=>'<g transform="translate('+p+')"><use href="#star" x="-30" y="-30" width="60" height="60"/></g>').join('')+'</svg>';
+}
+function mapView(){
+ constellation();
+ const placed=A.visible(s),free=Math.min(A.credit(s),30)-placed.length;
+ by('bank').textContent=free;
+ by('available').textContent=t('stars',free);
+ by('line').setAttribute('points',placed.map(p=>(p%6*100+50)+','+(Math.floor(p/6)*100+50)).join(' '));
+ by('plot').querySelectorAll('button').forEach((e,p)=>{
+   e.setAttribute('aria-label',t('spot',p+1));
+   e.setAttribute('aria-pressed',placed.includes(p));
+   e.innerHTML=placed.includes(p)?star:'';
+ });
+}
+function save(){s.picked=selection;by('offline').hidden=Vault.save(s)}
+function localize(){
+ t=labels(s.lang);
+ by('brand').href=urlFor(s.lang);
+ mapView();
+}
+function rowText(i){
+ return t(i===s.board.wait?(i?'below':'above'):['top','mid','bottom'][i],s.board.rows[i].length);
+}
+const count=i=>s.board.rows[i].length;
+const target=i=>selection&&Math.abs(selection.i-i)===1&&s.board.wait!==i;
+const finished=()=>s.board.eq.length===2;
+const eqText=e=>e.a+' + '+e.n+' = 10';
+function render(){
+ const {wait,eq,rows}=s.board, done=finished();
+ document.body.classList.toggle('reduce',s.motion);
+ by('motion').setAttribute('aria-pressed',s.motion);
+ by('sound').setAttribute('aria-pressed',s.sound);
+ by('sound').innerHTML=icon(s.sound?'sound':'mute');
+ by('round').textContent=s.round;
+ by('round').setAttribute('aria-label',t('round',s.round));
+ const goal=s.limited?t('target',s.goal):t('challenge');
+ by('mode').setAttribute('aria-pressed',s.limited);
+ by('mode').setAttribute('aria-label',t('advanced')+' '+t('cap')+' '+t('modes'));
+ by('mode').title=t('modes');
+ by('swap').textContent=t(s.limited?'practice':'advanced');
+ document.querySelector('h1').textContent=t(s.limited?'advanced':'title');
+ by('challenge').hidden=s.limited;
+ by('tries').querySelector('b').textContent=s.tries+((s.limited||s.challenge)?'/'+s.goal:'');
+ by('tries').setAttribute('aria-pressed',s.limited||s.challenge);
+ by('tries').title=goal;
+ by('challenge').setAttribute('aria-pressed',!!s.challenge);
+ by('tries').setAttribute('aria-label',t('tries',s.tries)+' '+goal);
+ constellation();
+ by('score').classList.toggle('full',done);
+ by('coins').innerHTML=[0,1].map(i=>eq[i]?star+'<bdi dir="ltr">'+eqText(eq[i])+'</bdi>':star.replace('<svg','<svg class="dim"')).join('');
+ by('undo').setAttribute('aria-disabled',!s.history.length);
+ const demo=teach&&!s.challenge&&!s.limited;
+ by('lesson').hidden=!demo;
+ by('temporary').hidden=!Vault.framed;
+ rails.forEach((r,i)=>{
+   const chosen=selection?.i===i,possible=target(i);
+   r.className='rail'+(i===wait?' wait':'')+(possible?' target':'');
+   r.setAttribute('aria-label',rowText(i)+(chosen?' '+t('selected',selection.n):''));
+   r.setAttribute('aria-pressed',chosen);
+   r.setAttribute('aria-disabled',i===wait||done||(!count(i)&&!possible));
+   [...r.children].forEach((slot,j)=>{
+     const c=rows[i][j]||'';
+     if(slot.dataset.color!==c){
+       slot.dataset.color=c;
+       slot.innerHTML=c?bead(c):'';
+     }
+     slot.className='slot'+(chosen&&j>=count(i)-selection.n&&c?' lift':'')+
+      (demo&&i===1&&(j===3||j===4)?' show':'');
+   });
+ });
+ by('adjust').hidden=!selection;
+ by('note').hidden=!!selection||done;
+ const e=A.currentSplit(s);
+ by('note').textContent=error?t(error):e?t('left',e.left):t(s.limited?'cap':'goal');
+ if(error){
+   const stop=document.createElement('span');
+   stop.className='stop';stop.setAttribute('aria-hidden','true');stop.textContent='×';
+   by('note').prepend(stop);
+ }else if(e){
+   const split=document.createElement('bdi');
+   split.dir='ltr';split.textContent=(e.n+e.left)+' = '+e.n+' + '+e.left;
+   by('note').prepend(split);
+ }
+ if(selection){
+   by('amount').textContent=selection.n;
+   by('less').setAttribute('aria-disabled',selection.n===1);
+   by('add').setAttribute('aria-disabled',selection.n===count(selection.i));
+ }
+ by('won').hidden=by('next').hidden=!done;
+ by('result').textContent=t(A.perfect(s)?(s.limited?'best':'perfect'):'win',s.goal);
+ by('announce').textContent=[error?t(error):'',s.limited?t('cap')+' '+goal:'',selection?t('selected',selection.n):'',...rails.map((_,i)=>rowText(i)),
+   ...eq.map(sum=>'\u2066'+eqText(sum)+'\u2069'),e?t('left',e.left):'',t('tries',s.tries),done?by('result').textContent:''].join(' ');
+ by('bank').textContent=Math.min(A.credit(s),30)-A.visible(s).length;
+}
+let ctx;
+function tone(hz,delay=0){
+ if(!s.sound||document.hidden||!window.AudioContext)return;
+ try{
+   ctx??=new AudioContext();
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),when=ctx.currentTime+delay;
+   osc.frequency.value=hz;
+   gain.gain.setValueAtTime(.001,when);
+   gain.gain.exponentialRampToValueAtTime(.085,when+.014);
+   gain.gain.exponentialRampToValueAtTime(.001,when+.38);
+   osc.connect(gain).connect(ctx.destination);osc.start(when);osc.stop(when+.39);
+ }catch{}
+}
+function clearFx(){
+ document.querySelectorAll('.flight').forEach(e=>e.remove());
+ for(const a of document.getAnimations())if(a.effect?.target?.closest('#board,#coins'))a.cancel();
+}
+function effect(kind,prev,i,j,n,held){
+ if(kind==='over'){tone(221);tone(165,.08)}else if(kind==='star'){[523,659,784,1047].forEach((f,k)=>tone(f,k*.085))}else tone(440);
+ if(s.motion)return;
+ const origin=prev.rows[i],base=prev.rows[j].length;
+ const at=(r,k)=>rails[r].children[k].getBoundingClientRect();
+ const rect=rails[j].getBoundingClientRect();
+ // Reject the actual group together, without duplicate pearls under a moving copy.
+ if(kind==='over'){
+   for(let k=0;k<n;k++){
+     const slot=rails[i].children[origin.length-n+k],el=slot.querySelector('.bead');
+     const home=el.getBoundingClientRect(),hand=held?.[k];
+     const peak=hand?'translate('+(hand.left-home.left)+'px,'+(hand.top-home.top)+'px)':
+       'translateY('+(rect.top-slot.getBoundingClientRect().top)*.68+'px)';
+     const frames=hand?[{transform:peak},{transform:'scale(1.06)',offset:.8},{transform:'none'}]:
+       [{transform:'none'},{transform:peak,offset:.42},{transform:'none'}];
+     el.animate(frames,{duration:340,easing:'ease-out'});
+   }
+   return;
+ }
+ function fly(color,from,to,delay,merge,hand){
+   const el=document.createElement('div');
+   el.className='flight';el.innerHTML=bead(color);document.body.append(el);
+   const x=from.left,y=from.top+(from.height-from.width)/2;
+   Object.assign(el.style,{position:'fixed',pointerEvents:'none',left:x+'px',top:y+'px',width:from.width+'px',zIndex:8});
+   const end='translate('+(to.left-x)+'px,'+(to.top-from.top)+'px)';
+   const inHand=hand?'translate('+(hand.left-x)+'px,'+(hand.top-y)+'px)':'none';
+   const frames=[{transform:inHand},{transform:end+' scale(1.15)',offset:.44,filter:'brightness(1.4)'},{transform:end,offset:.62},
+     {transform:merge?'translate('+(rect.left+rect.width/2-x-from.width/2)+'px,'+(rect.top-from.top)+'px) scale(.1)':end,opacity:0}];
+   el.animate(frames,{duration:kind==='star'?490:330,delay,fill:'both',easing:'ease-out'}).onfinish=()=>el.remove();
+ }
+ for(let k=0;k<n;k++){
+   const start=at(i,origin.length-n+k);
+   fly(origin[origin.length-n+k],start,at(j,base+k),k*14,kind==='star',held?.[k]);
+ }
+ if(kind==='star'){
+   // Illuminate the landing sockets in sequence before the beads converge.
+   for(let k=base;k<10;k++)rails[j].children[k].animate([{filter:'brightness(1)'},{filter:'brightness(4)'},{filter:'brightness(1)'}],{duration:260,delay:130+18*(k-base)});
+   for(let k=0;k<base;k++)fly(prev.rows[j][k],at(j,k),at(j,k),0,true);
+   if(prev.wait!==-1)rails[prev.wait].animate([{transform:'translateY('+(prev.wait?18:-18)+'px)',opacity:.45},{transform:'none'}],350);
+   rails[i].querySelectorAll('.bead').forEach(e=>e.animate([{transform:'scale(1)'},{transform:'scale(1.18)',filter:'brightness(1.5)'},{transform:'scale(1)'}],450));
+   const token=document.createElement('div');
+   token.className='flight';token.innerHTML=star;
+   const dest=by('coins').querySelectorAll('svg')[s.board.eq.length-1].getBoundingClientRect();
+   Object.assign(token.style,{position:'fixed',pointerEvents:'none',left:(rect.left+rect.width/2-30)+'px',top:(rect.top+rect.height/2-30)+'px',width:'60px',zIndex:9});
+   document.body.append(token);
+   token.animate([{transform:'scale(.15)',opacity:0},{transform:'scale(1.3)',opacity:1,offset:.36},{transform:'translate('+(dest.x+dest.width/2-rect.x-rect.width/2)+'px,'+(dest.y+dest.height/2-rect.y-rect.height/2)+'px) scale(.65)',opacity:.1}],{duration:430,delay:340,fill:'both',easing:'ease-out'}).onfinish=()=>token.remove();
+   by('coins').querySelectorAll('svg')[s.board.eq.length-1].animate([{transform:'translateY(55px) scale(.2)'},{transform:'scale(1.45)'},{transform:'none'}],{duration:240,delay:630,fill:'backwards'});
+   if(finished())by('won').animate([{opacity:0},{opacity:1}],{duration:320,delay:300,fill:'backwards'});
+ }
+}
+
+// Pointer handling finishes on up. Chromium can subsequently send a touch
+// click with detail 0. Correlate that click with its own pointer, not a timer.
+let release=null;
+document.addEventListener('pointerdown',()=>{release=null},true);
+document.addEventListener('pointerup',e=>{
+ const rail=e.target.closest('.rail');
+ release=rail?{rail,id:e.pointerId,type:e.pointerType,x:e.clientX,y:e.clientY}:null;
+},true);
+function followsPointer(e){
+ const up=release;
+ release=null;
+ if(!up||up.rail!==e.currentTarget)return false;
+ if(e.pointerType)return e.pointerType===up.type&&e.pointerId===up.id;
+ // Some browsers expose only MouseEvent for the compatibility event.
+ return up.type==='touch'&&e.sourceCapabilities?.firesTouchEvents===true&&
+   Math.abs(e.clientX-up.x)<=1&&Math.abs(e.clientY-up.y)<=1;
+}
+function resetPick(){
+ drag=null;selection=null;error=false;teach=false;
+ clearFx();
+}
+function pick(i,n){
+ clearFx();teach=false;error=false;
+ selection={i,n:Math.min(count(i),Math.max(1,n))};
+ if(!drag)save();render();tone(320+30*selection.n);
+}
+function adjust(d){
+ if(selection)pick(selection.i,selection.n+d);
+}
+function submit(j,held){
+ if(!target(j))return;
+ const {i,n}=selection,prev=s.board;
+ resetPick();
+ const kind=A.play(s,i,j,n);
+ error=kind==='over'?(s.limited&&n>3?'limit':'over'):false;
+ save();render();effect(kind,prev,i,j,n,held);
+ if(finished())by('next').focus({preventScroll:true});
+ else rails[j].focus({preventScroll:true});
+}
+function atX(r,x){
+ return [...r.children].reduce((best,e,k)=>{
+   const b=e.getBoundingClientRect();
+   const d=Math.abs(x-b.left-b.width/2);
+   return d<best.d?{d,k}:best;
+ },{d:Infinity}).k;
+}
+function atXY(x,y){
+ return rails.findIndex(r=>{
+   const b=r.getBoundingClientRect();
+   return x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom;
+ });
+}
+function follow(x,y){
+ if(s.motion)return;
+ const {i,n}=selection;
+ const b=rails[i].children[count(i)-n].getBoundingClientRect();
+ const dx=Math.max(-b.left,Math.min(innerWidth-b.left-b.width*n,x-b.left-b.width/2));
+ const dy=y-b.top-b.height/2;
+ rails[i].style.zIndex=3;
+ rails[i].querySelectorAll('.lift .bead').forEach(e=>e.style.transform='translate('+dx+'px,'+dy+'px) scale(1.06)');
+}
+function settle(){
+ rails.forEach(r=>{
+   r.classList.remove('hover');r.style.zIndex='';
+   r.querySelectorAll('.bead').forEach(e=>e.style.transform='');
+ });
+}
+function abort(){
+ if(drag){selection=drag.before;drag=null;settle();render()}
+}
+function activate(i){
+ if(finished()||s.board.wait===i)return;
+ if(target(i))submit(i);
+ else if(selection?.i===i){resetPick();save();render()}
+ else if(count(i)&&!selection)pick(i,1);
+}
+rails.forEach((r,i)=>{
+ r.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||drag||finished()||i===s.board.wait||document.hidden)return;
+   const dropping=!!target(i);
+   const k=atX(r,e.clientX);
+   if(!dropping&&(selection&&selection.i!==i||k>=count(i)))return;
+   e.preventDefault();
+   r.focus({preventScroll:true});
+   r.setPointerCapture(e.pointerId);
+   drag={id:e.pointerId,i,before:selection,dropping,x:e.clientX,y:e.clientY};
+   if(!dropping)pick(i,count(i)-k);
+   else r.classList.add('hover');
+ };
+ r.onpointermove=e=>{
+   if(!drag||e.pointerId!==drag.id||drag.dropping)return;
+   const j=atXY(e.clientX,e.clientY);
+   // A shallow horizontal sweep edits the cut. A cross-row gesture carries
+   // the most recent intentional cut, even while still over the source.
+   const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);
+   const horizontalBand=Math.min(5,dx*.13);
+   if(j!==i||dy>Math.max(4,horizontalBand))drag.moving=true;
+   if(drag.moving){
+     follow(e.clientX,e.clientY);
+   }else if(dy<=horizontalBand&&dx>7){
+     const n=count(i)-atX(r,e.clientX);
+     if(n>0&&n!==selection.n)pick(i,n);
+   }
+   rails.forEach((rail,k)=>rail.classList.toggle('hover',k===j&&!!target(k)));
+ };
+ r.onpointerup=e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   const j=atXY(e.clientX,e.clientY);
+   if(j<0||drag.dropping&&j!==i||j!==i&&!target(j)){abort();return}
+   const held=drag.moving&&!s.motion?[...r.querySelectorAll('.lift .bead')].map(el=>el.getBoundingClientRect()):null;
+   settle();drag=null;
+   if(target(j))submit(j,held);else save();
+ };
+ r.onpointercancel=r.onlostpointercapture=e=>{if(drag?.id===e.pointerId)abort()};
+ r.onclick=e=>{if(!followsPointer(e)&&e.detail===0&&!drag)activate(i)};
+ r.onkeydown=e=>{
+   if(drag)return;
+   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter'].includes(e.key))e.preventDefault();
+   if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+     const j=i+(e.key==='ArrowDown'?1:-1);
+     if(rails[j])rails[j].focus();
+   }
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+     if(selection)adjust(e.key==='ArrowLeft'?-1:1);
+     else if(count(i)&&i!==s.board.wait)pick(i,1);
+   }
+   if(!e.repeat&&(e.key===' '||e.key==='Enter'))activate(i);
+ };
+});
+function change(action){
+ if(drag)return;
+ resetPick();action(s);save();render();
+ rails[1].focus({preventScroll:true});
+}
+by('next').onclick=()=>change(A.next);
+by('retry').onclick=()=>change(A.retry);
+by('undo').onclick=()=>{if(s.history.length)change(A.undo)};
+by('add').onclick=()=>adjust(1);
+by('less').onclick=()=>adjust(-1);
+by('cancel').onclick=()=>change(()=>{});
+by('mode').onclick=by('swap').onclick=()=>{
+ abort();s.picked=selection;resetPick();A.switchMode(s);selection=s.picked;
+ if(by('guide').open)by('guide').close();
+ save();render();by('mode').focus({preventScroll:true});
+};
+by('challenge').onclick=by('tries').onclick=()=>{abort();if(s.limited){by('guide').showModal();return}s.challenge=!s.challenge;save();render()};
+by('help').onclick=()=>{abort();by('guide').showModal()};
+by('map').onclick=()=>{abort();mapView();by('chart').showModal()};
+document.querySelectorAll('.close').forEach(e=>e.onclick=()=>e.closest('dialog').close());
+by('language').onchange=e=>{
+ abort();s.lang=e.target.value;setLanguageURL(s.lang);
+ localize();save();render();
+};
+by('sound').onclick=()=>{
+ s.sound=!s.sound;
+ if(!s.sound){ctx?.close().catch(()=>{});ctx=null}
+ else tone(660);
+ save();render();
+};
+by('motion').onclick=()=>{s.motion=!s.motion;clearFx();save();render()};
+document.addEventListener('keydown',e=>{
+ if(e.repeat&&(e.key===' '||e.key==='Enter'))e.preventDefault();
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&selection){abort();change(()=>{})}
+});
+function pause(){
+ release=null;abort();clearFx();ctx?.close().catch(()=>{});ctx=null;
+}
+window.addEventListener('blur',pause);
+window.addEventListener('pagehide',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('resize',abort);
+scene();localize();save();render();
+document.documentElement.dataset.ready='1';
+performance.mark('playable');
+</script></body></html>
