@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><title>Lost and Found Desk</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#20374a;--cream:#fff4d7;--gold:#ffcd56;color:var(--ink);font:700 16px/1.3 ui-rounded,"Avenir Next","Trebuchet MS","PingFang SC",sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:#96d2cd}
+.scene{position:fixed;inset:0;z-index:-1}
+button,select,summary,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select{border-radius:14px;border:3px solid var(--ink);min-width:44px;min-height:44px;background:var(--cream);box-shadow:0 4px var(--ink),inset 0 -4px #8a501e35,inset 0 3px #ffffff82;padding:7px 12px;line-height:1.2}
+button{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;user-select:none}
+button>*{pointer-events:none}
+button:disabled{background:#c0c9bc;color:#52636a;cursor:default;box-shadow:0 2px var(--ink)}
+button:active:enabled{box-shadow:inset 0 4px #20374a35}
+@media(hover:hover){button:enabled:hover,select:hover{filter:brightness(1.09)}}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 8px #b72662!important;z-index:4}
+a{display:inline-flex;align-items:center;min-height:44px}
+dialog{border:4px solid var(--ink);border-radius:22px;background:var(--cream);color:var(--ink);width:min(500px,95%);padding:24px}
+dialog::backdrop{background:#132a41aa}
+dialog p{font-weight:500;line-height:1.5}
+dialog button{background:var(--gold)}
+[hidden]{display:none!important}
+body{min-height:100svh;display:grid;place-items:center;padding:12px 6px 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main{width:min(850px,100%);min-width:0;background:#408e8c;border:5px solid var(--ink);border-radius:32px;padding:0 18px 20px;box-shadow:inset 0 0 0 5px #64b8a5,0 9px #235163,0 14px var(--ink),0 24px 30px #17273877}
+header,#actions,#switches,.next{display:flex;align-items:center;gap:12px;justify-content:center}
+header{margin:0 -18px;padding:8px 14px;background:#204157;color:var(--cream);border-radius:25px 25px 0 0;border-bottom:5px solid #ffc969}
+h1{font-size:clamp(18px,2.5vw,27px);text-align:center;margin:0;flex:1}
+#brand{font-size:15px;color:#ffdb80;text-decoration:none}
+header button,select{padding:4px 7px;color:var(--ink);font-size:14px;border-width:2px}
+select{width:118px}
+.icon{width:25px;flex:none}
+#memory{color:white;text-align:center;font-size:14px;background:#214257;padding:4px}
+#customer{display:flex;align-items:center;justify-content:center;gap:7%;direction:ltr;overflow:clip;overflow-clip-margin:7px;margin:12px auto}
+#guest{align-self:end}
+.cat{display:block;width:clamp(86px,17vw,138px)}
+#ticket{background:var(--cream);border:3px solid var(--ink);padding:9px 19px;border-radius:10px;box-shadow:0 5px #215461;position:relative;min-width:43%}
+#ticket:before,#ticket:after{content:'';position:absolute;top:45%;height:14px;width:8px;border:2px solid var(--ink);background:#408e8c}
+#ticket:before{left:-3px;border-radius:0 9px 9px 0;border-left:0}
+#ticket:after{right:-3px;border-radius:9px 0 0 9px;border-right:0}
+#ticket>div,#ticket section{display:flex;align-items:center;justify-content:space-around;gap:10px}
+#ticket>div{font-size:15px;border-bottom:2px dashed #b99469;padding-bottom:5px;text-align:center}
+#ticket strong{color:#a43e2e}
+#ticket section{padding-top:7px}
+#ticket b{display:grid;place-items:center;width:64px;aspect-ratio:1;border:3px dashed #d3b687;border-radius:50%;font-size:26px;color:#967048}
+#ticket .sealed{border:3px double #24534d;background:white;transform:rotate(-8deg)}
+#ticket .active{box-shadow:0 0 0 4px #ffbf36}
+.sealed svg{width:80%}
+#stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;direction:ltr;max-width:620px;margin:auto}
+#stamps button{position:relative;flex-direction:column;gap:3px;background:#ffe19b;font-size:17px;min-width:0;padding:5px}
+#stamps button[aria-pressed=true]{background:#ffbc44;box-shadow:0 4px var(--ink),inset 0 0 0 3px #fffae1}
+#stamps button:disabled{background:#bacebe}
+#stamps svg{width:40px}
+#stamps span:first-child{display:flex;gap:8px}
+.hand{position:absolute;right:3%;bottom:-13px;z-index:2;transform:rotate(-24deg);animation:tap 1s ease-in-out 4}
+@keyframes tap{50%{transform:translateY(-10px) rotate(-24deg)}}
+.quiet .hand{animation:none}
+#feedback{margin:13px 0 8px;background:#1c4153;color:#fff7da;text-align:center;font-size:19px;display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:48px;padding:4px 9px;gap:8px}
+#feedback.alert{background:#853c37}
+#feedback b{display:flex;gap:3px;align-items:center}
+#feedback .icon{width:31px;background:var(--cream);border-radius:50%}
+#deck{direction:ltr;display:grid;gap:9px;min-height:264px}
+.belt{display:flex;justify-content:center;align-items:center;position:relative;isolation:isolate;border:4px solid var(--ink);border-radius:20px;background:#addccc;box-shadow:inset 0 6px #29697544,0 3px #183851;gap:4%;padding:0 6%;min-width:0}
+.belt:before{content:'';position:absolute;bottom:4px;left:1%;right:1%;height:32%;background:repeating-linear-gradient(100deg,#3d5667 0 20px,#294458 21px 24px);border:3px solid var(--ink);border-bottom:8px solid #1f394c;z-index:-1;border-radius:24px}
+.belt b,.belt i{position:absolute;left:2%;display:grid;place-items:center;background:#fff6d5;border-radius:11px;border:3px solid var(--ink);width:9%;max-width:62px;aspect-ratio:1}
+.belt b svg{width:82%}
+.belt i{left:auto;right:3%;width:7%;max-width:40px;border-radius:50%;font-size:25px;font-style:normal}
+.belt[aria-pressed=true]{background:#ffe59b;box-shadow:inset 0 0 0 5px #ec9137}
+[aria-pressed=true] i{background:var(--gold)}
+.belt.wrong{box-shadow:inset 0 0 0 5px #bb4f36}
+[data-piece],.unsorted button{display:block;width:min(24%,125px);min-width:0}
+.bag{width:100%;display:block}
+.unsorted button{padding:0;border:none;background:none;box-shadow:none;width:min(23%,164px)}
+.unsorted [data-piece]{width:100%}
+.unsorted{gap:3%;padding:0 3%}
+.unsorted:before{bottom:10%}
+#actions{margin-top:15px;direction:ltr}
+#actions button,.next button{min-height:56px;font-size:18px}
+[data-action=shelve],[data-action=free]{background:var(--gold)}
+#actions button:not(:first-child){width:32%}
+#actions button.go{background:#79f1b3}
+.ghost{position:fixed;pointer-events:none;z-index:8}
+.won{overflow:hidden;place-items:center;color:white;text-align:center;font-size:21px;padding:6px}
+.receipt,.recent{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.receipt .icon{width:44px}
+.recent strong{padding:5px;border-radius:6px;border:2px dashed #a5783b;font-size:14px}
+.leaving{display:flex;align-items:end;justify-content:center;position:relative}
+.leaving [data-piece]{width:72%;position:absolute;left:-43%;transform:rotate(-12deg)}
+.next button{min-width:120px}
+form{float:inline-end}
+#switches{flex-wrap:wrap}
+@media(max-width:600px),(max-height:750px){
+ body{padding:4px 3px 18px}
+ main{border-width:3px;border-radius:18px;padding:0 6px 11px;box-shadow:inset 0 0 0 2px #64b8a5,0 6px #235163,0 9px var(--ink)}
+ header{margin:0 -6px;gap:6px;padding:3px 6px;border-radius:14px 14px 0 0;border-width:3px}
+ #customer{margin:6px auto;gap:3%}
+ #ticket{padding:4px 11px;max-width:72%}
+ #ticket>div{font-size:13px;padding-bottom:2px;gap:4px}
+ #ticket section{padding-top:4px}
+ #ticket b{width:clamp(40px,13vw,50px);font-size:19px}
+ .cat{width:clamp(69px,22vw,95px)}
+ #stamps{gap:5px}
+ #stamps button{font-size:14px;font-weight:700;padding:4px 1px;gap:1px}
+ #stamps span:first-child{gap:4px}
+ #stamps svg{width:clamp(27px,9vw,34px)}
+ #feedback{font-size:14px;min-height:43px;margin:10px 0 6px;line-height:1.15}
+ #feedback .icon{width:24px}
+ #deck{gap:6px;min-height:clamp(174px,53vw,240px)}
+ .belt{gap:1%;border-radius:15px;border-width:3px;padding:0 11%}
+ .belt b,.belt i{border-width:2px;font-size:15px}
+ .belt i{right:2%}
+ .belt:before{height:29%;bottom:1px;border-bottom-width:5px}
+ [data-piece]{width:min(32%,107px)}
+ .unsorted{padding:0 2%;gap:2%}
+ .unsorted button{width:min(32%,135px)}
+ #actions,.next{gap:5px;margin-top:10px}
+ #actions button,.next button{min-height:48px;padding:4px;font-size:14px;gap:2px;min-width:46px}
+ #actions button:not(:first-child){width:40%}
+ #actions svg{width:20px}
+ #memory{font-size:12px}
+ .leaving [data-piece]{width:65%;left:-20%}
+}
+@media(max-width:600px){
+ h1{display:none}
+ #brand{margin-inline-end:auto}
+ select{width:105px}
+ .size4,.size3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;padding:2px 10%;background:repeating-linear-gradient(#addccc 0 32%,#385664 32% 48%,#addccc 48% 50%)}
+ .size4:before,.size3:before{display:none}
+ .size4 button,.size3 button{width:clamp(75px,25vw,110px)}
+ .size3 button:last-child{grid-column:span 2}
+ #actions button:not(:first-child){flex-direction:column}
+}
+@media(max-width:360px){#ticket>div{font-size:12px}#ticket{min-width:66%}#actions button{font-size:13px}#brand{font-size:13px}select{width:92px}}
+.totals{font-size:16px;line-height:1.4;color:var(--cream);background:#1c4153;padding:6px 12px;border-radius:12px}
+html[lang="pt-BR"] #lang{width:174px}
+@media(max-width:600px){
+  .totals{font-size:14px}
+  html[lang="pt-BR"] #lang{width:162px;font-size:13px}
+}
+@media(max-width:360px){
+  html[lang="pt-BR"] header{gap:4px;padding-inline:4px}
+  html[lang="pt-BR"] #lang{width:150px;font-size:12px;padding-inline:4px}
+  html[lang="pt-BR"] #brand{font-size:12px}
+}
+.next button{color:var(--ink);min-width:100px}
+@media(max-width:600px){.next{width:100%;margin-top:0}.next button{flex:1;max-width:166px}.won{gap:6px}.won strong{font-size:18px}}
+/* Preserve the instruction's layout while the local inspection is visible. */
+#feedback{position:relative}
+#feedback:has(#peek)>:not(#peek){visibility:hidden}
+#peek{display:flex;justify-content:center;align-items:center;gap:12px;position:absolute;inset:0;border-radius:inherit;background:#1c4153;pointer-events:none}
+#peek svg.icon{width:39px;border-radius:9px;background:var(--cream);padding:2px}
+#peek svg.icon:first-child{width:29px;background:none;margin-right:-8px}
+.unsorted .looking{outline:3px solid var(--cream);outline-offset:0;box-shadow:0 0 0 5px var(--ink)}
+@media(max-width:600px),(max-height:750px){
+  #peek{gap:7px;font-size:14px}
+  #peek svg.icon{width:34px}
+  #peek svg.icon:first-child{width:24px;margin-right:-4px}
+}
+/* Keep the question counter together on compact claim tickets. */
+@media(max-width:600px){#ticket>div>span[aria-hidden]{white-space:nowrap}}
+</style></head><body>
+<svg class="scene" aria-hidden="true" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 880">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#73cfdc"/><stop offset=".57" stop-color="#ffefbd"/></linearGradient>
+ <pattern id="train" width="270" height="218" patternUnits="userSpaceOnUse" y="382">
+ <rect width="270" height="218" rx="20" fill="#336175"/><rect y="13" width="270" height="190" rx="10" fill="#f9deb1"/>
+ <path d="M0 138H270" stroke="#df7351" stroke-width="70"/><path d="M0 118H270" stroke="#ffe1a3" stroke-width="6"/>
+ <g stroke="#315469" stroke-width="6" fill="#82bbc0"><rect x="16" y="28" width="70" height="60" rx="9"/><rect x="100" y="28" width="70" height="60" rx="9"/><rect x="184" y="28" width="70" height="60" rx="9"/></g>
+ <path d="m40 84 31-52m54 52 31-52m54 52 31-52" stroke="#fff" opacity=".3" stroke-width="19"/>
+ </pattern>
+ <pattern id="floor" width="200" height="80" patternUnits="userSpaceOnUse"><rect width="200" height="80" fill="#c99b78"/><path d="M0 40 100 0 200 40 100 80Z" fill="#e2b68a"/></pattern>
+</defs>
+<rect width="1440" height="880" fill="url(#sky)"/>
+<circle cx="1225" cy="190" r="80" fill="#fff1b7"/>
+<path fill="#fffae4" d="M0 181q17-46 58-30 32-100 107-24 62-11 76 46 36-4 56 13H0M1089 244q30-33 70-19 26-51 72-25 37-88 130-21 47-17 79 7v61"/>
+<path fill="#78b8ae" d="M0 390 172 217l50 40 96-93 240 252h486l180-135 32 19 105-80 79 74v200H0"/>
+<path fill="#539b91" d="M0 265Q140 409 338 344L990 420Q1290 403 1440 277v300H0"/>
+<rect y="382" width="1440" height="218" fill="url(#train)"/>
+<rect y="600" width="1440" height="280" fill="url(#floor)"/>
+<path d="M0 623H1440" stroke="#ffe3ad" stroke-width="18"/>
+<g fill="#235568" stroke="#203b4d" stroke-width="9">
+<path d="M0 0h1440v53H0zM54 50h41v664H54zm1290 0h41v664h-41z"/>
+<path d="M34 563h82v166H34zm1290 0h82v166h-82zM91 186Q179 80 297 55H90ZM1345 186Q1257 80 1139 55h206Z"/>
+<path d="M0 39h1440" stroke="#ecb870"/>
+<path d="M184 55v58M1256 55v58"/><path fill="#ffcf65" d="M135 131q49-91 98 0Zm1072 0q49-91 98 0Z"/>
+</g>
+</svg>
+<main hidden>
+<header><a id="brand" dir="ltr" rel="noopener noreferrer">EduGameHQ</a><h1 data-t="title"></h1><select id="lang"></select><button id="settings"></button></header>
+<div id="memory" data-t="temporary" hidden></div>
+<section id="customer"><div id="guest"></div><div id="ticket"></div></section>
+<div id="stamps"></div>
+<div id="feedback" role="status" aria-atomic="true"></div>
+<div id="deck"></div>
+<div id="actions"></div>
+</main>
+<dialog id="panel"><form method="dialog"><button data-t="close"></button></form>
+<h2 data-t="settings"></h2>
+<div id="switches"></div>
+<p data-t="inspectHelp"></p><p data-t="rules"></p><p data-t="ruleTwo"></p><p data-t="modes"></p><p data-t="explain"></p><p data-t="review"></p><p data-t="keys"></p>
+<div id="stats"></div><a id="back" rel="noopener noreferrer" data-t="back"></a></dialog>
+
+<script>
+(()=>{
+'use strict'
+const words={"en":{"desk.title":"Lost and Found Desk","desk.lang":"Language","desk.practice":"Practice","desk.free":"Free play","desk.duo":"Two-question challenge","desk.next":"Next traveler","desk.again":"Practice again","desk.settings":"Desk settings","desk.sound":"Sound","desk.motion":"Reduce motion","desk.close":"Close","desk.undo":"Undo sorting","desk.back":"Game details","desk.temporary":"Temporary play. Refreshing clears progress.","desk.updated":"The other tab changed this order. Check the desk again.","desk.ticket":"Claim ticket","desk.badge":"Sticker","desk.print":"Pattern","desk.grip":"Handle","desk.shelve":"Put back","desk.give":"Hand over","desk.ask":"Tap a stamp to ask.","desk.choose":"Pick the belt that does not match.","desk.confirm":"Put this group back?","desk.more":"Ask about another feature.","desk.same":"All bags that still fit the clues are the same on this feature.","desk.wrong":"These match the stamp! Keep them.","desk.blind":"More than one bag fits. Ask again.","desk.clear":"Put the other bags back first.","desk.ready":"One match! Hand it over.","desk.thanks":"That’s my bag! Thank you!","desk.met":"Found in two questions or fewer!","desk.over":"Found it! Try a more even split next time.","desk.star":"Star sticker","desk.leaf":"Leaf sticker","desk.dots":"Polka dots","desk.lines":"Stripes","desk.round":"Round handle opening","desk.square":"Square handle opening","desk.bag":"This bag has these features: {a}, {b}, {c}.","desk.lane":"Select this belt. All bags here share this feature: {feature}.","desk.answer":"The traveler’s answer is {feature}.","desk.selected":"You picked {feature}.","desk.qzero":"No questions yet.","desk.qone":"You asked one question.","desk.qtwo":"You asked two questions.","desk.qthree":"You asked three questions.","desk.q":"Questions: {n}","desk.total":"Bags returned without practice: {n}","desk.record":"Most questions in one order: {n}","desk.wins":"Challenges finished in two questions or fewer: {n}","desk.category":"Puzzles & board games · Logic puzzle · Ages 7–8","desk.start":"Start game","desk.pitch":"Which bag belongs to the traveler? Ask for clues and send the other bags back to the shelf.","desk.how":"How to play","desk.rules":"Tap a stamp to ask about a sticker, pattern or handle. Keep the belt that matches the answer. Tap the other belt, then put that group back. Tap again to cancel or pick another belt.","desk.ruleTwo":"Every answer stays on the ticket. Review it for free. Undo brings bags back. Hand over the last bag only when the clues prove it is the only match.","desk.example":"Try it on the first four bags","desk.demo":"Ask about the sticker. If the traveler says leaf, put both stars back. Ask about the pattern. If the answer is dots, hand over the dotted bag with a leaf and a round handle opening.","desk.modes":"Practice with two bags first. Practice does not count. After a return, choose free play or try to finish in two questions. You can still ask a third.","desk.keys":"Tap or click. With a keyboard, use Tab to move, Enter or Space to choose and Escape to cancel.","desk.embed":"Embed this game","desk.copy":"Copy code","desk.copied":"Code copied.","desk.manual":"Select and copy the code by hand.","desk.skip":"Skip","desk.preview":"Offline preview · No ads","desk.clean":"Of those, finished without mistakes: {n}","desk.perfect":"Two questions or fewer, with no mistakes!","desk.explain":"In a challenge, only new clues count toward the two questions. You can still finish after a mistake. For a mistake-free finish, avoid putting back a matching group, asking about a new feature that is the same on all remaining matches, or trying to hand over a bag too early.","desk.review":"Reviewing a stamp, changing your selection and canceling are free. Undo brings bags back but keeps your questions and mistakes.","desk.alt":"Four bags on two belts. The ticket shows a leaf sticker. Both bags on the top belt have stars and both below have leaves.","desk.inspect":"Look closer","desk.inspectHelp":"Before the bags split into groups, tap a bag to see its sticker, pattern and handle. Looking is free. Once the bags split, tapping a belt only selects the group. Only the “Hand over” button tries to return a bag."},"es":{"desk.title":"Oficina de objetos perdidos","desk.lang":"Idioma","desk.practice":"Práctica","desk.free":"Juego libre","desk.duo":"Reto de dos preguntas","desk.next":"Siguiente viajero","desk.again":"Practicar otra vez","desk.settings":"Ajustes del puesto","desk.sound":"Sonido","desk.motion":"Menos movimiento","desk.close":"Cerrar","desk.undo":"Deshacer el último paso","desk.back":"Detalles del juego","desk.temporary":"La partida no se guarda. Si recargas la página, empezarás de nuevo.","desk.updated":"Este pedido cambió en otra pestaña. Vuelve a mirar el puesto.","desk.ticket":"Ficha de recogida","desk.badge":"Pegatina","desk.print":"Estampado","desk.grip":"Asa","desk.shelve":"Volver a guardar","desk.give":"Entregar","desk.ask":"Toca un sello para preguntar.","desk.choose":"Elige la cinta que no coincide.","desk.confirm":"¿Volver a guardar este grupo?","desk.more":"Pregunta por otra característica.","desk.same":"Las maletas que aún encajan con las pistas tienen este detalle en común.","desk.wrong":"¡Estas maletas coinciden con el sello! Déjalas aquí.","desk.blind":"Hay más de una maleta que encaja. Haz otra pregunta.","desk.clear":"Primero vuelve a guardar las otras maletas.","desk.ready":"¡Solo una coincide! Entrégala.","desk.thanks":"¡Esa es mi maleta! ¡Gracias!","desk.met":"¡Encontraste la maleta con dos preguntas o menos!","desk.over":"¡La encontraste! La próxima vez, intenta formar dos grupos de tamaño parecido.","desk.star":"Pegatina de estrella","desk.leaf":"Pegatina de hoja","desk.dots":"Estampado de lunares","desk.lines":"Estampado de rayas","desk.round":"Abertura redonda en el asa","desk.square":"Abertura cuadrada en el asa","desk.bag":"Detalles de esta maleta: {a}, {b}, {c}.","desk.lane":"Elige esta cinta. Todas sus maletas tienen este detalle: {feature}.","desk.answer":"Respuesta del viajero: {feature}.","desk.selected":"Tu elección: {feature}.","desk.qzero":"Todavía no has hecho preguntas.","desk.qone":"Has hecho una pregunta.","desk.qtwo":"Has hecho dos preguntas.","desk.qthree":"Has hecho tres preguntas.","desk.q":"Preguntas: {n}","desk.total":"Maletas devueltas sin contar la práctica: {n}","desk.record":"Mayor número de preguntas en un solo encargo: {n}","desk.wins":"Retos completados con dos preguntas o menos: {n}","desk.category":"Puzles y juegos de mesa · Puzle de lógica · De 7 a 8 años","desk.start":"Empezar a jugar","desk.pitch":"¿Qué maleta es del viajero? Pide pistas y vuelve a guardar las otras en el estante.","desk.how":"Cómo jugar","desk.rules":"Toca un sello para preguntar por la pegatina, el estampado o el asa. Deja las maletas de la cinta que coincide con la respuesta. Toca la otra cinta y vuelve a guardar ese grupo. Toca la misma cinta otra vez para cancelar o toca otra para cambiar de grupo.","desk.ruleTwo":"Cada respuesta queda en la ficha. Mirarla no cuenta como pregunta. Si deshaces el último paso, las maletas vuelven. Entrega la última solo cuando las pistas indiquen que es la única que encaja.","desk.example":"Pruébalo con las primeras cuatro maletas","desk.demo":"Pregunta por la pegatina. Si el viajero dice que es una hoja, guarda las dos maletas con estrella. Pregunta por el estampado. Si responde que es de lunares, entrega la maleta con lunares, pegatina de hoja y abertura redonda en el asa.","desk.modes":"Practica primero con dos maletas. La práctica no cuenta. Después de devolver una maleta, elige el juego libre o intenta terminar en dos preguntas. Aún puedes hacer una tercera.","desk.keys":"Toca o haz clic. Con el teclado, pulsa Tab para moverte, Intro o Espacio para elegir y Esc para cancelar.","desk.embed":"Insertar este juego","desk.copy":"Copiar código","desk.copied":"Código copiado.","desk.manual":"Selecciona y copia el código a mano.","desk.skip":"Saltar","desk.preview":"Vista previa sin conexión · Sin anuncios","desk.clean":"De esos retos, completados sin errores: {n}","desk.perfect":"¡Dos preguntas o menos y ningún error!","desk.explain":"En el reto, solo las pistas nuevas cuentan para las dos preguntas. Puedes terminar incluso si te equivocas. Para acabar sin errores, evita guardar un grupo que encaja, preguntar por un detalle nuevo que sea igual en todas las maletas que aún encajan o intentar entregar una maleta demasiado pronto.","desk.review":"Revisar un sello, cambiar de grupo o cancelar no cuenta. Deshacer trae las maletas de vuelta y mantiene el recuento de preguntas y errores.","desk.alt":"Cuatro maletas en dos cintas. La ficha muestra una pegatina de hoja. Las dos maletas de la cinta de arriba llevan estrellas y las dos de abajo llevan hojas.","desk.inspect":"Ver detalles","desk.inspectHelp":"Cuando las maletas no estén agrupadas, toca una para ver su pegatina, estampado y asa. Mirar no cuenta como error. Cuando estén separadas, tocar una cinta solo selecciona el grupo. Solo el botón «Entregar» intenta devolver la maleta."},"pt-BR":{"desk.title":"Achados e perdidos","desk.lang":"Idioma","desk.practice":"Treino","desk.free":"Jogo livre","desk.duo":"Desafio de duas perguntas","desk.next":"Próximo viajante","desk.again":"Treinar de novo","desk.settings":"Configurações do balcão","desk.sound":"Som","desk.motion":"Menos movimento","desk.close":"Fechar","desk.undo":"Desfazer a última arrumação","desk.back":"Detalhes do jogo","desk.temporary":"A partida não é salva. Se recarregar a página, você volta ao começo.","desk.updated":"Este atendimento mudou em outra aba. Confira o balcão de novo.","desk.ticket":"Ficha de retirada","desk.badge":"Adesivo","desk.print":"Estampa","desk.grip":"Alça","desk.shelve":"Guardar de volta","desk.give":"Entregar","desk.ask":"Toque em um carimbo para perguntar.","desk.choose":"Escolha a esteira que não bate com a resposta.","desk.confirm":"Guardar este grupo de volta?","desk.more":"Pergunte sobre outro detalhe.","desk.same":"As malas que ainda batem com as pistas têm esse detalhe em comum.","desk.wrong":"Estas malas combinam com o carimbo! Deixe-as aqui.","desk.blind":"Mais de uma mala combina com as pistas. Faça outra pergunta.","desk.clear":"Primeiro, guarde as outras malas.","desk.ready":"Só uma mala combina com as pistas! Entregue-a.","desk.thanks":"Essa é a minha mala! Valeu!","desk.met":"Você achou a mala com duas perguntas ou menos!","desk.over":"Você achou! Da próxima vez, tente formar dois grupos de tamanho parecido.","desk.star":"Adesivo de estrela","desk.leaf":"Adesivo de folha","desk.dots":"Estampa de bolinhas","desk.lines":"Estampa de listras","desk.round":"Abertura redonda na alça","desk.square":"Abertura quadrada na alça","desk.bag":"Detalhes desta mala: {a}, {b}, {c}.","desk.lane":"Selecione esta esteira. Todas as malas aqui têm este detalhe: {feature}.","desk.answer":"Resposta do viajante: {feature}.","desk.selected":"Sua escolha: {feature}.","desk.qzero":"Você ainda não fez perguntas.","desk.qone":"Você fez uma pergunta.","desk.qtwo":"Você fez duas perguntas.","desk.qthree":"Você fez três perguntas.","desk.q":"Perguntas: {n}","desk.total":"Malas devolvidas sem contar o treino: {n}","desk.record":"Maior número de perguntas em um só atendimento: {n}","desk.wins":"Desafios concluídos com duas perguntas ou menos: {n}","desk.category":"Quebra-cabeças e jogos de tabuleiro · Desafio de lógica · 7 a 8 anos","desk.start":"Começar o jogo","desk.pitch":"Qual mala é do viajante? Peça pistas e devolva as outras à prateleira.","desk.how":"Como jogar","desk.rules":"Toque em um carimbo para perguntar sobre o adesivo, a estampa ou a alça. Deixe as malas da esteira que combina com a resposta. Toque na outra esteira e guarde aquele grupo de volta. Toque de novo na mesma esteira para cancelar ou escolha outra.","desk.ruleTwo":"Todas as respostas ficam na ficha. Consultá-la não conta como pergunta. Desfazer traz as malas de volta. Só entregue a última mala quando as pistas mostrarem que ela é a única que combina.","desk.example":"Experimente com as quatro primeiras malas","desk.demo":"Pergunte sobre o adesivo. Se o viajante disser que é de folha, guarde as duas malas com estrela. Pergunte sobre a estampa. Se a resposta for bolinhas, entregue a mala de bolinhas com adesivo de folha e abertura redonda na alça.","desk.modes":"Treine primeiro com duas malas. O treino não entra na contagem. Depois de devolver uma mala, escolha o jogo livre ou tente terminar com duas perguntas. Você ainda pode fazer uma terceira.","desk.keys":"Toque ou clique. No teclado, use Tab para navegar, Enter ou Espaço para escolher e Esc para cancelar.","desk.embed":"Incorporar este jogo","desk.copy":"Copiar código","desk.copied":"Código copiado.","desk.manual":"Selecione e copie o código manualmente.","desk.skip":"Pular","desk.preview":"Prévia offline · Sem anúncios","desk.clean":"Desses, concluídos sem erros: {n}","desk.perfect":"Duas perguntas ou menos e nenhum erro!","desk.explain":"No desafio, só pistas novas contam para as duas perguntas. Dá para terminar mesmo se você errar. Para terminar sem erros, evite guardar um grupo que bate com a pista, perguntar sobre um detalhe novo que é igual em todas as malas que ainda combinam ou tentar entregar uma mala cedo demais.","desk.review":"Rever um carimbo, mudar a seleção e cancelar não entram na contagem. Desfazer traz as malas de volta, mas mantém a contagem de perguntas e erros.","desk.alt":"Quatro malas em duas esteiras. A ficha mostra um adesivo de folha. As duas malas na esteira de cima têm estrelas, e as duas de baixo têm folhas.","desk.inspect":"Ver detalhes","desk.inspectHelp":"Quando as malas não estiverem separadas em grupos, toque em uma para ver o adesivo, a estampa e a alça. Olhar não conta como erro. Depois da separação, tocar na esteira só seleciona o grupo. Só o botão “Entregar” serve para tentar devolver a mala."},"fr":{"desk.title":"Bureau des objets trouvés","desk.lang":"Langue","desk.practice":"Entraînement","desk.free":"Jeu libre","desk.duo":"Défi en deux questions","desk.next":"Voyageur suivant","desk.again":"Réessayer l’entraînement","desk.settings":"Réglages du bureau","desk.sound":"Son","desk.motion":"Moins de mouvement","desk.close":"Fermer","desk.undo":"Annuler le tri","desk.back":"Infos sur le jeu","desk.temporary":"La partie n’est pas sauvegardée. Si tu recharges la page, tu recommences.","desk.updated":"Cette demande a changé dans un autre onglet. Regarde de nouveau le bureau.","desk.ticket":"Fiche de retrait","desk.badge":"Autocollant","desk.print":"Motif","desk.grip":"Poignée","desk.shelve":"Ranger","desk.give":"Remettre","desk.ask":"Touche un tampon pour poser une question.","desk.choose":"Choisis le tapis qui ne correspond pas à la réponse.","desk.confirm":"Ranger ce groupe sur l’étagère ?","desk.more":"Pose une question sur un autre détail.","desk.same":"Toutes les valises qui correspondent encore aux indices ont ce détail en commun.","desk.wrong":"Ces valises correspondent au tampon ! Garde-les ici.","desk.blind":"Plusieurs valises correspondent aux indices. Pose une autre question.","desk.clear":"Range d’abord les autres valises.","desk.ready":"Une seule valise correspond ! Remets-la au voyageur.","desk.thanks":"C’est ma valise ! Merci !","desk.met":"Valise trouvée en deux questions ou moins !","desk.over":"Tu l’as trouvée ! La prochaine fois, essaie de faire deux groupes de taille presque égale.","desk.star":"Autocollant en forme d’étoile","desk.leaf":"Autocollant en forme de feuille","desk.dots":"Motif à pois","desk.lines":"Motif à rayures","desk.round":"Ouverture ronde dans la poignée","desk.square":"Ouverture carrée dans la poignée","desk.bag":"Détails de cette valise : {a}, {b}, {c}.","desk.lane":"Choisis ce tapis. Toutes les valises ici ont le même détail : {feature}.","desk.answer":"Réponse du voyageur : {feature}.","desk.selected":"Ton choix : {feature}.","desk.qzero":"Tu n’as pas encore posé de question.","desk.qone":"Tu as posé une question.","desk.qtwo":"Tu as posé deux questions.","desk.qthree":"Tu as posé trois questions.","desk.q":"Questions : {n}","desk.total":"Valises rendues hors entraînement : {n}","desk.record":"Plus grand nombre de questions pour une demande : {n}","desk.wins":"Défis terminés en deux questions ou moins : {n}","desk.category":"Jeux de réflexion et de société · Énigme logique · 7 à 8 ans","desk.start":"Lancer le jeu","desk.pitch":"Quelle valise appartient au voyageur ? Demande des indices et remets les autres valises sur l’étagère.","desk.how":"Comment jouer","desk.rules":"Touche un tampon pour poser une question sur l’autocollant, le motif ou la poignée. Garde les valises du tapis qui correspond à la réponse. Touche l’autre tapis et range ses valises sur l’étagère. Retouche le même tapis pour annuler, ou choisis-en un autre.","desk.ruleTwo":"Toutes les réponses restent sur la fiche. La relire ne compte pas comme une question. Annule le tri pour faire revenir les valises. Remets la dernière valise seulement si les indices montrent que c’est la seule qui convient.","desk.example":"Essaie avec les quatre premières valises","desk.demo":"Pose une question sur l’autocollant. Si le voyageur dit « feuille », range les deux valises avec une étoile. Demande quel est le motif. Si la réponse est « pois », rends-lui la valise à pois avec un autocollant en forme de feuille et une ouverture ronde dans la poignée.","desk.modes":"Entraîne-toi d’abord avec deux valises. L’entraînement ne compte pas. Après avoir rendu une valise, choisis le jeu libre ou essaie de finir en deux questions. Tu peux quand même en poser une troisième.","desk.keys":"Touche ou clique. Au clavier, utilise Tab pour te déplacer, Entrée ou Espace pour choisir et Échap pour annuler.","desk.embed":"Intégrer ce jeu","desk.copy":"Copier le code","desk.copied":"Code copié.","desk.manual":"Sélectionne et copie le code à la main.","desk.skip":"Passer","desk.preview":"Aperçu hors ligne · Sans publicité","desk.clean":"Parmi ces défis, terminés sans erreur : {n}","desk.perfect":"Deux questions ou moins, et aucune erreur !","desk.explain":"Dans le défi, seuls les nouveaux indices comptent pour les deux questions. Tu peux finir même si tu te trompes. Pour réussir sans erreur, évite de ranger un groupe qui correspond à l’indice, de poser une nouvelle question sur un détail commun à toutes les valises encore possibles ou de rendre une valise trop tôt.","desk.review":"Revoir un tampon, changer de choix ou annuler ne compte pas. Annuler le tri fait revenir les valises et garde les questions et les erreurs en compte.","desk.alt":"Quatre valises sur deux tapis. La fiche montre un autocollant en forme de feuille. Les deux valises du tapis du haut ont des étoiles, et les deux du bas ont des feuilles.","desk.inspect":"Observer","desk.inspectHelp":"Quand les valises ne sont pas groupées, touche une valise pour voir son autocollant, son motif et sa poignée. Regarder ne compte pas comme une erreur. Après le tri, toucher un tapis sélectionne seulement le groupe. Seul le bouton « Remettre » sert à tenter de rendre la valise."},"de":{"desk.title":"Fundbüro","desk.lang":"Sprache","desk.practice":"Üben","desk.free":"Freies Spiel","desk.duo":"Zwei-Fragen-Challenge","desk.next":"Nächster Fahrgast","desk.again":"Noch mal üben","desk.settings":"Einstellungen fürs Fundbüro","desk.sound":"Ton","desk.motion":"Weniger Bewegung","desk.close":"Schließen","desk.undo":"Sortieren rückgängig machen","desk.back":"Infos zum Spiel","desk.temporary":"Dein Spiel wird nicht gespeichert. Wenn du die Seite neu lädst, fängst du von vorn an.","desk.updated":"Dieser Fall hat sich in einem anderen Tab geändert. Schau noch mal am Schalter nach.","desk.ticket":"Abholschein","desk.badge":"Aufkleber","desk.print":"Muster","desk.grip":"Griff","desk.shelve":"Zurückstellen","desk.give":"Übergeben","desk.ask":"Tippe auf einen Stempel, um zu fragen.","desk.choose":"Wähle das Band, das nicht zur Antwort passt.","desk.confirm":"Diese Gruppe zurückstellen?","desk.more":"Frag nach einem anderen Merkmal.","desk.same":"Bei allen Koffern, die noch zu den Hinweisen passen, ist dieses Merkmal gleich.","desk.wrong":"Diese Koffer passen zum Stempel! Lass sie hier.","desk.blind":"Mehr als ein Koffer passt. Stell noch eine Frage.","desk.clear":"Stell zuerst die anderen Koffer zurück.","desk.ready":"Nur ein Koffer passt! Gib ihn dem Fahrgast.","desk.thanks":"Das ist mein Koffer! Danke!","desk.met":"Mit höchstens zwei Fragen gefunden!","desk.over":"Gefunden! Versuch beim nächsten Mal, die Koffer in zwei etwa gleich große Gruppen zu teilen.","desk.star":"Stern-Aufkleber","desk.leaf":"Blatt-Aufkleber","desk.dots":"Punktmuster","desk.lines":"Streifenmuster","desk.round":"Runde Öffnung im Griff","desk.square":"Quadratische Öffnung im Griff","desk.bag":"Das hat dieser Koffer: {a}, {b}, {c}.","desk.lane":"Wähle dieses Band. Alle Koffer hier haben dieses Merkmal: {feature}.","desk.answer":"Die Antwort des Fahrgasts: {feature}.","desk.selected":"Du hast gewählt: {feature}.","desk.qzero":"Du hast noch keine Frage gestellt.","desk.qone":"Du hast eine Frage gestellt.","desk.qtwo":"Du hast zwei Fragen gestellt.","desk.qthree":"Du hast drei Fragen gestellt.","desk.q":"Fragen: {n}","desk.total":"Zurückgegebene Koffer ohne Übungsrunde: {n}","desk.record":"Höchste Zahl an Fragen in einem Fall: {n}","desk.wins":"Challenges mit höchstens zwei Fragen geschafft: {n}","desk.category":"Rätsel und Brettspiele · Logikrätsel · 7–8 Jahre","desk.start":"Spiel starten","desk.pitch":"Welcher Koffer gehört dem Fahrgast? Frag nach Hinweisen und stell die anderen Koffer zurück ins Regal.","desk.how":"So geht’s","desk.rules":"Tippe auf einen Stempel, um nach Aufkleber, Muster oder Griff zu fragen. Lass die Koffer auf dem Band, das zur Antwort passt. Tippe auf das andere Band und stell diese Gruppe zurück. Tippe zum Abbrechen noch mal darauf oder wähle ein anderes Band.","desk.ruleTwo":"Jede Antwort bleibt auf dem Abholschein stehen. Nachschauen zählt nicht als Frage. Wenn du das Sortieren rückgängig machst, kommen die Koffer zurück. Gib den letzten Koffer erst ab, wenn die Hinweise zeigen, dass nur er passt.","desk.example":"Probier es mit den ersten vier Koffern","desk.demo":"Frag nach dem Aufkleber. Sagt der Fahrgast „Blatt“, stell beide Koffer mit Stern zurück. Frag nach dem Muster. Lautet die Antwort „Punkte“, gib ihm den Koffer mit Punkten, Blatt-Aufkleber und runder Öffnung im Griff.","desk.modes":"Übe zuerst mit zwei Koffern. Die Übung zählt nicht mit. Wenn du einen Koffer zurückgegeben hast, wähle das freie Spiel oder versuch es mit zwei Fragen. Eine dritte Frage ist trotzdem möglich.","desk.keys":"Tippe oder klicke. Mit der Tastatur wechselst du mit Tab zum nächsten Element, wählst mit Enter oder der Leertaste und brichst mit Esc ab.","desk.embed":"Dieses Spiel einbetten","desk.copy":"Code kopieren","desk.copied":"Code kopiert.","desk.manual":"Markiere den Code und kopiere ihn von Hand.","desk.skip":"Überspringen","desk.preview":"Offline-Vorschau · Ohne Werbung","desk.clean":"Davon ohne Fehler geschafft: {n}","desk.perfect":"Höchstens zwei Fragen und kein Fehler!","desk.explain":"In der Challenge zählen nur neue Hinweise für die zwei Fragen. Auch nach einem Fehler kannst du weiterspielen. Für einen Abschluss ohne Fehler stell keine passende Gruppe zurück. Frag auch nicht nach einem neuen Merkmal, das bei allen noch passenden Koffern gleich ist, und gib keinen Koffer zu früh ab.","desk.review":"Einen Stempel noch mal ansehen, die Auswahl ändern oder abbrechen kostet nichts. Wenn du das Sortieren rückgängig machst, kommen die Koffer zurück. Fragen und Fehler zählen weiter.","desk.alt":"Vier Koffer auf zwei Bändern. Auf dem Abholschein ist ein Blatt-Aufkleber. Die beiden Koffer auf dem oberen Band haben Sterne, die beiden unten Blätter.","desk.inspect":"Ansehen","desk.inspectHelp":"Solange die Koffer nicht in Gruppen stehen, kannst du einen antippen und Aufkleber, Muster und Griff ansehen. Das zählt nicht als Fehler. Nach dem Sortieren wählst du durch Tippen auf ein Band nur die Gruppe aus. Erst mit „Übergeben“ versuchst du, den Koffer zurückzugeben."},"ja":{"desk.title":"わすれものカウンター","desk.lang":"言語","desk.practice":"れんしゅう","desk.free":"じゆうにあそぶ","desk.duo":"2つのしつもんチャレンジ","desk.next":"つぎのお客さん","desk.again":"もう一どれんしゅう","desk.settings":"カウンターの設定","desk.sound":"音","desk.motion":"動きをへらす","desk.close":"とじる","desk.undo":"分ける前にもどす","desk.back":"ゲームの説明","desk.temporary":"このプレイは保存されないよ。ページを読みこみ直すと、はじめからになるよ。","desk.updated":"別のタブでこの依頼が変わったよ。カウンターをもう一度見てね。","desk.ticket":"うけとり券","desk.badge":"シール","desk.print":"もよう","desk.grip":"持ち手","desk.shelve":"たなにもどす","desk.give":"わたす","desk.ask":"スタンプをタップして聞こう。","desk.choose":"答えとちがうベルトを選ぼう。","desk.confirm":"このグループをたなにもどす？","desk.more":"ほかの目じるしについて聞こう。","desk.same":"今のヒントに合うかばんは、どれもこの目じるしが同じだよ。","desk.wrong":"このかばんはスタンプと同じだよ！ここに残そう。","desk.blind":"答えに合うかばんがまだいくつかあるよ。もう一つ聞こう。","desk.clear":"先にほかのかばんをたなにもどそう。","desk.ready":"合うかばんは一つだけ！お客さんにわたそう。","desk.thanks":"わたしのかばんだ！ありがとう！","desk.met":"2つまでのしつもんで見つかったよ！","desk.over":"見つかったね！つぎは、かばんの数が同じくらいになるように分けてみよう。","desk.star":"星のシール","desk.leaf":"葉っぱのシール","desk.dots":"水玉もよう","desk.lines":"しまもよう","desk.round":"持ち手の穴がまるい","desk.square":"持ち手の穴が四角い","desk.bag":"このかばんの目じるしは、{a}、{b}、{c}。","desk.lane":"このベルトを選ぶ。ここにあるかばんはどれも同じ目じるし。{feature}。","desk.answer":"お客さんの答えは、{feature}。","desk.selected":"選んだのは、{feature}。","desk.qzero":"まだしつもんしていないよ。","desk.qone":"しつもんを1つしたよ。","desk.qtwo":"しつもんを2つしたよ。","desk.qthree":"しつもんを3つしたよ。","desk.q":"しつもんの数：{n}","desk.total":"返したかばん（れんしゅうをのぞく）：{n}","desk.record":"1件の依頼でしたしつもんの最多記録：{n}","desk.wins":"しつもん2つまででクリアしたチャレンジ：{n}","desk.category":"パズル・ボードゲーム｜論理パズル｜7〜8歳","desk.start":"ゲームをはじめる","desk.pitch":"お客さんのかばんはどれかな？ヒントを聞いて、ほかのかばんはたなにもどそう。","desk.how":"あそびかた","desk.rules":"スタンプをタップして、シール、もよう、持ち手のどれかについて聞こう。答えに合うベルトのかばんは残そう。もう一方のベルトをタップして、そちらのかばんをたなにもどそう。同じベルトをもう一度タップすると選び直せるよ。別のベルトをタップして選ぶこともできるよ。","desk.ruleTwo":"答えはぜんぶ、うけとり券に残るよ。見直してもしつもんの数はふえないよ。分ける前にもどすとかばんがもどるよ。ヒントに合うかばんが一つだけだとわかったら、わたそう。","desk.example":"はじめの4つのかばんでためそう","desk.demo":"シールについて聞こう。「葉っぱ」なら、星のシールがついたかばん2つをたなにもどそう。つぎにもようを聞こう。「水玉」なら、水玉もようで葉っぱのシールがついていて、持ち手の穴がまるいかばんをわたそう。","desk.modes":"まずはかばん2つでれんしゅう。れんしゅうは記録に入らないよ。かばんを返したら、じゆうにあそぶか、しつもん2つで見つけるチャレンジを選ぼう。3つ目のしつもんもできるよ。","desk.keys":"タップかクリックで遊べるよ。キーボードではTabキーで移動、Enterキーかスペースキーで選ぶ、Escキーで取り消し。","desk.embed":"このゲームを埋め込む","desk.copy":"コードをコピー","desk.copied":"コードをコピーしたよ。","desk.manual":"コードを選んで、手動でコピーしよう。","desk.skip":"スキップ","desk.preview":"オフラインプレビュー・広告なし","desk.clean":"そのうち、まちがえずにクリア：{n}","desk.perfect":"しつもんは2つまで。まちがえずにできたね！","desk.explain":"チャレンジの2つのしつもんに数えるのは、新しいヒントだけ。まちがえても最後まで遊べるよ。ノーミスをめざすなら、ヒントに合うグループをたなにもどさないようにしよう。のこった候補でみんな同じ目じるしを新しく聞いたり、かばんを早くわたしすぎたりしないようにね。","desk.review":"スタンプの見直し、選び直し、選択の取り消しは、しつもんにもミスにも数えないよ。分ける前にもどすとかばんはもどるけれど、しつもんとミスの数はそのままだよ。","desk.alt":"2本のベルトにかばんが4つ。うけとり券には葉っぱのシール。上のベルトの2つには星、下のベルトの2つには葉っぱのシールがついている。","desk.inspect":"よく見る","desk.inspectHelp":"グループに分かれていないときは、かばんをタップしてシール、もよう、持ち手を見よう。見るだけならミスにならないよ。分かれたあとは、ベルトをタップしてもグループを選ぶだけ。「わたす」を押したときだけ、かばんを返そうとするよ。"},"ko":{"desk.title":"분실물 안내소","desk.lang":"언어","desk.practice":"연습","desk.free":"자유 모드","desk.duo":"두 질문 도전","desk.next":"다음 손님","desk.again":"다시 연습하기","desk.settings":"안내소 설정","desk.sound":"소리","desk.motion":"움직임 줄이기","desk.close":"닫기","desk.undo":"분류 취소","desk.back":"게임 소개","desk.temporary":"이번 게임은 저장되지 않아요. 페이지를 새로고침하면 처음부터 시작해요.","desk.updated":"다른 탭에서 이 요청이 바뀌었어요. 안내소를 다시 확인해요.","desk.ticket":"수령표","desk.badge":"스티커","desk.print":"무늬","desk.grip":"손잡이","desk.shelve":"선반에 놓기","desk.give":"건네주기","desk.ask":"도장을 눌러 물어봐요.","desk.choose":"답과 맞지 않는 컨베이어를 골라요.","desk.confirm":"이 가방들을 선반에 돌려놓을까요?","desk.more":"다른 특징을 물어봐요.","desk.same":"아직 단서에 맞는 가방은 모두 이 특징이 같아요.","desk.wrong":"이 가방들은 도장과 맞아요! 여기 남겨요.","desk.blind":"조건에 맞는 가방이 여러 개예요. 한 번 더 물어봐요.","desk.clear":"다른 가방부터 선반에 돌려놓아요.","desk.ready":"맞는 가방이 하나뿐이에요! 손님에게 건네요.","desk.thanks":"제 가방이에요! 고마워요!","desk.met":"두 번 이하로 물어서 찾았어요!","desk.over":"찾았어요! 다음에는 가방 수가 비슷한 두 그룹으로 나눠 봐요.","desk.star":"별 스티커","desk.leaf":"잎사귀 스티커","desk.dots":"물방울무늬","desk.lines":"줄무늬","desk.round":"손잡이 구멍이 둥글어요","desk.square":"손잡이 구멍이 네모나요","desk.bag":"이 가방의 특징은 {a}, {b}, {c}.","desk.lane":"이 컨베이어를 선택해요. 여기 있는 가방은 모두 같은 특징이에요. {feature}.","desk.answer":"손님의 답은 {feature}.","desk.selected":"고른 특징은 {feature}.","desk.qzero":"아직 물어본 게 없어요.","desk.qone":"질문을 한 번 했어요.","desk.qtwo":"질문을 두 번 했어요.","desk.qthree":"질문을 세 번 했어요.","desk.q":"질문 수: {n}","desk.total":"돌려준 가방 수(연습 제외): {n}","desk.record":"한 요청에서 가장 많이 한 질문 수: {n}","desk.wins":"질문 두 번 이하로 마친 도전: {n}","desk.category":"퍼즐·보드게임 · 논리 퍼즐 · 7~8세","desk.start":"게임 시작","desk.pitch":"어느 가방이 손님 것일까요? 단서를 물어보고 나머지 가방은 선반에 돌려놓아요.","desk.how":"게임 방법","desk.rules":"도장을 눌러 스티커, 무늬, 손잡이 중 하나를 물어봐요. 답과 맞는 컨베이어의 가방은 남겨요. 다른 쪽 컨베이어를 눌러 그쪽 가방을 선반에 돌려놓아요. 같은 컨베이어를 다시 누르면 선택을 취소할 수 있고, 다른 컨베이어를 누르면 선택을 바꿀 수 있어요.","desk.ruleTwo":"답은 모두 수령표에 남아요. 다시 봐도 질문 횟수가 늘지 않아요. 분류를 취소하면 가방이 돌아와요. 단서에 맞는 가방이 하나뿐이라는 걸 확인한 뒤에 마지막 가방을 건네요.","desk.example":"첫 가방 네 개로 해 봐요","desk.demo":"스티커를 물어봐요. 손님이 잎사귀라고 하면 별 스티커가 붙은 가방 두 개를 선반에 돌려놓아요. 무늬를 물어봐요. 물방울무늬라고 하면 잎사귀 스티커가 붙고 손잡이 구멍이 둥근 물방울무늬 가방을 건네요.","desk.modes":"먼저 가방 두 개로 연습해요. 연습은 기록에 들어가지 않아요. 가방을 돌려준 다음에는 자유 모드를 고르거나 질문 두 번으로 찾아봐요. 세 번째 질문도 할 수 있어요.","desk.keys":"탭하거나 클릭해요. 키보드에서는 Tab으로 이동하고 Enter나 스페이스바로 선택해요. Esc로 취소해요.","desk.embed":"이 게임 삽입하기","desk.copy":"코드 복사","desk.copied":"코드를 복사했어요.","desk.manual":"코드를 직접 선택해서 복사해요.","desk.skip":"건너뛰기","desk.preview":"오프라인 미리 보기 · 광고 없음","desk.clean":"그중 실수 없이 마친 도전: {n}","desk.perfect":"질문 두 번 이하로, 실수 없이 해냈어요!","desk.explain":"도전에서는 새 단서만 두 번의 질문에 포함돼요. 실수해도 끝까지 할 수 있어요. 실수 없이 끝내려면 단서에 맞는 그룹을 선반에 돌려놓거나, 아직 맞는 가방들이 모두 가진 새 특징을 물어보거나, 너무 일찍 가방을 건네지 않도록 해요.","desk.review":"도장을 다시 보거나 선택을 바꾸거나 취소해도 질문이나 실수로 세지 않아요. 분류를 취소하면 가방은 돌아오지만 질문과 실수 횟수는 그대로예요.","desk.alt":"컨베이어 두 줄에 가방이 네 개 있어요. 수령표에는 잎사귀 스티커가 보여요. 위쪽 두 가방에는 별, 아래쪽 두 가방에는 잎사귀 스티커가 붙어 있어요.","desk.inspect":"살펴보기","desk.inspectHelp":"가방이 나뉘지 않았을 때는 가방을 눌러 스티커, 무늬, 손잡이를 살펴보세요. 살펴보는 건 실수가 아니에요. 가방이 나뉜 뒤에는 컨베이어를 눌러도 그 묶음만 선택돼요. “건네주기” 버튼을 눌러야 가방을 돌려주는 시도가 돼요."},"ar":{"desk.title":"مكتب المفقودات","desk.lang":"اللغة","desk.practice":"تدريب","desk.free":"لعب حر","desk.duo":"تحدّي السؤالين","desk.next":"المسافر التالي","desk.again":"تدرّب مرة أخرى","desk.settings":"إعدادات المكتب","desk.sound":"الصوت","desk.motion":"حركة أقل","desk.close":"إغلاق","desk.undo":"تراجع عن الفرز","desk.back":"عن اللعبة","desk.temporary":"هذه الجولة لا تُحفَظ. إذا أعدت تحميل الصفحة، فستبدأ من جديد.","desk.updated":"تغيّر هذا الطلب في تبويب آخر. انظر إلى المكتب مرة أخرى.","desk.ticket":"بطاقة الاستلام","desk.badge":"الملصق","desk.print":"النقشة","desk.grip":"المقبض","desk.shelve":"إعادة إلى الرفّ","desk.give":"تسليم","desk.ask":"اضغط على ختم لتسأل.","desk.choose":"اختر السير الذي لا يطابق الإجابة.","desk.confirm":"هل تعيد هذه المجموعة إلى الرفّ؟","desk.more":"اسأل عن ميزة أخرى.","desk.same":"كل الحقائب التي ما زالت تطابق الأدلة تشترك في هذه الميزة.","desk.wrong":"هذه الحقائب تطابق ما على الختم! اتركها هنا.","desk.blind":"أكثر من حقيبة تطابق الأدلة. اسأل مرة أخرى.","desk.clear":"أعِد الحقائب الأخرى إلى الرفّ أولًا.","desk.ready":"حقيبة واحدة فقط تطابق الأدلة! سلّمها للمسافر.","desk.thanks":"هذه حقيبتي! شكرًا لك!","desk.met":"وجدت الحقيبة بسؤالين أو أقلّ!","desk.over":"وجدت الحقيبة! في المرة القادمة، حاول تقسيم الحقائب إلى مجموعتين فيهما عدد متقارب.","desk.star":"ملصق نجمة","desk.leaf":"ملصق ورقة شجر","desk.dots":"نقشة دوائر","desk.lines":"نقشة خطوط","desk.round":"فتحة دائرية في المقبض","desk.square":"فتحة مربعة في المقبض","desk.bag":"مواصفات هذه الحقيبة: {a}، {b}، {c}.","desk.lane":"اختر هذا السير. كل الحقائب هنا تشترك في هذه الميزة: {feature}.","desk.answer":"إجابة المسافر: {feature}.","desk.selected":"اختيارك: {feature}.","desk.qzero":"لم تسأل بعد.","desk.qone":"طرحت سؤالًا واحدًا.","desk.qtwo":"طرحت سؤالين.","desk.qthree":"طرحت ثلاثة أسئلة.","desk.q":"عدد الأسئلة: {n}","desk.total":"الحقائب التي أُعيدت إلى أصحابها دون احتساب التدريب: {n}","desk.record":"أكبر عدد من الأسئلة في طلب واحد: {n}","desk.wins":"التحدّيات المكتملة بسؤالين أو أقلّ: {n}","desk.category":"ألغاز وألعاب لوحية · لغز منطقي · للأعمار ٧–٨ سنوات","desk.start":"ابدأ اللعب","desk.pitch":"أيّ حقيبة تخصّ المسافر؟ اطلب أدلة وأعِد الحقائب الأخرى إلى الرفّ.","desk.how":"طريقة اللعب","desk.rules":"اضغط على ختم لتسأل عن الملصق أو النقشة أو المقبض. اترك الحقائب على السير الذي يطابق الإجابة. اضغط على السير الآخر وأعِد حقائبه إلى الرفّ. اضغط على السير نفسه مرة أخرى لإلغاء الاختيار أو اختر سيرًا آخر.","desk.ruleTwo":"تبقى كل الإجابات على بطاقة الاستلام. مراجعتها لا تُحسب سؤالًا. التراجع عن الفرز يعيد الحقائب. سلّم الحقيبة الأخيرة فقط عندما تُبيّن الأدلة أنها الوحيدة المطابقة.","desk.example":"جرّب مع الحقائب الأربع الأولى","desk.demo":"اسأل عن الملصق. إذا قال المسافر «ورقة شجر»، فأعِد الحقيبتين اللتين عليهما نجمة إلى الرفّ. اسأل عن النقشة. إذا قال «دوائر»، فسلّمه الحقيبة ذات الدوائر وملصق ورقة الشجر والفتحة الدائرية في المقبض.","desk.modes":"تدرّب أولًا بحقيبتين. التدريب لا يدخل في الحساب. بعد إعادة حقيبة إلى صاحبها، اختر اللعب الحرّ أو حاول العثور على الحقيبة بسؤالين. يمكنك طرح سؤال ثالث أيضًا.","desk.keys":"اضغط أو انقر. بلوحة المفاتيح، استخدم Tab للتنقّل، وEnter أو مفتاح المسافة للاختيار، وEsc للإلغاء.","desk.embed":"تضمين هذه اللعبة","desk.copy":"نسخ الرمز","desk.copied":"تم نسخ الرمز.","desk.manual":"حدّد الرمز وانسخه يدويًا.","desk.skip":"تخطَّ","desk.preview":"معاينة دون اتصال · بلا إعلانات","desk.clean":"منها ما اكتمل دون أخطاء: {n}","desk.perfect":"سؤالان أو أقلّ، دون أيّ خطأ!","desk.explain":"في التحدّي، الأدلة الجديدة وحدها تُحسب ضمن السؤالين. يمكنك إكمال اللعب حتى لو أخطأت. لتنهي التحدّي بلا أخطاء، تجنّب إعادة مجموعة تطابق الدليل إلى الرفّ، أو السؤال عن ميزة جديدة تتشابه فيها كل الحقائب التي ما زالت تطابق الأدلة، أو محاولة تسليم حقيبة قبل أوانها.","desk.review":"مراجعة ختم أو تغيير اختيارك أو إلغاؤه لا يدخل في الحساب. التراجع عن الفرز يعيد الحقائب، لكن تبقى الأسئلة والأخطاء محسوبة.","desk.alt":"أربع حقائب على سيرين. تُظهر بطاقة الاستلام ملصق ورقة شجر. على حقيبتي السير العلوي نجمتان، وعلى الحقيبتين في الأسفل ورقتا شجر.","desk.inspect":"تَفَحَّص","desk.inspectHelp":"عندما تكون الحقائب غير مقسّمة إلى مجموعتين، اضغط على حقيبة لترى الملصق والنقشة والمقبض. النظر لا يُحسب خطأً. بعد التقسيم، يحدّد الضغط على السير المجموعة فقط. لا تحاول تسليم الحقيبة إلا عند الضغط على زر «تسليم»."},"hi":{"desk.title":"खोया-पाया काउंटर","desk.lang":"भाषा","desk.practice":"अभ्यास","desk.free":"खुला खेल","desk.duo":"दो सवालों की चुनौती","desk.next":"अगला यात्री","desk.again":"फिर अभ्यास करो","desk.settings":"काउंटर की सेटिंग","desk.sound":"आवाज़","desk.motion":"कम हलचल","desk.close":"बंद करो","desk.undo":"छँटाई वापस लो","desk.back":"खेल की जानकारी","desk.temporary":"इस खेल की प्रगति सेव नहीं होगी। पेज फिर से लोड करोगे तो खेल शुरू से चलेगा।","desk.updated":"दूसरे टैब में यह अनुरोध बदल गया। काउंटर फिर से देखो।","desk.ticket":"सामान लेने की पर्ची","desk.badge":"स्टिकर","desk.print":"डिज़ाइन","desk.grip":"हैंडल","desk.shelve":"शेल्फ़ पर वापस रखो","desk.give":"यात्री को दो","desk.ask":"सवाल पूछने के लिए किसी मुहर पर टैप करो।","desk.choose":"वह बेल्ट चुनो जो जवाब से मेल नहीं खाती।","desk.confirm":"इन बैगों को शेल्फ़ पर वापस रखें?","desk.more":"किसी और पहचान के बारे में पूछो।","desk.same":"जो बैग अभी भी सुरागों से मेल खाते हैं, उनमें यह पहचान एक जैसी है।","desk.wrong":"ये बैग मुहर से मेल खाते हैं! इन्हें यहीं रखो।","desk.blind":"एक से ज़्यादा बैग सुरागों से मेल खाते हैं। एक और सवाल पूछो।","desk.clear":"पहले बाकी बैग शेल्फ़ पर वापस रखो।","desk.ready":"सिर्फ़ एक बैग मेल खाता है! उसे यात्री को दो।","desk.thanks":"यही मेरा बैग है! शुक्रिया!","desk.met":"दो या उससे कम सवालों में बैग मिल गया!","desk.over":"मिल गया! अगली बार बैगों को लगभग बराबर दो समूहों में बाँटकर देखो।","desk.star":"तारे का स्टिकर","desk.leaf":"पत्ते का स्टिकर","desk.dots":"गोल बिंदुओं वाला डिज़ाइन","desk.lines":"धारियों वाला डिज़ाइन","desk.round":"हैंडल का गोल छेद","desk.square":"हैंडल का चौकोर छेद","desk.bag":"इस बैग की पहचान: {a}, {b}, {c}।","desk.lane":"यह बेल्ट चुनो। यहाँ के सभी बैगों की यह पहचान एक जैसी है: {feature}।","desk.answer":"यात्री का जवाब: {feature}।","desk.selected":"तुमने चुना: {feature}।","desk.qzero":"तुमने अभी कोई सवाल नहीं पूछा।","desk.qone":"तुमने एक सवाल पूछा।","desk.qtwo":"तुमने दो सवाल पूछे।","desk.qthree":"तुमने तीन सवाल पूछे।","desk.q":"सवाल: {n}","desk.total":"लौटाए गए बैग (अभ्यास छोड़कर): {n}","desk.record":"एक अनुरोध में पूछे गए सबसे ज़्यादा सवाल: {n}","desk.wins":"दो या उससे कम सवालों में पूरी की गई चुनौतियाँ: {n}","desk.category":"पहेलियाँ और बोर्ड गेम · तर्क की पहेली · 7–8 साल","desk.start":"खेल शुरू करो","desk.pitch":"कौन-सा बैग यात्री का है? सुराग पूछो और बाकी बैग शेल्फ़ पर वापस रखो।","desk.how":"कैसे खेलें","desk.rules":"स्टिकर, डिज़ाइन या हैंडल के बारे में पूछने के लिए किसी मुहर पर टैप करो। जो बेल्ट जवाब से मेल खाती है, उसके बैग वहीं रहने दो। दूसरी बेल्ट पर टैप करो और उसके बैग शेल्फ़ पर वापस रखो। चुनाव रद्द करने के लिए उसी बेल्ट पर फिर टैप करो, या कोई और बेल्ट चुनो।","desk.ruleTwo":"हर जवाब पर्ची पर रहता है। उसे फिर से देखना सवाल नहीं माना जाएगा। छँटाई वापस लेने पर बैग लौट आएँगे। आख़िरी बैग तभी दो जब सुरागों से साफ़ हो कि सिर्फ़ वही मेल खाता है।","desk.example":"पहले चार बैगों के साथ आज़माओ","desk.demo":"स्टिकर के बारे में पूछो। अगर यात्री कहे कि स्टिकर पत्ते का है, तो तारे वाले दोनों बैग वापस रखो। डिज़ाइन के बारे में पूछो। अगर जवाब गोल बिंदु है, तो वह बिंदुओं वाला बैग दो जिस पर पत्ते का स्टिकर है और जिसके हैंडल में गोल छेद है।","desk.modes":"पहले दो बैगों से अभ्यास करो। अभ्यास गिनती में नहीं आता। एक बैग लौटाने के बाद खुला खेल चुनो या दो सवालों में काम पूरा करने की कोशिश करो। तीसरा सवाल भी पूछ सकते हो।","desk.keys":"टैप या क्लिक करो। कीबोर्ड पर आगे जाने के लिए Tab, चुनने के लिए Enter या Space और रद्द करने के लिए Esc दबाओ।","desk.embed":"यह खेल एम्बेड करो","desk.copy":"कोड कॉपी करो","desk.copied":"कोड कॉपी हो गया।","desk.manual":"कोड चुनो और खुद कॉपी करो।","desk.skip":"छोड़ो","desk.preview":"ऑफ़लाइन झलक · कोई विज्ञापन नहीं","desk.clean":"उनमें से बिना गलती पूरी की गई चुनौतियाँ: {n}","desk.perfect":"दो या उससे कम सवाल, और एक भी गलती नहीं!","desk.explain":"चुनौती में दो सवालों की गिनती में सिर्फ़ नए सुराग आते हैं। गलती के बाद भी तुम खेल पूरा कर सकते हो। बिना गलती पूरी करने के लिए सुराग से मेल खाने वाला समूह वापस मत रखो। किसी नई पहचान के बारे में मत पूछो अगर वह अभी मेल खाने वाले सभी बैगों में एक जैसी है। बैग देने में भी जल्दबाज़ी मत करो।","desk.review":"मुहर फिर से देखना, चुनाव बदलना या रद्द करना गिनती में नहीं आता। छँटाई वापस लेने से बैग लौटते हैं, पर सवाल और गलतियाँ गिनती में रहते हैं।","desk.alt":"दो बेल्टों पर चार बैग हैं। पर्ची पर पत्ते का स्टिकर है। ऊपर की बेल्ट के दोनों बैगों पर तारे हैं, और नीचे के दोनों बैगों पर पत्ते हैं।","desk.inspect":"गौर से देखो","desk.inspectHelp":"जब बैग अलग-अलग समूहों में न हों, तो किसी बैग को छूकर उसका स्टिकर, डिज़ाइन और हैंडल देखो। देखने पर गलती नहीं गिनी जाती। समूह बनने के बाद बेल्ट छूने से सिर्फ़ समूह चुना जाता है। बैग लौटाने की कोशिश तभी गिनी जाती है जब तुम “यात्री को दो” दबाते हो।"},"zh":{"desk.title":"失物招领处","desk.lang":"语言","desk.practice":"练习","desk.free":"自由玩","desk.duo":"两问挑战","desk.next":"下一位旅客","desk.again":"再练一次","desk.settings":"柜台设置","desk.sound":"声音","desk.motion":"减少动画","desk.close":"关闭","desk.undo":"撤销分拣","desk.back":"游戏详情","desk.temporary":"这次游玩不会保存。刷新页面后要从头开始。","desk.updated":"这次认领在另一个标签页有了变化。再看看柜台。","desk.ticket":"认领单","desk.badge":"贴纸","desk.print":"花纹","desk.grip":"提手","desk.shelve":"放回架子","desk.give":"交给旅客","desk.ask":"点一个印章来提问。","desk.choose":"选出和答案不符的传送带。","desk.confirm":"把这组行李放回架子吗？","desk.more":"再问一个特征。","desk.same":"仍符合线索的行李，这一项都一样。","desk.wrong":"这些行李和印章相符！先留在这里。","desk.blind":"符合线索的行李不止一件。再问一个问题。","desk.clear":"先把其他行李放回架子。","desk.ready":"只有一件行李符合线索！交给旅客吧。","desk.thanks":"这是我的行李！谢谢你！","desk.met":"最多问两次就找到了！","desk.over":"找到了！下次试着把行李分成数量差不多的两组。","desk.star":"星星贴纸","desk.leaf":"叶子贴纸","desk.dots":"圆点花纹","desk.lines":"条纹","desk.round":"提手开口是圆形","desk.square":"提手开口是方形","desk.bag":"这件行李的特征是：{a}、{b}、{c}。","desk.lane":"选择这条传送带。这里的行李都有这个特征：{feature}。","desk.answer":"旅客的回答是：{feature}。","desk.selected":"你选的是：{feature}。","desk.qzero":"你还没提问。","desk.qone":"你问了一个问题。","desk.qtwo":"你问了两个问题。","desk.qthree":"你问了三个问题。","desk.q":"提问次数：{n}","desk.total":"归还的行李数（不含练习）：{n}","desk.record":"单次认领的最多提问数：{n}","desk.wins":"两问以内完成的挑战：{n}","desk.category":"解谜与桌游 · 逻辑谜题 · 7–8岁","desk.start":"开始游戏","desk.pitch":"哪件行李是旅客的？问问线索，把其他行李放回架子。","desk.how":"怎么玩","desk.rules":"点一个印章，问贴纸、花纹或提手。留下和答案相符的传送带上的行李。点另一条传送带，把那组行李放回架子。再点同一条可取消，也可以改选另一条。","desk.ruleTwo":"每个回答都会留在认领单上。回看不算提问。撤销分拣会把行李带回来。只有线索能确定最后一件是唯一符合的行李时，才把它交给旅客。","desk.example":"用最开始的四件行李试试","desk.demo":"先问贴纸。如果旅客说是叶子，就把贴着星星的两件行李放回架子。再问花纹。如果回答是圆点，就把有圆点花纹、叶子贴纸和圆形提手开口的那件交给旅客。","desk.modes":"先用两件行李练习。练习不计入记录。归还行李后，可以选自由玩，也可以挑战两问找出行李。需要时仍能问第三个问题。","desk.keys":"轻点或点击。用键盘时，按 Tab 移动焦点，按 Enter 或空格键选择，按 Esc 取消。","desk.embed":"嵌入这个游戏","desk.copy":"复制代码","desk.copied":"代码已复制。","desk.manual":"手动选中并复制代码。","desk.skip":"跳过","desk.preview":"离线预览 · 无广告","desk.clean":"其中零失误完成：{n}","desk.perfect":"两问以内，零失误！","desk.explain":"挑战中，只有问到新线索才计入两次提问。出错后仍能继续。想零失误完成，就别把符合线索的一组放回架子，别问剩余候选都相同的新特征，也别太早把行李交给旅客。","desk.review":"回看印章、改选或取消都不算失误。撤销会把行李带回来，提问次数和已有的失误记录都会保留。","desk.alt":"两条传送带上有四件行李。认领单上是叶子贴纸。上面两件贴着星星，下面两件贴着叶子。","desk.inspect":"查看","desk.inspectHelp":"行李没分组时，点一件看看它的贴纸、花纹和提手。查看不算失误。分组后，点传送带只会选中一组。只有点「交给旅客」才算尝试交还。"},"ru":{"desk.title":"Бюро находок","desk.lang":"Язык","desk.practice":"Тренировка","desk.free":"Свободная игра","desk.duo":"Задача на два вопроса","desk.next":"Следующий пассажир","desk.again":"Потренироваться ещё раз","desk.settings":"Настройки бюро","desk.sound":"Звук","desk.motion":"Меньше движения","desk.close":"Закрыть","desk.undo":"Отменить сортировку","desk.back":"Об игре","desk.temporary":"Игра не сохраняется. Если обновить страницу, придётся начать сначала.","desk.updated":"Эта заявка изменилась в другой вкладке. Проверь стойку ещё раз.","desk.ticket":"Талон на получение","desk.badge":"Наклейка","desk.print":"Узор","desk.grip":"Ручка","desk.shelve":"Вернуть на полку","desk.give":"Отдать","desk.ask":"Нажми на штамп, чтобы задать вопрос.","desk.choose":"Выбери ленту с чемоданами, которые не подходят под ответ.","desk.confirm":"Вернуть эти чемоданы на полку?","desk.more":"Спроси про другую примету.","desk.same":"У всех чемоданов, которые ещё подходят под подсказки, эта примета одинаковая.","desk.wrong":"Эти чемоданы подходят под штамп! Оставь их здесь.","desk.blind":"Подходит больше одного чемодана. Задай ещё вопрос.","desk.clear":"Сначала верни остальные чемоданы на полку.","desk.ready":"Подходит только один чемодан! Отдай его пассажиру.","desk.thanks":"Это мой чемодан! Спасибо!","desk.met":"Чемодан найден за два вопроса или меньше!","desk.over":"Нашли! В следующий раз попробуй разделить чемоданы на две почти равные группы.","desk.star":"Наклейка со звездой","desk.leaf":"Наклейка с листиком","desk.dots":"Узор в горошек","desk.lines":"Узор в полоску","desk.round":"Круглое отверстие в ручке","desk.square":"Квадратное отверстие в ручке","desk.bag":"Приметы этого чемодана: {a}, {b}, {c}.","desk.lane":"Выбери эту ленту. У всех чемоданов на ней есть одна общая примета: {feature}.","desk.answer":"Ответ пассажира: {feature}.","desk.selected":"Твой выбор: {feature}.","desk.qzero":"Ты ещё не задал ни одного вопроса.","desk.qone":"У тебя один заданный вопрос.","desk.qtwo":"У тебя два заданных вопроса.","desk.qthree":"У тебя три заданных вопроса.","desk.q":"Вопросов: {n}","desk.total":"Возвращено чемоданов без учёта тренировки: {n}","desk.record":"Больше всего вопросов по одной заявке: {n}","desk.wins":"Задания, выполненные за два вопроса или меньше: {n}","desk.category":"Головоломки и настольные игры · Логическая задача · 7–8 лет","desk.start":"Начать игру","desk.pitch":"Какой чемодан принадлежит пассажиру? Расспроси его о приметах и верни остальные чемоданы на полку.","desk.how":"Как играть","desk.rules":"Нажми на штамп, чтобы спросить про наклейку, узор или ручку. Оставь чемоданы на ленте, которая подходит под ответ. Нажми на другую ленту и верни её чемоданы на полку. Нажми на ту же ленту ещё раз, чтобы отменить выбор, или выбери другую.","desk.ruleTwo":"Все ответы остаются на талоне. Если перечитать их, нового вопроса не прибавится. Отмена сортировки возвращает чемоданы. Отдай последний чемодан, только если по приметам точно подходит лишь он.","desk.example":"Попробуй на первых четырёх чемоданах","desk.demo":"Спроси про наклейку. Если пассажир скажет «листик», верни на полку оба чемодана со звездой. Спроси про узор. Если ответ — «горошек», отдай чемодан в горошек с наклейкой-листиком и круглым отверстием в ручке.","desk.modes":"Сначала потренируйся на двух чемоданах. Тренировка не идёт в зачёт. После возврата чемодана выбери свободную игру или попробуй уложиться в два вопроса. Третий вопрос всё равно можно задать.","desk.keys":"Коснись экрана или щёлкни мышью. На клавиатуре нажимай Tab для перехода, Enter или пробел для выбора и Esc для отмены.","desk.embed":"Встроить эту игру","desk.copy":"Копировать код","desk.copied":"Код скопирован.","desk.manual":"Выдели и скопируй код вручную.","desk.skip":"Пропустить","desk.preview":"Просмотр без интернета · Без рекламы","desk.clean":"Из них без ошибок: {n}","desk.perfect":"Два вопроса или меньше, и ни одной ошибки!","desk.explain":"В испытании в два вопроса засчитываются только новые подсказки. Даже после ошибки можно закончить игру. Чтобы справиться без ошибок, не убирай на полку подходящую группу, не спрашивай про новую примету, одинаковую у всех ещё подходящих чемоданов, и не пытайся отдать чемодан слишком рано.","desk.review":"Просмотр штампа, смена выбора и отмена выбора ничего не прибавляют. Отмена сортировки возвращает чемоданы, но вопросы и ошибки остаются в счёте.","desk.alt":"Четыре чемодана на двух лентах. На талоне — наклейка с листиком. На обоих чемоданах на верхней ленте — звёзды, на обоих внизу — листики.","desk.inspect":"Рассмотреть","desk.inspectHelp":"Пока чемоданы не разделены на группы, нажми на чемодан, чтобы рассмотреть наклейку, узор и ручку. Это не ошибка. После разделения нажатие на ленту только выбирает группу. Попытка вернуть чемодан засчитывается лишь при нажатии кнопки «Отдать»."},"he":{"desk.title":"דלפק אבדות ומציאות","desk.lang":"שפה","desk.practice":"תרגול","desk.free":"משחק חופשי","desk.duo":"אתגר שתי השאלות","desk.next":"הנוסע הבא","desk.again":"לתרגל שוב","desk.settings":"הגדרות הדלפק","desk.sound":"צליל","desk.motion":"פחות תנועה","desk.close":"סגירה","desk.undo":"ביטול המיון","desk.back":"על המשחק","desk.temporary":"מה ששיחקת לא נשמר. אחרי רענון הדף המשחק מתחיל מחדש.","desk.updated":"הבקשה השתנתה בלשונית אחרת. כדאי לבדוק שוב את הדלפק.","desk.ticket":"פתק איסוף","desk.badge":"מדבקה","desk.print":"דוגמה","desk.grip":"ידית","desk.shelve":"להחזיר למדף","desk.give":"למסור","desk.ask":"כדי לשאול, לוחצים על חותמת.","desk.choose":"יש לבחור במסוע שלא מתאים לתשובה.","desk.confirm":"להחזיר את הקבוצה הזו למדף?","desk.more":"אפשר לשאול על פרט אחר.","desk.same":"הפרט הזה זהה בכל המזוודות שעדיין מתאימות לרמזים.","desk.wrong":"המזוודות האלה מתאימות לחותמת! כדאי להשאיר אותן כאן.","desk.blind":"יותר ממזוודה אחת מתאימה. כדאי לשאול עוד שאלה.","desk.clear":"קודם מחזירים את שאר המזוודות למדף.","desk.ready":"רק מזוודה אחת מתאימה! עכשיו מוסרים אותה לנוסע.","desk.thanks":"זאת המזוודה שלי! תודה!","desk.met":"המזוודה נמצאה בשתי שאלות או פחות!","desk.over":"המזוודה נמצאה! בפעם הבאה כדאי לנסות לחלק את המזוודות לשתי קבוצות כמעט שוות.","desk.star":"מדבקת כוכב","desk.leaf":"מדבקת עלה","desk.dots":"דוגמת נקודות","desk.lines":"דוגמת פסים","desk.round":"פתח עגול בידית","desk.square":"פתח מרובע בידית","desk.bag":"הפרטים של המזוודה הזאת: {a}, {b}, {c}.","desk.lane":"בחירת המסוע הזה. לכל המזוודות כאן יש פרט משותף: {feature}.","desk.answer":"תשובת הנוסע: {feature}.","desk.selected":"הבחירה שלך: {feature}.","desk.qzero":"עוד לא שאלת שאלה.","desk.qone":"שאלת שאלה אחת.","desk.qtwo":"שאלת שתי שאלות.","desk.qthree":"שאלת שלוש שאלות.","desk.q":"מספר השאלות: {n}","desk.total":"מזוודות שהוחזרו, בלי לספור את התרגול: {n}","desk.record":"הכי הרבה שאלות בבקשה אחת: {n}","desk.wins":"אתגרים שהושלמו בשתי שאלות או פחות: {n}","desk.category":"חידות ומשחקי לוח · חידת היגיון · גילאי 7–8","desk.start":"להתחיל לשחק","desk.pitch":"איזו מזוודה שייכת לנוסע? שואלים שאלות כדי לקבל רמזים ומחזירים את שאר המזוודות למדף.","desk.how":"איך משחקים","desk.rules":"לוחצים על חותמת כדי לשאול על המדבקה, הדוגמה או הידית. משאירים את המזוודות על המסוע שמתאים לתשובה. לוחצים על המסוע השני ומחזירים את המזוודות שעליו למדף. לחיצה נוספת על אותו מסוע מבטלת את הבחירה. אפשר גם לבחור מסוע אחר.","desk.ruleTwo":"כל תשובה נשמרת בפתק האיסוף. עיון בפתק לא נספר כשאלה. ביטול המיון מחזיר את המזוודות. מוסרים את המזוודה האחרונה רק כשהרמזים מראים שרק היא מתאימה.","desk.example":"אפשר לנסות עם ארבע המזוודות הראשונות","desk.demo":"שואלים על המדבקה. אם הנוסע אומר ״עלה״, מחזירים למדף את שתי המזוודות עם הכוכב. שואלים על הדוגמה. אם התשובה היא ״נקודות״, מוסרים את המזוודה עם הנקודות, מדבקת העלה והפתח העגול בידית.","desk.modes":"קודם מתרגלים עם שתי מזוודות. התרגול לא נספר. אחרי שמחזירים מזוודה, אפשר לבחור במשחק חופשי או לנסות לסיים בשתי שאלות. בכל מקרה אפשר לשאול שאלה שלישית.","desk.keys":"מקישים על המסך או לוחצים בעכבר. במקלדת משתמשים ב־Tab למעבר, ב־Enter או במקש הרווח לבחירה וב־Esc לביטול.","desk.embed":"הטמעת המשחק","desk.copy":"העתקת הקוד","desk.copied":"הקוד הועתק.","desk.manual":"יש לסמן ולהעתיק את הקוד ידנית.","desk.skip":"דילוג","desk.preview":"תצוגה מקדימה ללא חיבור · בלי פרסומות","desk.clean":"מתוכם, הושלמו בלי טעויות: {n}","desk.perfect":"שתי שאלות או פחות, בלי טעויות!","desk.explain":"באתגר, רק רמזים חדשים נספרים כחלק משתי השאלות. אפשר לסיים גם אחרי טעות. כדי לסיים בלי טעויות, כדאי להימנע מהחזרת קבוצה שמתאימה לרמז, משאלה על פרט חדש שזהה בכל המזוודות שעדיין מתאימות, או מניסיון למסור מזוודה מוקדם מדי.","desk.review":"עיון חוזר בחותמת, שינוי בחירה וביטול בחירה לא נספרים. ביטול המיון מחזיר את המזוודות, ומספר השאלות והטעויות נשאר כמו שהוא.","desk.alt":"ארבע מזוודות על שני מסועים. בפתק האיסוף מופיעה מדבקת עלה. על שתי המזוודות במסוע העליון יש כוכבים, ועל השתיים שמתחת יש עלים.","desk.inspect":"בדיקה","desk.inspectHelp":"כשהמזוודות אינן מחולקות לקבוצות, אפשר ללחוץ על מזוודה כדי לראות את המדבקה, הדוגמה והידית שלה. זה לא נחשב לטעות. אחרי החלוקה, לחיצה על מסוע רק בוחרת קבוצה. רק לחיצה על הכפתור ״למסור״ נחשבת לניסיון להחזיר מזוודה."}}
+const $=id=>document.getElementById(id)
+const names={en:'English',es:'Español','pt-BR':'Português (Brasil)',fr:'Français',de:'Deutsch',ja:'日本語',ko:'한국어',ar:'العربية',hi:'हिन्दी',zh:'中文',ru:'Русский',he:'עברית'}
+const framed=self!==top
+const params=new URL(location.href)
+const locale=value=>Object.keys(names).find(l=>l.toLowerCase()===value?.toLowerCase())
+let lang=locale(params.searchParams.get('lang'))||locale(navigator.language)||locale(navigator.language.split('-')[0])||'en'
+const t=(key,vars={})=>words[lang]['desk.'+key].replace(/\{(\w+)\}/g,(_,k)=>typeof vars[k]==='number'?Intl.NumberFormat(lang).format(vars[k]):vars[k])
+const attr=x=>x.replaceAll('&','&amp;').replaceAll('"','&quot;')
+const official=framed||location.origin==='https://games.edugamehq.com'
+const detailURL=()=>official?'https://www.edugamehq.com'+(lang==='en'?'':'/'+lang.toLowerCase())+'/games/lost-and-found-desk/':'detail.html?lang='+lang
+function localize(){
+  document.documentElement.lang=lang
+  document.documentElement.dir=['he','ar'].includes(lang)?'rtl':'ltr'
+  document.title=t('title')
+  $('lang').ariaLabel=t('lang')
+  $('lang').value=lang
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t))
+}
+for(const [k,v] of Object.entries(names))$('lang').add(new Option(v,k))
+$('lang').onchange=e=>{
+  lang=locale(e.target.value)||'en'
+  params.href=location.href;params.searchParams.set('lang',lang)
+  try{history.replaceState(null,'',params)}catch{location.replace(params);return}
+  render()
+}
+
+// Bag codes are three bits, in sticker / print / opening order.
+const bit=(bag,i)=>bag>>(2-i)&1
+const split=(rack,i,v)=>rack.filter(b=>bit(b,i)===v)
+const features=[0,1,2]
+const balanced=r=>features.filter(i=>split(r,i,0).length===2)
+const racks=[]
+for(let mask=0;mask<256;mask++){
+  const r=Array.from({length:8},(_,n)=>n).filter(n=>mask>>n&1)
+  if(r.length===4) racks.push(r)
+}
+const challenges=racks.filter(r=>balanced(r).length===1)
+function draw(n){
+  const buf=new Uint32Array(1)
+  do crypto.getRandomValues(buf); while(buf[0]>=2**32-2**32%n)
+  return buf[0]%n
+}
+const pick=list=>list[draw(list.length)]
+const id=()=>crypto.getRandomValues(new Uint32Array(4)).join('-')
+function deal(mode='practice',prior){
+  const tally=prior?.tally||{total:0,wins:0,clean:0,record:0,free:0}
+  const prev=prior?.rack||[]
+  let rack
+  if(mode==='practice')rack=[0,4]
+  else if(mode==='free'&&tally.free<2)rack=tally.free?[0,7,4,6]:[0,1,4,6]
+  else{
+    const pool=mode==='duo'?challenges:racks
+    const adjacent=pool.filter(r=>r.filter(b=>prev.includes(b)).length===3)
+    const varied=adjacent.filter(r=>!balanced(prev).some(i=>balanced(r).includes(i)))
+    const list=varied.length&&(mode==='duo'||draw(2))?varied:adjacent.length?adjacent:pool
+    const remaining=pick(list).slice()
+    rack=[]
+    while(remaining.length)rack.push(...remaining.splice(draw(remaining.length),1))
+  }
+  return {v:3,mistakes:[],order:id(),rev:0,rack,target:pick(rack),mode,tally,recent:prior?.recent||[],shown:rack.slice(),history:[],
+    clues:[null,null,null],axis:null,choice:null,done:false,error:'',sound:prior?.sound??true,quiet:prior?.quiet??false}
+}
+const count=s=>s.clues.filter(x=>x!==null).length
+const matches=s=>s.rack.filter(b=>s.clues.every((v,i)=>v===null||bit(b,i)===v))
+const canGive=s=>matches(s).length===1&&s.shown.length===1&&s.shown[0]===matches(s)[0]&&s.target===s.shown[0]
+function valid(s){
+  try{
+    const flag=x=>typeof x==='boolean',dim=x=>features.includes(x),binary=x=>x===1||x===0
+    const list=x=>Array.isArray(x)&&x.length>0&&new Set(x).size===x.length&&x.every(b=>Number.isInteger(b)&&b>=0&&b<8)
+    if(s.v!==3||!/^\d+(-\d+){3}$/.test(s.order)||!Number.isSafeInteger(s.rev)||s.rev<0||
+       !['practice','free','duo'].includes(s.mode)||!list(s.rack)||s.rack.length!==(s.mode==='practice'?2:4)||
+       !s.rack.includes(s.target)||s.clues.length!==3||!s.clues.every((v,i)=>v===null||v===bit(s.target,i))||
+       ![s.done,s.sound,s.quiet].every(flag)||!['','blind','wrong','clear','same'].includes(s.error)||
+       !Array.isArray(s.mistakes)||s.mistakes.length>4||new Set(s.mistakes).size!==s.mistakes.length||
+       !s.mistakes.every(k=>['same','wrong','clear','blind'].includes(k))||s.tally.clean>s.tally.wins||
+       !['total','wins','clean','record','free'].every(k=>Number.isSafeInteger(s.tally[k])&&s.tally[k]>=0)||
+       s.tally.record>3||s.tally.free+s.tally.wins>s.tally.total||!Array.isArray(s.history)||s.history.length>3)return false
+    if((s.error==='wrong'&&s.axis===null)||(s.mode==='practice'&&s.rack.join()!=='0,4')||(s.mode==='duo'&&balanced(s.rack).length!==1))return false
+    if(!Array.isArray(s.recent)||s.recent.length>5||!s.recent.every(x=>[1,2,3].includes(x)))return false
+    let r=s.rack
+    for(const h of [...s.history,s]){
+      if(!list(h.shown)||r.join()!==h.shown.join())return false
+      if(h.axis===null)return h===s&&s.choice===null&&(!s.done||canGive(s))
+      if(!dim(h.axis)||s.clues[h.axis]===null)return false
+      const keep=split(r,h.axis,s.clues[h.axis])
+      if(!keep.length||keep.length===r.length)return false
+      r=keep
+    }
+    return !s.done&&(s.choice===null||binary(s.choice))
+  }catch{return false}
+}
+// Each order retains every kind of mistake until the next deal.
+// Sorting snapshots never carry eligibility, the tally, or the question ledger.
+function mistake(s,reason){
+  if(!s.mistakes.includes(reason))s.mistakes.push(reason)
+  return s.error=reason
+}
+const withinTwo=s=>s.mode==='duo'&&count(s)<=2
+const perfect=s=>withinTwo(s)&&s.mistakes.length===0
+function apply(s,action){
+  const [key,n]=action.split('-'),i=Number(n)
+  if(key==='sound'||key==='quiet'){s[key]=!s[key];return 'toggle'}
+  if(s.done){
+    if(key==='free'||key==='duo'||key==='practice'){Object.assign(s,deal(key,s));return 'deal'}
+    return
+  }
+  if(key==='inspect')return // View-only. Never a ledger action.
+  s.error=''
+  if(key==='ask'&&features.includes(i)){
+    const fresh=s.clues[i]===null
+    const pool=fresh?matches(s):s.shown
+    if(!split(pool,i,0).length||!split(pool,i,1).length)return fresh?mistake(s,'same'):'reviewOnly'
+    s.clues[i]=bit(s.target,i)
+    s.axis=i;s.choice=null
+    return fresh?'stamp':'review'
+  }
+  if(key==='lane'&&s.axis!==null&&(i===0||i===1)){
+    s.choice=s.choice===i?null:i
+    return 'select'
+  }
+  if(key==='shelve'&&s.choice!==null){
+    const {axis,shown,choice}=s
+    s.choice=null
+    if(choice===s.clues[axis])return mistake(s,'wrong')
+    s.history.push({axis,shown})
+    s.shown=split(shown,axis,1-choice)
+    s.axis=null
+    return 'roll'
+  }
+  if(key==='undo'&&s.history.length){
+    const {axis,shown}=s.history.pop()
+    s.axis=axis;s.shown=shown;s.choice=null
+    return 'restore'
+  }
+  if(key==='cancel'){s.choice=null;return 'select'}
+  if(key==='give'){
+    if(matches(s).length!==1)return mistake(s,'blind')
+    if(!canGive(s))return mistake(s,'clear')
+    s.done=true
+    if(s.mode!=='practice'){
+      s.recent=[...s.recent,count(s)].slice(-5)
+      s.tally.total++
+      s.tally.record=Math.max(s.tally.record,count(s))
+      if(s.mode==='free')s.tally.free++
+      else if(withinTwo(s)){
+        s.tally.wins++
+        if(perfect(s))s.tally.clean++
+      }
+    }
+    return 'success'
+  }
+}
+
+const svg=(content,view='0 0 48 48',cls='icon')=>`<svg aria-hidden="true" class="${cls}" viewBox="${view}" fill="none" stroke="#23384a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`
+const ink=[
+ '<path fill="#ffbd31" d="m24 3 6 13 15 2-11 11 3 15-13-7-13 7 3-15L3 18l15-2z"/>',
+ '<path fill="#53be81" d="M11 38Q-3 11 42 5q2 44-31 33Z"/><path d="M5 44 32 17M19 30l-1-10m4 7h9"/>',
+ '<rect x="3" y="3" width="42" height="42" rx="9" fill="#f58d50"/><path stroke="#fff6cb" stroke-width="8" d="M14 14h.1M34 14h.1M24 24h.1M14 34h.1M34 34h.1"/>',
+ '<rect x="3" y="3" width="42" height="42" rx="9" fill="#f58d50"/><path stroke="#fff6cb" stroke-width="6" d="M13 10v28m11-28v28m11-28v28"/>',
+ ...['M7 37v-9a17 17 0 0 1 34 0v9','M7 37V9h34v28'].map(d=>`<path stroke-width="10" d="${d}"/><path stroke="#f9c17a" stroke-width="4" d="${d}"/><path d="M3 40h42"/>`)
+]
+const glyph=(i,v)=>svg(ink[2*i+v])
+function bag(b){
+ const d=bit(b,2)?'M40 40V7h40v33':'M40 40V26a20 20 0 0 1 40 0v14'
+ const pattern=bit(b,1)?'<path stroke-width="7" stroke="#fff4cb" d="M21 40v56m14-56v56m14-56v56m14-56v56m14-56v56m14-56v56"/>':
+ [48,68,88].map(y=>[22,43,64,85].map(x=>`<circle cx="${x}" cy="${y}" r="6" stroke="none" fill="#fff4cb"/>`).join('')).join('')
+ return svg(`<ellipse cx="61" cy="106" rx="56" ry="6" fill="#132639" stroke="none" opacity=".42"/>
+ <path stroke-width="13" d="${d}"/><path stroke="#ffe1a1" stroke-width="5" d="${d}"/>
+ <rect x="13" y="33" width="101" height="71" rx="14" fill="#ae523c" stroke-width="4"/>
+ <rect x="6" y="33" width="98" height="70" rx="14" fill="#f48649" stroke-width="4"/>
+ ${pattern}<path d="M13 43Q14 38 23 38h68" stroke="#ffce80"/>
+ <path fill="#633f39" d="M6 49q0-16 16-16v8q0 8-9 8zm98 0q0-16-16-16v8q0 8 9 8zM6 87q0 16 16 16v-8q0-8-9-8zm98 0q0 16-16 16v-8q0-8 9-8z"/>
+ <g transform="translate(31 43)"><circle cx="24" cy="25" r="28" fill="#fffded"/>${ink[bit(b,0)]}</g>`,'0 0 120 112','bag')
+}
+function traveler(n,smile){
+ const fur=['#fdad54','#f4ceb0','#b0b5dd','#f9a08c'][n%4]
+ const scarf=['#ed5244','#299489','#546bb1','#d45578'][n%4]
+ return svg(`<path fill="${fur}" d="M28 119q2-38 33-38t34 38Z"/>
+ <path fill="${scarf}" d="M82 80l28 23-18 9-19-25z"/>
+ <rect x="25" y="78" width="70" height="20" rx="9" fill="${scarf}"/>
+ <path fill="${fur}" d="M14 49 12 13Q12 3 40 27q18-6 39 0 31-24 29-12l-2 34Q125 91 61 90 0 90 14 49z"/>
+ <path d="m20 35-1-14 12 10m58 0 12-10-1 14" fill="#ef8263" stroke="none"/>
+ <path d="M48 26l3 9m8-11v12m11-11-2 10" stroke="#a76447" stroke-width="5"/>
+ <ellipse cx="60" cy="72" rx="25" ry="15" fill="#fff5d9" stroke="none"/>
+ <path stroke-width="6" d="${smile?'M32 56q5-10 11 0m34 0q5-10 11 0':'M38 52v5m44-5v5'}"/>
+ <path d="m56 63 4 4 4-4zm-4 8q4 6 8-3 4 9 9 3M23 68 7 65m16 10L9 79m88-11 16-3m-16 10 14 4"/>
+ <path d="M28 62h4m56 0h4" stroke="#f58676" stroke-width="6"/>
+ <path d="M2 116h116" stroke-width="8" stroke="#8c4736"/>
+ <g fill="${fur}"><rect x="16" y="98" width="23" height="18" rx="9"/><rect x="81" y="98" width="23" height="18" rx="9"/></g>`,'0 0 120 120','cat')
+}
+const hand=svg('<path fill="#fffdf3" d="M9 27q-3-8 4-7l5 5V7a4 4 0 0 1 8 0v11q5-4 8 1 9-1 9 8l-6 17H20Z"/>','0 0 48 48','hand')
+const icons={
+ undo:'M17 8 4 21l13 12M5 21h24q13 0 13 12v7',
+ shelve:'M6 31v10h36V31M24 4v26M12 19l12 12 12-12M5 6h7m24 0h7',
+ give:'M24 32V5M12 17 24 5l12 12M5 31l8 9h22l8-9',
+ settings:'M6 13h8m10 0h18M6 35h18m10 0h8M14 13a5 5 0 1 0 10 0 5 5 0 1 0-10 0M24 35a5 5 0 1 0 10 0 5 5 0 1 0-10 0',
+ next:'M7 24h33M25 9l15 15-15 15'
+}
+const icon=k=>svg(`<path stroke="currentColor" stroke-width="5" d="${icons[k]}"/>`)
+
+// One atomic record per origin. Serialize initialization and read/modify/write,
+// including preferences, and re-check the presented order and revision in the lock.
+const slot='ehq.desk.r1.2'
+let state,volatile=framed
+function read(){
+  let raw
+  try{raw=localStorage.getItem(slot)}catch{volatile=true}
+  try{const s=JSON.parse(raw);if(valid(s))return s}catch{}
+}
+function write(s){
+  if(volatile)return
+  try{
+    const raw=JSON.stringify(s)
+    localStorage.setItem(slot,raw)
+    if(localStorage.getItem(slot)!==raw)volatile=true
+  }catch{volatile=true}
+}
+function lock(fn){
+  if(volatile)return fn()
+  try{
+    if(navigator.locks)return navigator.locks.request(slot,fn).catch(e=>{
+      if(e.name!=='SecurityError')throw e
+      volatile=true;fn()
+    })
+  }catch{volatile=true}
+  volatile=true
+  fn()
+}
+const tag=s=>s.order+'/'+s.rev
+function transact(action,expected){
+  return lock(()=>{
+    let s=volatile?state:read()
+    if(volatile)s=state
+    if(!s){s=deal();write(s)}
+    if(!action){if(!state||tag(s)!==tag(state)){state=s;render()}return}
+    const setting=['sound','quiet'].includes(action)
+    if(tag(s)!==expected&&!setting){
+      if(tag(s)!==tag(state)){state=s;render('updated')}
+      return
+    }
+    const next=structuredClone(s),evt=apply(next,action)
+    if(!evt)return
+    next.rev++
+    write(next)
+    const before=state
+    state=next
+    render(evt,action,before)
+  })
+}
+if(!framed){
+  addEventListener('storage',e=>{if(e.key===slot||!e.key)transact()})
+  addEventListener('pageshow',e=>{if(e.persisted)transact()})
+}
+
+const feature=(i,v)=>t(['star','leaf','dots','lines','round','square'][2*i+v])
+const description=b=>t('bag',{a:feature(0,bit(b,0)),b:feature(1,bit(b,1)),c:feature(2,bit(b,2))})
+const answer=(i,v)=>t('answer',{feature:feature(i,v)})
+const bagArt=b=>`<span data-piece="${b}">${bag(b)}</span>`
+const act=(action,content,label='',extra='')=>`<button data-action="${action}" ${label?'aria-label="'+attr(label)+'"':''} ${extra}>${content}</button>`
+const button=key=>document.querySelector('[data-action="'+key+'"]')
+const focusKey=key=>button(key)?.focus({preventScroll:true})
+function belt(v){
+  const {shown,axis,choice,error}=state
+  const group=split(shown,axis,v)
+  const wrong=error==='wrong'&&state.clues[axis]===v
+  return act('lane-'+v,`<b>${glyph(axis,v)}</b>${group.map(bagArt).join('')}<i aria-hidden="true">${choice===v?'✓':''}</i>`,
+    [t('lane',{feature:feature(axis,v)}),...group.map(description)].join(' '),
+    `class="belt ${wrong?'wrong':''}" aria-pressed="${choice===v}"`)
+}
+// Use only the visible bag code. Keep the controls, focus and hit areas in place.
+// The next render removes the readout. No ledger, lock, sound or answer lookup.
+function closeLook(){
+  $('peek')?.remove()
+  document.querySelector('.looking')?.classList.remove('looking')
+}
+function lookAt(el){
+  const piece=el.querySelector('[data-piece]')
+  if(!piece||!el.closest('.unsorted'))return
+  const b=Number(piece.dataset.piece)
+  closeLook()
+  el.classList.add('looking')
+  el.focus({preventScroll:true})
+  const readout=document.createElement('span')
+  readout.id='peek'
+  readout.dir='ltr'
+  const lens=svg('<circle cx="19" cy="19" r="13" stroke="currentColor" stroke-width="5"/><path d="m29 29 13 13" stroke="currentColor" stroke-width="6"/>')
+  readout.innerHTML=lens+'<span dir="auto">'+t('inspect')+'</span>'+
+    features.map(i=>glyph(i,bit(b,i))).join('')+'<span class="sr" dir="auto">'+description(b)+'</span>'
+  $('feedback').append(readout)
+}
+function render(evt='',action='',before){
+  document.querySelectorAll('.ghost').forEach(el=>el.remove())
+  const old=positions(),prior=document.activeElement?.dataset.action
+  localize()
+  document.querySelector('main').hidden=false
+  const s=state,{mode,axis,choice,clues,done,error,shown,tally}=s
+  const guest=tally.total-Number(done&&mode!=='practice')+Number(mode!=='practice')
+  const n=count(s),ready=canGive(s)
+  const questions=t(['qzero','qone','qtwo','qthree'][n])
+  for(const a of [$('brand'),$('back')]){
+    a.href=detailURL()
+    if(official)a.target='_blank'
+  }
+  $('memory').hidden=!volatile
+  $('settings').ariaLabel=t('settings')
+  $('guest').innerHTML=done?'<div class="leaving">'+bagArt(shown[0])+traveler(guest,true)+'</div>':traveler(guest,false)
+  $('ticket').innerHTML=`<div><strong>${t(mode)}</strong><span aria-hidden="true">${t('q',{n})}</span><span class="sr">${questions}</span></div>
+    <section dir="ltr" role="group" aria-label="${attr(t('ticket'))}">${clues.map((v,i)=>v===null?'<b aria-hidden="true">?</b>':
+    `<b role="img" aria-label="${attr(answer(i,v))}" class="sealed ${axis===i?'active':''}">${glyph(i,v)}</b>`).join('')}</section>`
+  $('stamps').innerHTML=features.map(i=>{
+    const name=t(['badge','print','grip'][i])
+    const hint=i===0&&mode==='practice'&&!n
+    return act('ask-'+i,`<span>${glyph(i,0)}${glyph(i,1)}</span><span dir="auto">${name}</span>${hint?hand:''}`,
+     name+' · '+feature(i,0)+' · '+feature(i,1),`aria-pressed="${axis===i}" ${done||ready?'disabled':''}`)
+  }).join('')
+  const status=done?(mode==='duo'?(perfect(s)?'perfect':withinTwo(s)?'met':'over'):'thanks'):
+    error||(ready?'ready':choice!==null?'confirm':axis!==null?'choose':n?(matches(s).length===1?'clear':'more'):'ask')
+  const reviewed=evt==='reviewOnly'?Number(action.split('-')[1]):null
+  const message=reviewed===null?t(status):answer(reviewed,clues[reviewed])
+  const conflict=error==='wrong'?glyph(axis,clues[axis]):''
+  const speak=[axis!==null?answer(axis,clues[axis]):'',choice!==null?t('selected',{feature:feature(axis,choice)}):'',questions].join(' ')
+  $('feedback').className=error?'alert':''
+  $('feedback').innerHTML=`<span class="sr">${speak}</span>${conflict?'<b dir="ltr">'+conflict+' = '+conflict+'</b>':''}<span>${evt==='updated'?t('updated'):message}</span>`
+  $('deck').className=axis!==null?'split':done?'won':''
+  if(done){
+    $('deck').innerHTML=`<div class="receipt">${svg('<circle cx="24" cy="24" r="21" fill="#fff4d7"/><path d="M12 24l8 8 16-17" stroke="#197358" stroke-width="6"/>')}${questions}</div>
+      ${mode==='duo'?'<div class="totals" dir="auto">'+t('wins',{n:tally.wins})+'<br>'+t('clean',{n:tally.clean})+'</div>':''}
+      <strong>${t('next')}</strong><div class="next">${act('free',icon('next')+t('free'))}${act('duo',t('duo'))}</div>`
+    $('actions').innerHTML=act('practice',t('again'))
+  }else{
+    $('deck').innerHTML=axis!==null?belt(0)+belt(1):
+      `<div class="belt unsorted size${shown.length}">${shown.map(b=>act('inspect-'+b,bagArt(b),t('inspect')+' · '+description(b))).join('')}</div>`
+    $('actions').innerHTML=act('undo',icon('undo'),t('undo'),s.history.length?'':'disabled')+
+      act('shelve',icon('shelve')+t('shelve'),'',choice===null?'disabled':'')+
+      act('give',icon('give')+t('give'),'',ready?'class="go"':'')
+  }
+  $('switches').innerHTML=['sound','quiet'].map(k=>act(k,t(k==='quiet'?'motion':k)+' '+(s[k]?'✓':'○'),'',`aria-pressed="${s[k]}"`)).join('')
+  $('stats').innerHTML=(s.recent.length?'<div class="recent" dir="ltr">'+s.recent.map(v=>'<strong aria-label="'+attr(t(['qzero','qone','qtwo','qthree'][v]))+'">'+t('q',{n:v})+'</strong>').join('')+'</div>':'')+['total','record','wins','clean'].map(k=>`<p>${t(k,{n:tally[k]})}</p>`).join('')
+  document.body.classList.toggle('quiet',reduced())
+  if(prior){
+    let key=prior
+    if(!button(key)||button(key).disabled)key=done?'free':ready?'give':axis!==null?'lane-0':'ask-0'
+    focusKey(key)
+  }
+  if(before)feedback(evt,old,before)
+}
+const reduced=()=>state.quiet||matchMedia('(prefers-reduced-motion: reduce)').matches
+let context
+function sound(evt){
+  if(!context||!state.sound)return
+  const notes={stamp:[280,540],wrong:[220,175],blind:[220,175],clear:[220,175],roll:[480,330],success:[440,554,659,880],same:[265],deal:[550,720]}
+  ;(notes[evt]||[400]).forEach((freq,i)=>{
+    const osc=context.createOscillator(),gain=context.createGain(),at=context.currentTime+i*.09
+    osc.type='triangle';osc.frequency.value=freq
+    gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.15,at+.008)
+    gain.gain.exponentialRampToValueAtTime(.001,at+.14)
+    osc.connect(gain).connect(context.destination);osc.start(at);osc.stop(at+.16)
+  })
+}
+function positions(){
+  return new Map([...document.querySelectorAll('#deck [data-piece]')].map(el=>[+el.dataset.piece,{el,box:el.getBoundingClientRect()}]))
+}
+function feedback(evt,old,before){
+  sound(evt)
+  if(reduced())return
+  if(evt==='stamp')document.querySelector('.sealed.active').animate([{transform:'scale(1.6) rotate(12deg)'},{transform:'scale(.88)'},{transform:'scale(1)'}],210)
+  if(evt==='success'){
+    const exit=document.querySelector('.leaving')
+    exit.animate([{transform:'translateX(0)'},{transform:'translate(15px,-7px)'},{transform:'translateX(30px)'},{transform:'translate(48px,-7px)'},{transform:'translateX(66px)',opacity:1},{transform:'translateX(100px)',opacity:0}],{duration:1400,easing:'ease-in-out',fill:'forwards'})
+  }
+  if(!['stamp','review','restore','wrong','roll'].includes(evt))return
+  const now=positions()
+  for(const [b,{el,box}] of old){
+    const end=now.get(b)?.box
+    if(!box.width||evt==='wrong'&&bit(b,before.axis)!==before.choice)continue
+    const copy=el.cloneNode(true)
+    copy.className='ghost';copy.ariaHidden='true';copy.removeAttribute('data-piece')
+    Object.assign(copy.style,{width:box.width+'px',top:box.y+'px',left:box.x+'px'})
+    document.body.append(copy)
+    const destination=now.get(b)?.el
+    if(evt==='wrong')destination.style.opacity=0
+    const anim=copy.animate(evt==='wrong'?[{transform:'translateY(0)'},{transform:'translateY(-11px)'},{transform:'translateY(0)'}]:
+      [{opacity:.85},{transform:end?`translate(${end.x-box.x}px,${end.y-box.y}px)`:'translateX(96px)',opacity:0}],
+      {duration:evt==='wrong'?260:190,easing:'ease-out'})
+    anim.onfinish=anim.oncancel=()=>{copy.remove();if(destination)destination.style.opacity=''}
+  }
+}
+
+$('settings').innerHTML=icon('settings')
+$('settings').onclick=()=>$('panel').showModal()
+const down=new Map()
+const control=e=>e.target.closest('button[data-action]')
+document.addEventListener('pointerdown',e=>{
+  const el=control(e)
+  if(!el||el.disabled||!e.isPrimary||e.button!==0)return
+  down.set(e.pointerId,{el,version:tag(state)})
+},true)
+document.addEventListener('pointercancel',e=>down.delete(e.pointerId),true)
+addEventListener('blur',()=>down.clear())
+document.addEventListener('keydown',e=>{
+  if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault()
+  if(e.key==='Escape'&&!$('panel').open&&state&&!state.done){
+    if($('peek'))closeLook()
+    else transact('cancel',tag(state))
+  }
+})
+document.addEventListener('click',e=>{
+  const el=control(e)
+  if(!el||el.disabled)return
+  if(e.detail){
+    const start=down.get(e.pointerId)
+    down.delete(e.pointerId)
+    if(start?.el!==el||start.version!==tag(state)||!el.contains(document.elementFromPoint(e.clientX,e.clientY)))return
+  }
+  // The ungrouped bag is a view control, even when it is the last bag.
+  if(el.dataset.action.startsWith('inspect-')){
+    lookAt(el)
+    return
+  }
+  if(state.sound||el.dataset.action==='sound'){
+    try{context??=new AudioContext();if(context.state==='suspended')context.resume()}catch{}
+  }
+  transact(el.dataset.action,tag(state))
+})
+transact()
+
+})()
+</script></body></html>
