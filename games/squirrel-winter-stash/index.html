@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squirrel’s Winter Stash</title>
+<style>
+:root{--pine:#124847;--cream:#fff9e8;--sea:#12685e;--gold:#ffca65;font:600 17px/1.35 ui-rounded,"Avenir Next","Trebuchet MS",system-ui,sans-serif;color:var(--pine);background:#d7eeeb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 20%,#fffae5,transparent 73%),radial-gradient(#fff9 1px,transparent 2px) 0 0/29px 29px,linear-gradient(#b6e2e1,#deefe1);padding:6px 8px 12px}
+h1{font:bold clamp(20px,4vw,32px)/1.04 "Avenir Next",ui-rounded,system-ui,sans-serif;margin:0;letter-spacing:-.035em;text-wrap:balance}
+button,select,.link{cursor:pointer;color:inherit;font:inherit;border:none;border-radius:24px;background:var(--cream);min-height:44px;min-width:44px;box-shadow:0 3px 0 #184b4933;padding:6px 15px;touch-action:manipulation}
+button:hover,select:hover,.link:hover{background:white}
+button:active,.link:active{translate:0 2px}
+:focus-visible{outline:4px solid #823767;outline-offset:1px}
+select{max-width:122px;font-size:14px;padding:4px 8px}
+[hidden]{display:none!important}
+.primary{background:var(--sea);color:white}
+.primary:hover{background:var(--pine)}
+
+body{display:grid;place-items:start center;padding-top:max(6px,calc((100svh - 940px)/2))}
+main{width:min(100%,max(304px,min(880px,calc((100svh - 255px)*1.226))));min-width:0}
+header,.row,button{display:flex;align-items:center;gap:7px}
+header{height:56px;margin-bottom:12px;justify-content:end}
+h1{margin-inline-end:auto;font-size:clamp(17px,3.5vw,26px)}
+button{justify-content:center}
+header button{padding:0;border-radius:50%}
+button svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#calm[aria-pressed=true],.level[aria-pressed=true]{background:var(--pine);color:white}
+#sound[aria-pressed=false] .waves,#sound[aria-pressed=true] .off{display:none}
+#scene{position:relative;isolation:isolate;aspect-ratio:760/620;direction:ltr;box-shadow:0 0 0 5px #fffdf2,0 11px 32px #235d5830;border-radius:clamp(18px,3vw,34px);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#scene>svg{display:block;width:100%;pointer-events:none;stroke-linecap:round;stroke-linejoin:round}
+.hit{position:absolute;background:transparent!important;box-shadow:none;padding:0;border-radius:35%;touch-action:manipulation}
+.hit:active{translate:none}
+.hit:focus-visible{outline-offset:-5px}
+@media(hover:hover){.hit:enabled:hover:after,.hit:enabled:active:after{content:"";position:absolute;bottom:0;width:86%;aspect-ratio:2.05;box-shadow:0 0 0 4px #fffbcd,inset 0 0 0 3px #15565c;border-radius:50%}}
+button:disabled{pointer-events:none;cursor:default}
+#scene[aria-busy=true] #speech{visibility:hidden}
+#scene[aria-busy=true]:not(.watching) #pits{opacity:.36}
+#modes button:disabled,#confirm:disabled,#actions button:disabled{opacity:.42;box-shadow:none}
+#hint,#snow{width:24%;height:23%;left:45.5%;top:6%}
+#hint:after{display:none}#snow:hover:after{height:92%}
+.row{justify-content:center;flex-wrap:wrap;text-align:center}
+#instruction{min-height:68px;padding:10px 0 4px;font-size:clamp(16px,2.6vw,21px)}
+#prompt{flex:1;min-width:145px;text-wrap:balance}
+#practice{background:var(--gold);border-radius:20px;padding:4px 9px;font-size:14px}
+#actions{font-size:16px}
+#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 0}
+#modes button{font-size:clamp(13px,2vw,16px);line-height:1.12;flex-direction:column;gap:1px;padding:4px 3px 7px;border-radius:17px;overflow-wrap:anywhere}
+#modes button[aria-pressed=true]{background:var(--pine);color:white;box-shadow:inset 0 0 0 3px #ffd075,0 3px 0 #17484b}
+#modes svg{height:32px;width:54px;stroke:none;fill:none}
+#results{display:flex;justify-content:center;gap:8px;margin:0 auto 9px;line-height:1.15;font-size:clamp(14px,2vw,17px)}
+#results span{display:flex;align-items:center;gap:5px;max-width:49%;padding:4px 10px 4px 7px;border-radius:18px;background:#fff9e8;box-shadow:0 2px 0 #17484b35;overflow-wrap:anywhere}
+#results svg{flex:none;width:25px;height:25px;stroke-linecap:round;stroke-linejoin:round}
+#basketCue{font-size:15px;margin:0 auto 5px;line-height:1.2;flex-wrap:nowrap;max-width:470px}
+#basketCue svg{width:54px;height:40px;flex:none}
+#confirm{max-width:100%;padding:7px 20px}
+#confirm svg{fill:none;stroke:white}
+#confirm:enabled{outline:3px solid #ffc34f;outline-offset:1px}
+#confirm:focus-visible{outline-color:#823767}
+#scene[aria-busy=true].revealing #pits{opacity:1}
+#scene[aria-busy=true].marking #pits{opacity:.68}
+.level{font-size:18px}
+#temporary{margin:10px 0 0;padding:6px 9px;background:#fff9e8;border-radius:12px;font-size:14px;text-align:center;overflow-wrap:anywhere}
+#status{text-align:center;font-size:15px;color:#8b371f}
+#site{margin:7px auto 0;display:flex;align-items:center;justify-content:center;min-height:44px;width:fit-content;max-width:100%;text-align:center;font-size:14px;color:var(--pine);text-underline-offset:3px}
+#peek:disabled{visibility:hidden;pointer-events:none}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:540px){header{gap:4px}.languages{position:relative;height:44px}
+.languages:after{position:absolute;inset:0;display:grid;place-items:center;border-radius:24px;background:var(--cream);box-shadow:0 3px 0 #184b4933;pointer-events:none;content:attr(data-code) " ⌄";font-size:14px}
+.languages:focus-within{outline:3px solid #823767;border-radius:24px}
+select{width:64px;opacity:0}h1{font-size:15px;line-height:1.12}#actions{font-size:14px}button{padding:5px 11px}#instruction{gap:4px}#peek{font-size:14px;max-width:44%}}
+@media(prefers-reduced-motion:reduce){button:active{translate:none}}
+</style>
+<noscript>Please enable JavaScript and reopen the game. 请启用 JavaScript 后重新打开游戏。</noscript>
+<main hidden id="app">
+<header>
+<h1 data-text="game.title"></h1>
+<button id="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button id="calm"><svg viewBox="0 0 24 24"><path d="M2 10h11a3 3 0 1 0-3-3M3 14h6a3 3 0 1 1-3 3m9-3h4a3 3 0 1 0-2-5"/></svg></button>
+<div class="languages"><select id="locale"></select></div>
+</header>
+<div id="scene" dir="ltr">
+<svg viewBox="0 0 760 620" aria-hidden="true">
+<defs id="defs"></defs>
+<g id="land"></g><g id="winter"></g><g id="objects"></g>
+<g id="actors"></g><g id="pantry"></g><g id="pits"></g><g id="speech"></g><g id="effect"></g>
+</svg>
+<button class="hit" id="hint" hidden></button>
+<button class="hit" id="snow" hidden></button>
+</div>
+<div class="row" id="instruction">
+<span id="prompt"></span><span id="practice" data-text="result.practice" hidden></span>
+<button id="peek"><svg viewBox="0 0 24 24"><path d="M1 12Q12-4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="4"/></svg><span data-text="action.lookBack"></span></button>
+</div>
+<div id="results" aria-hidden="true" hidden></div>
+<div id="basketCue" class="row" hidden><svg viewBox="-87 -74 174 122" aria-hidden="true"></svg><span></span></div>
+<div class="row" id="actions">
+<button id="confirm" class="primary" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l5 6 12-13M5 21h15"/></svg><span data-text="pair.confirm"></span></button>
+<button class="level" id="three">3<svg viewBox="0 0 24 24"><circle cx="6" cy="8" r="3"/><circle cx="18" cy="8" r="3"/><circle cx="12" cy="17" r="3"/></svg></button>
+<button class="level" id="four">4<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/></svg></button>
+<button id="retry"><svg viewBox="0 0 24 24"><path d="M2 4v16M21 4L8 12l13 8Z"/></svg><span data-text="action.retry"></span></button>
+<button id="new" class="primary"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M3 4v8h8"/></svg><span data-text="action.new"></span></button>
+</div>
+<div id="modes" hidden><button id="single"></button><button id="shared"></button><button id="split"></button></div>
+<div id="live" role="status" aria-live="polite" class="sr" aria-atomic="true"></div>
+<div id="nextNeed" class="sr" aria-live="polite" aria-atomic="true"></div>
+<div id="temporary" hidden role="note"></div>
+<div id="status" role="alert"></div>
+<a id="site" rel="noopener noreferrer" data-text="detail.site"></a>
+</main>
+<script>
+'use strict'
+;(()=>{
+const strings={"en":{"game.title":"Squirrel’s Winter Stash","phase.hide":"Tap a spot to hide your acorn.","phase.watch":"Watch your friend hide food.","action.snow":"Tap the cloud to make it snow.","phase.find":"Find this food.","result.retry":"Try another spot.","action.lookBack":"Peek","result.done":"All tucked in!","place.pine":"Pine tree","place.rock":"Rock","place.stump":"Tree stump","place.bridge":"Wooden bridge","food.acorn":"Acorn","food.berry":"Berries","food.chestnut":"Chestnut","result.star":"Snowflake earned!","action.new":"New round","action.retry":"Same round","result.practice":"Practice","level.simple":"Three spots","level.more":"Four spots","option.language":"Language","option.sound":"Sound","option.calm":"Less motion","save.bad":"Couldn’t read your save. A new round has started.","save.off":"Saving is off. You can still play.","detail.age":"Ages 6–7 · Early primary","detail.subject":"Thinking & puzzles · Memory and focus","detail.type":"Puzzle games · Logic puzzle","detail.start":"Play","detail.site":"Open on EduGameHQ","detail.copy":"Copy embed code","detail.copied":"Copied!","detail.manual":"Select and copy the code below.","detail.example":"Hide the acorn by the pine. Your friend puts berries by the stump. When the snow falls and you see berries, dig by the stump.","detail.how":"Tap a spot or use the arrow keys and Enter. Tap the cloud when you’re ready. For a snowflake, find each food on the first try without peeking or replaying the same round.","detail.more":"Try four spots for an extra chestnut. Can you remember where both foods your friend hid are?","detail.embed":"Embed this game","detail.before":"Before the snow","detail.after":"Find the berries","mode.single":"One at a time","mode.shared":"One basket","mode.split":"Two baskets","pair.shared":"Pick two spots in any order.","pair.split":"Pick two spots in picture order.","pair.confirm":"Dig both","pair.change":"Tap a mark to change it.","pair.again":"Try another pair.","pair.empty":"Empty","pair.ready":"Both foods found!","pair.beforeShared":"One basket. Remember both spots.","pair.beforeSplit":"Two baskets. Remember which food is where.","detail.pair":"With four spots, you can also uncover two spots together. Pick one basket for any order, or two baskets to follow the pictures. Mark two spots. Tap a mark again to change it. Dig both together, then find your acorn.","pair.splitMiss":"That didn’t match. Try again in picture order.","pair.sharedMiss":"That didn’t match. Pick two spots again.","pair.swap":"You found both spots! Swap the order and try again.","mark.right":"Mark {number}, {place}, {food}. Correct!","mark.wrong":"Mark {number}, {place}, {food}. Not a match.","mark.swap":"Mark {number}, {place}, {food}. Right spot, different order.","embed.temporary":"Progress stays in this tab only. If you refresh or leave the page, you’ll lose your progress in this round."},"es":{"game.title":"La despensa de invierno de la ardilla","phase.hide":"Toca un lugar para esconder tu bellota.","phase.watch":"Fíjate dónde esconde su comida tu amigo.","action.snow":"Toca la nube para que nieve.","phase.find":"Encuentra esta comida.","result.retry":"Prueba en otro lugar.","action.lookBack":"Echar un vistazo","result.done":"¡Toda la comida a salvo!","place.pine":"Pino","place.rock":"Roca","place.stump":"Tocón","place.bridge":"Puente de madera","food.acorn":"Bellota","food.berry":"Bayas","food.chestnut":"Castaña","result.star":"¡Ganaste un copo de nieve!","action.new":"Nueva ronda","action.retry":"Repetir ronda","result.practice":"Práctica","level.simple":"Tres lugares","level.more":"Cuatro lugares","option.language":"Idioma","option.sound":"Sonido","option.calm":"Menos movimiento","save.bad":"No se pudo leer la partida guardada. Ha empezado una ronda nueva.","save.off":"No se puede guardar la partida. Puedes seguir jugando.","detail.age":"De 6 a 7 años · Primeros cursos de primaria","detail.subject":"Pensamiento y acertijos · Memoria y atención","detail.type":"Juegos de ingenio · Acertijo de lógica","detail.start":"Jugar","detail.site":"Abrir en EduGameHQ","detail.copy":"Copiar código de inserción","detail.copied":"¡Copiado!","detail.manual":"Selecciona y copia el código de abajo.","detail.example":"Esconde la bellota junto al pino. Tu amigo deja las bayas junto al tocón. Cuando nieve y veas las bayas, cava junto al tocón.","detail.how":"Toca un lugar o usa las flechas y después Intro. Cuando ya quieras que nieve, toca la nube. Para ganar un copo, busca cada alimento a la primera, sin mirar las pistas ni repetir esa misma ronda.","detail.more":"Prueba con cuatro lugares y una castaña más. ¿Recuerdas dónde escondió tu amigo sus dos alimentos?","detail.embed":"Insertar este juego","detail.before":"Antes de que nieve","detail.after":"Encuentra las bayas","mode.single":"De uno en uno","mode.shared":"Una cesta","mode.split":"Dos cestas","pair.shared":"Elige dos lugares en cualquier orden.","pair.split":"Elige dos lugares en el orden de las imágenes.","pair.confirm":"Cavar en los dos","pair.change":"Toca una marca para cambiarla.","pair.again":"Prueba con otros dos lugares.","pair.empty":"Vacío","pair.ready":"¡Encontraste los dos alimentos!","pair.beforeShared":"Una cesta. Recuerda los dos lugares.","pair.beforeSplit":"Dos cestas. Recuerda qué comida está en cada lugar.","detail.pair":"Con cuatro lugares también puedes destapar dos a la vez. Elige una cesta para jugar en cualquier orden, o dos cestas para seguir las imágenes. Marca dos lugares. Toca una marca otra vez para cambiarla. Cava en los dos a la vez y luego busca tu bellota.","pair.splitMiss":"Esta vez no coincidieron. Inténtalo otra vez en el orden de las imágenes.","pair.sharedMiss":"Esta vez no coincidieron. Elige dos lugares de nuevo.","pair.swap":"¡Encontraste los dos lugares! Pruébalos en el orden contrario.","mark.right":"Marca {number}, {place}, {food}. ¡Correcto!","mark.wrong":"Marca {number}, {place}, {food}. No coincide.","mark.swap":"Marca {number}, {place}, {food}. El lugar es correcto, pero va en otro orden.","embed.temporary":"Tu progreso se queda solo en esta pestaña. Si recargas la página o sales de ella, perderás el progreso de esta ronda."},"pt-BR":{"game.title":"A despensa de inverno do esquilo","phase.hide":"Toque em um lugar para esconder sua bolota.","phase.watch":"Veja onde seu amigo esconde a comida.","action.snow":"Toque na nuvem para fazer nevar.","phase.find":"Encontre essa comida.","result.retry":"Tente em outro lugar.","action.lookBack":"Dar uma espiada","result.done":"Toda a comida guardada!","place.pine":"Pinheiro","place.rock":"Pedra","place.stump":"Toco de árvore","place.bridge":"Ponte de madeira","food.acorn":"Bolota","food.berry":"Frutinhas","food.chestnut":"Castanha","result.star":"Você ganhou um floco de neve!","action.new":"Nova rodada","action.retry":"Repetir rodada","result.practice":"Treino","level.simple":"Três lugares","level.more":"Quatro lugares","option.language":"Idioma","option.sound":"Som","option.calm":"Menos movimento","save.bad":"Não deu para ler o jogo salvo. Uma nova rodada começou.","save.off":"Não dá para salvar o jogo. Você pode continuar jogando.","detail.age":"De 6 a 7 anos · Primeiros anos do ensino fundamental","detail.subject":"Raciocínio e desafios · Memória e atenção","detail.type":"Jogos de raciocínio · Desafio de lógica","detail.start":"Jogar","detail.site":"Abrir no EduGameHQ","detail.copy":"Copiar código de incorporação","detail.copied":"Copiado!","detail.manual":"Selecione e copie o código abaixo.","detail.example":"Esconda a bolota perto do pinheiro. Seu amigo põe as frutinhas perto do toco. Quando nevar e você vir as frutinhas, cave perto do toco.","detail.how":"Toque em um lugar ou use as setas e depois Enter. Toque na nuvem quando estiver pronto. Para ganhar um floco de neve, encontre cada comida na primeira tentativa, sem espiar nem repetir a rodada.","detail.more":"Experimente quatro lugares e uma castanha a mais. Você consegue lembrar onde seu amigo escondeu os dois tipos de comida?","detail.embed":"Incorporar este jogo","detail.before":"Antes da neve","detail.after":"Encontre as frutinhas","mode.single":"Um por vez","mode.shared":"Uma cesta","mode.split":"Duas cestas","pair.shared":"Escolha dois lugares em qualquer ordem.","pair.split":"Escolha dois lugares na ordem das figuras.","pair.confirm":"Cavar nos dois","pair.change":"Toque em uma marca para mudá-la.","pair.again":"Tente outros dois lugares.","pair.empty":"Vazio","pair.ready":"Você achou os dois alimentos!","pair.beforeShared":"Uma cesta. Lembre-se dos dois lugares.","pair.beforeSplit":"Duas cestas. Lembre-se de onde está cada alimento.","detail.pair":"Com quatro lugares, você também pode descobrir dois de uma vez. Escolha uma cesta para jogar em qualquer ordem ou duas cestas para seguir a ordem das figuras. Marque dois lugares. Toque de novo em uma marca para mudá-la. Cave nos dois lugares de uma vez e depois encontre sua bolota.","pair.splitMiss":"Desta vez não deu certo. Tente de novo na ordem das figuras.","pair.sharedMiss":"Desta vez não deu certo. Escolha dois lugares de novo.","pair.swap":"Você achou os dois lugares! Tente de novo na ordem inversa.","mark.right":"Marca {number}, {place}, {food}. Acertou!","mark.wrong":"Marca {number}, {place}, {food}. Não bate.","mark.swap":"Marca {number}, {place}, {food}. Lugar certo, em outra posição na ordem.","embed.temporary":"Seu progresso fica só nesta aba. Recarregar a página ou sair apaga o progresso desta rodada."},"fr":{"game.title":"Les réserves d’hiver de l’écureuil","phase.hide":"Touche un endroit pour cacher ton gland.","phase.watch":"Regarde où ton ami cache sa nourriture.","action.snow":"Touche le nuage pour faire tomber la neige.","phase.find":"Trouve cette nourriture.","result.retry":"Essaie à un autre endroit.","action.lookBack":"Jeter un œil","result.done":"Toutes les provisions sont à l’abri !","place.pine":"Pin","place.rock":"Rocher","place.stump":"Souche d’arbre","place.bridge":"Pont en bois","food.acorn":"Gland","food.berry":"Baies","food.chestnut":"Châtaigne","result.star":"Tu as gagné un flocon !","action.new":"Nouvelle manche","action.retry":"Rejouer cette manche","result.practice":"Entraînement","level.simple":"Trois cachettes","level.more":"Quatre cachettes","option.language":"Langue","option.sound":"Son","option.calm":"Moins de mouvement","save.bad":"Impossible de lire ta sauvegarde. Une nouvelle manche a commencé.","save.off":"Tu ne peux pas sauvegarder ta partie. Tu peux continuer à jouer.","detail.age":"De 6 à 7 ans · Début du primaire","detail.subject":"Réflexion et énigmes · Mémoire et attention","detail.type":"Jeux d’énigmes · Casse-tête logique","detail.start":"Jouer","detail.site":"Ouvrir dans EduGameHQ","detail.copy":"Copier le code d’intégration","detail.copied":"Copié !","detail.manual":"Sélectionne et copie le code ci-dessous.","detail.example":"Cache le gland près du pin. Ton ami met les baies près de la souche. Quand la neige tombe et que les baies sont demandées, creuse près de la souche.","detail.how":"Touche un endroit ou utilise les flèches, puis appuie sur Entrée. Touche le nuage quand tu es prêt. Pour gagner un flocon, trouve chaque aliment du premier coup, sans regarder les cachettes ni rejouer la même manche.","detail.more":"Essaie avec quatre cachettes et une châtaigne en plus. Te souviens-tu des deux endroits où ton ami a caché sa nourriture ?","detail.embed":"Intégrer ce jeu","detail.before":"Avant la neige","detail.after":"Trouve les baies","mode.single":"Un à la fois","mode.shared":"Un panier","mode.split":"Deux paniers","pair.shared":"Choisis deux endroits dans l’ordre que tu veux.","pair.split":"Choisis deux endroits dans l’ordre des images.","pair.confirm":"Creuser aux deux endroits","pair.change":"Touche un repère pour le changer.","pair.again":"Essaie deux autres endroits.","pair.empty":"Vide","pair.ready":"Tu as trouvé les deux aliments !","pair.beforeShared":"Un panier. Retiens les deux endroits.","pair.beforeSplit":"Deux paniers. Retiens où se trouve chaque aliment.","detail.pair":"Avec quatre endroits, tu peux aussi en découvrir deux à la fois. Choisis un panier pour jouer dans l’ordre que tu veux ou deux paniers pour suivre l’ordre des images. Marque deux endroits. Touche de nouveau un repère pour le changer. Creuse aux deux endroits à la fois, puis retrouve ton gland.","pair.splitMiss":"Ça ne correspond pas. Réessaie dans l’ordre des images.","pair.sharedMiss":"Ça ne correspond pas. Choisis de nouveau deux endroits.","pair.swap":"Tu as trouvé les deux endroits ! Réessaie dans l’ordre inverse.","mark.right":"Repère {number}, {place}, {food}. C’est correct !","mark.wrong":"Repère {number}, {place}, {food}. Ça ne correspond pas.","mark.swap":"Repère {number}, {place}, {food}. Bon endroit, à choisir dans l’autre ordre.","embed.temporary":"Ta progression reste dans cet onglet uniquement. Si tu recharges la page ou si tu la quittes, tu perdras ta progression dans cette manche."},"de":{"game.title":"Der Wintervorrat des Eichhörnchens","phase.hide":"Tippe auf einen Platz, um deine Eichel zu verstecken.","phase.watch":"Schau zu, wo dein Freund sein Futter versteckt.","action.snow":"Tippe auf die Wolke, damit es schneit.","phase.find":"Finde dieses Futter.","result.retry":"Versuch es an einem anderen Platz.","action.lookBack":"Kurz nachsehen","result.done":"Alles sicher verstaut!","place.pine":"Kiefer","place.rock":"Fels","place.stump":"Baumstumpf","place.bridge":"Holzbrücke","food.acorn":"Eichel","food.berry":"Beeren","food.chestnut":"Kastanie","result.star":"Du hast eine Schneeflocke gewonnen!","action.new":"Neue Runde","action.retry":"Runde wiederholen","result.practice":"Übung","level.simple":"Drei Verstecke","level.more":"Vier Verstecke","option.language":"Sprache","option.sound":"Ton","option.calm":"Weniger Bewegung","save.bad":"Dein Spielstand konnte nicht gelesen werden. Eine neue Runde hat begonnen.","save.off":"Speichern ist ausgeschaltet. Du kannst weiterspielen.","detail.age":"6–7 Jahre · Erste Grundschuljahre","detail.subject":"Denken und Rätseln · Gedächtnis und Konzentration","detail.type":"Rätselspiele · Logikrätsel","detail.start":"Spielen","detail.site":"Auf EduGameHQ öffnen","detail.copy":"Einbettungscode kopieren","detail.copied":"Kopiert!","detail.manual":"Wähle den Code unten aus und kopiere ihn.","detail.example":"Verstecke die Eichel bei der Kiefer. Dein Freund legt die Beeren an den Baumstumpf. Wenn es geschneit hat und du Beeren siehst, grabe beim Baumstumpf.","detail.how":"Tippe auf einen Platz oder wähle ihn mit den Pfeiltasten und Enter. Wenn du bereit bist, tippe auf die Wolke. Für eine Schneeflocke musst du jedes Futter gleich beim ersten Versuch finden, ohne nachzusehen oder dieselbe Runde zu wiederholen.","detail.more":"Probiere vier Verstecke mit einer zusätzlichen Kastanie aus. Weißt du noch, wo dein Freund seine beiden Vorräte versteckt hat?","detail.embed":"Dieses Spiel einbetten","detail.before":"Vor dem Schneefall","detail.after":"Finde die Beeren","mode.single":"Eins nach dem anderen","mode.shared":"Ein Korb","mode.split":"Zwei Körbe","pair.shared":"Wähle zwei Stellen in beliebiger Reihenfolge.","pair.split":"Wähle zwei Stellen in der Reihenfolge der Bilder.","pair.confirm":"Beide Stellen aufgraben","pair.change":"Tippe auf eine Markierung, um sie zu ändern.","pair.again":"Versuch es mit zwei anderen Stellen.","pair.empty":"Leer","pair.ready":"Beide Leckerbissen gefunden!","pair.beforeShared":"Ein Korb. Merk dir beide Stellen.","pair.beforeSplit":"Zwei Körbe. Merk dir, was wo liegt.","detail.pair":"Bei vier Stellen kannst du auch zwei gleichzeitig aufdecken. Wähle einen Korb für eine beliebige Reihenfolge oder zwei Körbe für die Reihenfolge der Bilder. Markiere zwei Stellen. Tippe erneut auf eine Markierung, um sie zu ändern. Grab beide Stellen gleichzeitig auf und such dann deine Eichel.","pair.splitMiss":"Das hat nicht gepasst. Versuch es noch mal in der Reihenfolge der Bilder.","pair.sharedMiss":"Das hat nicht gepasst. Wähle noch mal zwei Stellen.","pair.swap":"Du hast beide Stellen gefunden! Versuch es noch mal in umgekehrter Reihenfolge.","mark.right":"Markierung {number}, {place}, {food}. Richtig!","mark.wrong":"Markierung {number}, {place}, {food}. Das passt nicht.","mark.swap":"Markierung {number}, {place}, {food}. Die Stelle stimmt, die Reihenfolge ist anders.","embed.temporary":"Dein Spielfortschritt bleibt nur in diesem Tab. Wenn du die Seite neu lädst oder verlässt, geht dein Fortschritt in dieser Runde verloren."},"ja":{"game.title":"リスのふゆじたく","phase.hide":"場所をタップして、どんぐりをかくそう。","phase.watch":"ともだちが食べものをどこにかくすか見よう。","action.snow":"雲をタップして雪をふらせよう。","phase.find":"この食べものを見つけよう。","result.retry":"べつの場所をさがそう。","action.lookBack":"のぞく","result.done":"食べものをぜんぶしまえたよ！","place.pine":"マツの木","place.rock":"岩","place.stump":"切りかぶ","place.bridge":"木の橋","food.acorn":"どんぐり","food.berry":"ベリー","food.chestnut":"くり","result.star":"雪の結晶をゲット！","action.new":"新しい回","action.retry":"同じ回をもう一度","result.practice":"れんしゅう","level.simple":"3か所","level.more":"4か所","option.language":"言語","option.sound":"音","option.calm":"動きを減らす","save.bad":"セーブデータを読めなかったよ。新しい回が始まったよ。","save.off":"セーブはできないけど、このまま遊べるよ。","detail.age":"6〜7歳向け · 小学校低学年","detail.subject":"考える・ひらめく · 記憶と集中","detail.type":"パズルゲーム · 論理パズル","detail.start":"遊ぶ","detail.site":"EduGameHQで開く","detail.copy":"埋め込みコードをコピー","detail.copied":"コピーしました！","detail.manual":"下のコードを選んでコピーしてね。","detail.example":"マツの木のそばにどんぐりをかくそう。ともだちは切りかぶのそばにベリーをかくすよ。雪がふってベリーの絵が出たら、切りかぶのそばをほろう。","detail.how":"場所をタップするか、矢印キーで選んでEnterキーを押そう。じゅんびができたら雲をタップ。どの食べものも、のぞいたり同じ回をやり直したりせずに一度で見つけると、雪の結晶がもらえるよ。","detail.more":"4か所にすると、くりも入るよ。ともだちがかくした2つの食べものの場所を、どちらも覚えていられるかな？","detail.embed":"このゲームを埋め込む","detail.before":"雪がふる前","detail.after":"ベリーを見つけよう","mode.single":"ひとつずつ","mode.shared":"かご1つ","mode.split":"かご2つ","pair.shared":"順番は気にせず、2か所選ぼう。","pair.split":"絵の順番に2か所選ぼう。","pair.confirm":"2か所をほる","pair.change":"しるしをタップすると変えられるよ。","pair.again":"べつの2か所を選ぼう。","pair.empty":"からっぽ","pair.ready":"食べものが2つ見つかったよ！","pair.beforeShared":"かご1つ。2か所を覚えよう。","pair.beforeSplit":"かご2つ。どこに何があるか覚えよう。","detail.pair":"4か所モードでは、2か所をいっしょにほることもできるよ。順番を気にせず選ぶなら「かご1つ」、絵の順番に選ぶなら「かご2つ」。2か所にしるしをつけよう。しるしをもう一度タップすると変えられるよ。2か所をいっしょにほってから、自分のどんぐりをさがそう。","pair.splitMiss":"今回は合わなかったよ。絵の順番にもう一度やってみよう。","pair.sharedMiss":"今回は合わなかったよ。もう一度2か所選ぼう。","pair.swap":"2か所とも当たってるよ！順番を入れかえて、もう一度やってみよう。","mark.right":"しるし{number}、{place}、{food}。正解！","mark.wrong":"しるし{number}、{place}、{food}。合わないよ。","mark.swap":"しるし{number}、{place}、{food}。場所は合っているよ。順番を入れかえよう。","embed.temporary":"遊んだところは、このタブの中だけに残るよ。 ページを更新したり、このページを離れたりすると、この回の進み具合は消えるよ。"},"ko":{"game.title":"다람쥐의 겨울 준비","phase.hide":"도토리를 숨길 곳을 눌러요.","phase.watch":"친구가 먹이를 어디에 숨기는지 봐요.","action.snow":"구름을 눌러 눈을 내리게 해요.","phase.find":"이 먹이를 찾아요.","result.retry":"다른 곳을 찾아봐요.","action.lookBack":"살짝 보기","result.done":"먹이를 모두 잘 챙겼어요!","place.pine":"소나무","place.rock":"바위","place.stump":"나무 그루터기","place.bridge":"나무다리","food.acorn":"도토리","food.berry":"산열매","food.chestnut":"밤","result.star":"눈송이를 얻었어요!","action.new":"새 판","action.retry":"같은 판 다시 하기","result.practice":"연습","level.simple":"세 곳","level.more":"네 곳","option.language":"언어","option.sound":"소리","option.calm":"움직임 줄이기","save.bad":"저장한 내용을 불러올 수 없어요. 새 판이 시작됐어요.","save.off":"저장할 수 없어요. 계속 놀 수 있어요.","detail.age":"6~7세 · 초등학교 저학년","detail.subject":"사고력과 퍼즐 · 기억과 집중","detail.type":"퍼즐 게임 · 논리 퍼즐","detail.start":"시작하기","detail.site":"EduGameHQ에서 열기","detail.copy":"삽입 코드 복사","detail.copied":"복사했어요!","detail.manual":"아래 코드를 선택해 복사해요.","detail.example":"소나무 옆에 도토리를 숨겨요. 친구는 나무 그루터기 옆에 산열매를 둬요. 눈이 내리고 산열매 그림이 뜨면 그루터기 옆을 파 봐요.","detail.how":"원하는 곳을 누르거나 방향키로 고른 뒤 Enter 키를 눌러요. 준비되면 구름을 눌러요. 몰래 보기나 같은 판 다시 하기 없이 먹이를 모두 한 번에 하나씩 맞히면 눈송이를 얻어요.","detail.more":"네 곳에 도전하면 밤도 나와요. 친구가 숨긴 두 가지 먹이의 위치를 모두 기억할 수 있나요?","detail.embed":"이 게임 삽입하기","detail.before":"눈이 오기 전","detail.after":"산열매를 찾아요","mode.single":"하나씩","mode.shared":"바구니 하나","mode.split":"바구니 두 개","pair.shared":"순서에 상관없이 두 곳을 골라요.","pair.split":"그림 순서대로 두 곳을 골라요.","pair.confirm":"두 곳 다 파기","pair.change":"표시를 눌러 바꿔요.","pair.again":"다른 두 곳을 골라 봐요.","pair.empty":"비어 있어요","pair.ready":"먹이 두 가지를 다 찾았어요!","pair.beforeShared":"바구니 하나. 두 곳을 기억해요.","pair.beforeSplit":"바구니 두 개. 어떤 먹이가 어디에 있는지 기억해요.","detail.pair":"네 곳 모드에서는 두 곳을 한꺼번에 열어 볼 수도 있어요. 순서 없이 고르려면 바구니 하나, 그림 순서대로 고르려면 바구니 두 개를 골라요. 두 곳에 표시해요. 표시를 한 번 더 누르면 바꿀 수 있어요. 두 곳을 한꺼번에 파고 나서 도토리를 찾아요.","pair.splitMiss":"이번에는 맞지 않았어요. 그림 순서대로 다시 골라 봐요.","pair.sharedMiss":"이번에는 맞지 않았어요. 두 곳을 다시 골라요.","pair.swap":"두 곳 다 찾았어요! 순서를 바꿔 다시 골라 봐요.","mark.right":"표시 {number}, {place}, {food}. 맞았어요!","mark.wrong":"표시 {number}, {place}, {food}. 맞지 않아요.","mark.swap":"표시 {number}, {place}, {food}. 맞는 곳이에요. 순서를 바꿔요.","embed.temporary":"진행 내용은 이 탭에만 남아요. 페이지를 새로고침하거나 나가면 이번 판의 진행 내용이 사라져요."},"ar":{"game.title":"مؤونة السنجاب للشتاء","phase.hide":"اضغط على مكان لتخبّئ ثمرة البلوط.","phase.watch":"راقب أين يخبّئ صديقك الطعام.","action.snow":"اضغط على الغيمة ليتساقط الثلج.","phase.find":"اعثر على هذا الطعام.","result.retry":"جرّب مكانًا آخر.","action.lookBack":"نظرة سريعة","result.done":"كل الطعام في مكان آمن!","place.pine":"شجرة الصنوبر","place.rock":"صخرة","place.stump":"جذع شجرة مقطوع","place.bridge":"جسر خشبي","food.acorn":"ثمرة البلوط","food.berry":"ثمار التوت","food.chestnut":"كستناء","result.star":"ربحت ندفة ثلج!","action.new":"جولة جديدة","action.retry":"أعد الجولة نفسها","result.practice":"تدريب","level.simple":"ثلاثة أماكن","level.more":"أربعة أماكن","option.language":"اللغة","option.sound":"الصوت","option.calm":"تقليل الحركة","save.bad":"تعذّر قراءة تقدّمك المحفوظ. بدأت جولة جديدة.","save.off":"الحفظ متوقّف. ما زال بإمكانك اللعب.","detail.age":"من 6 إلى 7 سنوات · الصفوف الأولى من الابتدائية","detail.subject":"التفكير والألغاز · الذاكرة والتركيز","detail.type":"ألعاب الألغاز · لغز منطقي","detail.start":"العب","detail.site":"افتح على EduGameHQ","detail.copy":"انسخ كود التضمين","detail.copied":"تم النسخ!","detail.manual":"حدّد الكود أدناه وانسخه.","detail.example":"خبّئ ثمرة البلوط قرب شجرة الصنوبر. يضع صديقك ثمار التوت قرب جذع الشجرة المقطوع. عندما يتساقط الثلج وتظهر لك ثمار التوت، احفر قرب الجذع المقطوع.","detail.how":"اضغط على مكان أو اختره بمفاتيح الأسهم ثم اضغط Enter. عندما تكون مستعدًا، اضغط على الغيمة. لتربح ندفة ثلج، اعثر على كل نوع من الطعام من أول محاولة، من دون إلقاء نظرة أو إعادة الجولة نفسها.","detail.more":"جرّب أربعة أماكن لتحصل على حبة كستناء إضافية. هل تتذكّر أين خبّأ صديقك نوعي الطعام؟","detail.embed":"تضمين هذه اللعبة","detail.before":"قبل تساقط الثلج","detail.after":"اعثر على ثمار التوت","mode.single":"واحدًا تلو الآخر","mode.shared":"سلة واحدة","mode.split":"سلتان","pair.shared":"اختر مكانين بأي ترتيب.","pair.split":"اختر مكانين حسب ترتيب الصور.","pair.confirm":"احفر في المكانين","pair.change":"اضغط على علامة لتغييرها.","pair.again":"جرّب مكانين آخرين.","pair.empty":"فارغ","pair.ready":"وجدت نوعي الطعام!","pair.beforeShared":"سلة واحدة. تذكّر المكانين.","pair.beforeSplit":"سلتان. تذكّر مكان كل نوع من الطعام.","detail.pair":"عندما تلعب بأربعة أماكن، يمكنك أيضًا الكشف عن مكانين معًا. اختر سلة واحدة لأي ترتيب، أو سلتين لتتبع ترتيب الصور. ضع علامتين على مكانين. اضغط على العلامة مرة أخرى لتغييرها. احفر في المكانين معًا ثم اعثر على ثمرة البلوط.","pair.splitMiss":"لم تتطابق هذه المرّة. جرّب من جديد حسب ترتيب الصور.","pair.sharedMiss":"لم تتطابق هذه المرّة. اختر مكانين من جديد.","pair.swap":"وجدت المكانين! بدّل الترتيب وجرّب من جديد.","mark.right":"العلامة {number}، {place}، {food}. صحيح!","mark.wrong":"العلامة {number}، {place}، {food}. لا تطابق المطلوب.","mark.swap":"العلامة {number}، {place}، {food}. المكان صحيح، والترتيب مختلف.","embed.temporary":"يبقى تقدّمك في علامة التبويب هذه فقط. إذا أعدت تحميل الصفحة أو غادرتها، فسيُمحى تقدّمك في هذه الجولة."},"hi":{"game.title":"गिलहरी का सर्दियों का भंडार","phase.hide":"अपना बलूत छिपाने के लिए कोई जगह छुएँ।","phase.watch":"देखें कि आपका दोस्त खाना कहाँ छिपाता है।","action.snow":"बर्फ़ गिराने के लिए बादल छुएँ।","phase.find":"यह खाना ढूँढ़ें।","result.retry":"किसी और जगह कोशिश करें।","action.lookBack":"ज़रा देखें","result.done":"सारा खाना सँभाल लिया!","place.pine":"चीड़ का पेड़","place.rock":"चट्टान","place.stump":"पेड़ का ठूँठ","place.bridge":"लकड़ी का पुल","food.acorn":"बलूत","food.berry":"बेरियाँ","food.chestnut":"चेस्टनट","result.star":"आपने एक हिमकण जीता!","action.new":"नया दौर","action.retry":"यही दौर फिर खेलें","result.practice":"अभ्यास","level.simple":"तीन जगहें","level.more":"चार जगहें","option.language":"भाषा","option.sound":"आवाज़","option.calm":"कम हलचल","save.bad":"सहेजा हुआ खेल नहीं खुल सका। नया दौर शुरू हो गया है।","save.off":"खेल सहेजा नहीं जाएगा। आप खेलते रह सकते हैं।","detail.age":"6–7 साल · प्राथमिक स्कूल की शुरुआती कक्षाएँ","detail.subject":"सोच और पहेलियाँ · याददाश्त और ध्यान","detail.type":"पहेली के खेल · तर्क पहेली","detail.start":"खेलें","detail.site":"EduGameHQ पर खोलें","detail.copy":"एम्बेड कोड कॉपी करें","detail.copied":"कॉपी हो गया!","detail.manual":"नीचे दिया कोड चुनकर कॉपी करें।","detail.example":"चीड़ के पेड़ के पास बलूत छिपाएँ। आपका दोस्त ठूँठ के पास बेरियाँ रखता है। जब बर्फ़ गिरे और बेरियों की तस्वीर दिखे, तो ठूँठ के पास खोदें।","detail.how":"किसी जगह को छुएँ, या तीर वाली कुंजियों से चुनकर Enter दबाएँ। तैयार हों तो बादल छुएँ। हिमकण पाने के लिए हर खाना पहली कोशिश में ढूँढ़ें। न झाँकें, न यही दौर दोबारा खेलें।","detail.more":"चार जगहों वाला दौर खेलें, उसमें एक चेस्टनट भी होगा। क्या आपको याद है कि दोस्त ने दोनों तरह का खाना कहाँ छिपाया?","detail.embed":"इस खेल को एम्बेड करें","detail.before":"बर्फ़ गिरने से पहले","detail.after":"बेरियाँ ढूँढ़ें","mode.single":"एक-एक करके","mode.shared":"एक टोकरी","mode.split":"दो टोकरियाँ","pair.shared":"किसी भी क्रम में दो जगहें चुनें।","pair.split":"चित्रों के क्रम में दो जगहें चुनें।","pair.confirm":"दोनों जगह खोदें","pair.change":"निशान बदलने के लिए उसे छुएँ।","pair.again":"दो और जगहें चुनकर देखें।","pair.empty":"खाली","pair.ready":"दोनों तरह का खाना मिल गया!","pair.beforeShared":"एक टोकरी। दोनों जगहें याद रखें।","pair.beforeSplit":"दो टोकरियाँ। याद रखें कौन-सा खाना कहाँ है।","detail.pair":"चार जगहों वाले खेल में दो जगहें एक साथ खोल सकते हैं। किसी भी क्रम में चुनने के लिए एक टोकरी चुनें, या चित्रों के क्रम के लिए दो टोकरियाँ चुनें। दो जगहों पर निशान लगाएँ। निशान बदलने के लिए उसे फिर छुएँ। दोनों जगहें एक साथ खोदें, फिर अपना बलूत ढूँढ़ें।","pair.splitMiss":"इस बार मेल नहीं खाया। चित्रों के क्रम में फिर से कोशिश करो।","pair.sharedMiss":"इस बार मेल नहीं खाया। फिर से दो जगहें चुनो।","pair.swap":"दोनों जगहें मिल गईं! क्रम उलटकर फिर कोशिश करो।","mark.right":"निशान {number}, {place}, {food}। सही!","mark.wrong":"निशान {number}, {place}, {food}। मेल नहीं खाता।","mark.swap":"निशान {number}, {place}, {food}। जगह सही है, क्रम अलग है।","embed.temporary":"आपकी प्रगति सिर्फ़ इसी टैब में रहती है। पेज को रीफ़्रेश करने या छोड़ने पर इस दौर की प्रगति मिट जाएगी।"},"zh":{"game.title":"松鼠藏冬","phase.hide":"点一个地方，藏好你的橡果。","phase.watch":"看看伙伴把食物藏在哪里。","action.snow":"点雪云，让雪下起来。","phase.find":"找找这种食物。","result.retry":"换个地方找找。","action.lookBack":"回看","result.done":"冬粮都收好啦！","place.pine":"松树","place.rock":"石头","place.stump":"树桩","place.bridge":"木桥","food.acorn":"橡果","food.berry":"浆果","food.chestnut":"栗子","result.star":"获得一枚雪花印！","action.new":"新一局","action.retry":"再玩本局","result.practice":"练习","level.simple":"三处藏点","level.more":"四处藏点","option.language":"语言","option.sound":"声音","option.calm":"减少动效","save.bad":"无法读取存档，已开始新一局。","save.off":"无法保存进度，仍可继续玩。","detail.age":"6–7 岁 · 小学低年级","detail.subject":"思维与益智 · 记忆专注","detail.type":"解谜棋牌 · 解谜","detail.start":"开始游戏","detail.site":"在 EduGameHQ 打开","detail.copy":"复制嵌入代码","detail.copied":"已复制！","detail.manual":"选择并复制下方代码。","detail.example":"把橡果藏在松树旁。伙伴把浆果放在树桩旁。下雪后看到浆果图标，就到树桩旁挖。","detail.how":"可以点一个地方，或用方向键选中后按回车。准备好就点雪云。想拿到雪花印，每种食物都要一次找对，期间不能回看或重玩同一局。","detail.more":"选四处藏点，还会多一颗栗子。你能记住伙伴藏的两种食物各在哪里吗？","detail.embed":"嵌入此游戏","detail.before":"下雪前","detail.after":"找浆果","mode.single":"逐个找","mode.shared":"共篮","mode.split":"分篮","pair.shared":"任选两处，不分先后。","pair.split":"按图片顺序选两处。","pair.confirm":"两处一起挖","pair.change":"点一下标记就能改。","pair.again":"换一对地方试试。","pair.empty":"空","pair.ready":"两样食物都找到了！","pair.beforeShared":"共篮。记住这两处。","pair.beforeSplit":"分篮。记住每样食物藏在哪儿。","detail.pair":"选四处藏点时，也可以同时挖开两处。共篮不分先后，分篮按图片顺序。先标记两处，再点一下标记就能改。两处一起挖，然后找回你的橡果。","pair.splitMiss":"这次没配对。按图片顺序再试。","pair.sharedMiss":"这次没配对。重新选两处。","pair.swap":"两处都找对了，交换顺序再试。","mark.right":"标记 {number}，{place}，{food}。找对了！","mark.wrong":"标记 {number}，{place}，{food}。不匹配。","mark.swap":"标记 {number}，{place}，{food}。位置对了，换个顺序。","embed.temporary":"进度只保留在当前标签页。 刷新或离开会清空本局进度。"},"ru":{"game.title":"Зимние запасы белки","phase.hide":"Нажми на место, где хочешь спрятать жёлудь.","phase.watch":"Посмотри, куда твой друг прячет еду.","action.snow":"Нажми на облако, чтобы пошёл снег.","phase.find":"Найди эту еду.","result.retry":"Попробуй в другом месте.","action.lookBack":"Подсмотреть","result.done":"Все запасы на месте!","place.pine":"Сосна","place.rock":"Камень","place.stump":"Пень","place.bridge":"Деревянный мост","food.acorn":"Жёлудь","food.berry":"Ягоды","food.chestnut":"Каштан","result.star":"Ты получил снежинку!","action.new":"Новый раунд","action.retry":"Повторить раунд","result.practice":"Тренировка","level.simple":"Три места","level.more":"Четыре места","option.language":"Язык","option.sound":"Звук","option.calm":"Меньше движения","save.bad":"Не удалось прочитать сохранение. Начался новый раунд.","save.off":"Сохранение отключено. Можно играть дальше.","detail.age":"6–7 лет · Первые классы начальной школы","detail.subject":"Мышление и головоломки · Память и внимание","detail.type":"Игры-головоломки · Логическая головоломка","detail.start":"Играть","detail.site":"Открыть на EduGameHQ","detail.copy":"Скопировать код для вставки","detail.copied":"Скопировано!","detail.manual":"Выдели и скопируй код ниже.","detail.example":"Спрячь жёлудь у сосны. Твой друг положит ягоды у пня. Когда выпадет снег и появится картинка с ягодами, копай у пня.","detail.how":"Нажми на место или выбери его стрелками и нажми Enter. Когда будешь готов, нажми на облако. Чтобы получить снежинку, найди всю еду с первой попытки для каждого вида, не подглядывая и не переигрывая тот же раунд.","detail.more":"Попробуй сыграть с четырьмя местами и дополнительным каштаном. Запомнишь, где друг спрятал оба своих запаса?","detail.embed":"Встроить эту игру","detail.before":"До снегопада","detail.after":"Найди ягоды","mode.single":"По одному","mode.shared":"Одна корзинка","mode.split":"Две корзинки","pair.shared":"Выбери два места в любом порядке.","pair.split":"Выбери два места в порядке картинок.","pair.confirm":"Копать в обоих местах","pair.change":"Нажми на метку, чтобы поменять её.","pair.again":"Попробуй два других места.","pair.empty":"Пусто","pair.ready":"Оба угощения найдены!","pair.beforeShared":"Одна корзинка. Запомни оба места.","pair.beforeSplit":"Две корзинки. Запомни, какая еда где спрятана.","detail.pair":"Если мест четыре, можно открыть сразу два. Выбери одну корзинку, чтобы играть в любом порядке, или две, чтобы следовать порядку картинок. Отметь два места. Нажми на метку ещё раз, чтобы поменять её. Раскопай оба места сразу, а потом найди свой жёлудь.","pair.splitMiss":"Не совпало. Попробуй ещё раз в порядке картинок.","pair.sharedMiss":"Не совпало. Выбери два места ещё раз.","pair.swap":"Оба места найдены! Попробуй выбрать их в обратном порядке.","mark.right":"Метка {number}, {place}, {food}. Верно!","mark.wrong":"Метка {number}, {place}, {food}. Не совпадает.","mark.swap":"Метка {number}, {place}, {food}. Место верное, порядок другой.","embed.temporary":"Прогресс сохраняется только в этой вкладке. Если обновить страницу или уйти с неё, прогресс в этом раунде исчезнет."},"he":{"game.title":"מלאי החורף של הסנאי","phase.hide":"לחצו על מקום כדי להחביא את הבלוט שלכם.","phase.watch":"שימו לב איפה החבר שלכם מחביא אוכל.","action.snow":"לחצו על הענן כדי שירד שלג.","phase.find":"מצאו את האוכל הזה.","result.retry":"נסו במקום אחר.","action.lookBack":"הצצה","result.done":"כל האוכל שמור!","place.pine":"עץ אורן","place.rock":"סלע","place.stump":"גדם עץ","place.bridge":"גשר עץ","food.acorn":"בלוט","food.berry":"פירות יער","food.chestnut":"ערמון","result.star":"זכיתם בפתית שלג!","action.new":"סיבוב חדש","action.retry":"לשחק שוב באותו סיבוב","result.practice":"תרגול","level.simple":"שלושה מקומות","level.more":"ארבעה מקומות","option.language":"שפה","option.sound":"צליל","option.calm":"פחות תנועה","save.bad":"אי אפשר היה לקרוא את השמירה. התחיל סיבוב חדש.","save.off":"השמירה כבויה. אפשר להמשיך לשחק.","detail.age":"גילאי 6–7 · כיתות היסוד הראשונות","detail.subject":"חשיבה וחידות · זיכרון וריכוז","detail.type":"משחקי חידות · חידת היגיון","detail.start":"לשחק","detail.site":"פתיחה ב־EduGameHQ","detail.copy":"העתקת קוד ההטמעה","detail.copied":"הועתק!","detail.manual":"בחרו את הקוד שלמטה והעתיקו אותו.","detail.example":"החביאו את הבלוט ליד האורן. החבר שלכם יניח פירות יער ליד הגדם. כשהשלג יורד ומופיעה תמונה של פירות יער, חפרו ליד הגדם.","detail.how":"לחצו על מקום או בחרו בעזרת מקשי החצים ולחצו Enter. כשתהיו מוכנים, לחצו על הענן. כדי לזכות בפתית שלג מצאו כל סוג אוכל בניסיון הראשון, בלי להציץ ובלי לשחק שוב באותו סיבוב.","detail.more":"נסו ארבעה מקומות ותקבלו גם ערמון. תוכלו לזכור איפה החבר שלכם החביא את שני סוגי האוכל?","detail.embed":"הטמעת המשחק","detail.before":"לפני השלג","detail.after":"מצאו את פירות היער","mode.single":"אחד בכל פעם","mode.shared":"סל אחד","mode.split":"שני סלים","pair.shared":"בחרו שני מקומות באיזה סדר שתרצו.","pair.split":"בחרו שני מקומות לפי סדר התמונות.","pair.confirm":"לחפור בשני המקומות","pair.change":"לחצו על סימון כדי לשנות אותו.","pair.again":"נסו שני מקומות אחרים.","pair.empty":"ריק","pair.ready":"מצאתם את שני סוגי האוכל!","pair.beforeShared":"סל אחד. זכרו את שני המקומות.","pair.beforeSplit":"שני סלים. זכרו איפה נמצא כל סוג אוכל.","detail.pair":"כשיש ארבעה מקומות, אפשר גם לחשוף שניים יחד. בחרו סל אחד כדי לבחור בכל סדר, או שני סלים כדי לעקוב אחרי סדר התמונות. סמנו שני מקומות. לחצו שוב על סימון כדי לשנות אותו. חפרו בשני המקומות יחד, ואז מצאו את הבלוט שלכם.","pair.splitMiss":"הפעם אין התאמה. נסו שוב לפי סדר התמונות.","pair.sharedMiss":"הפעם אין התאמה. בחרו שוב שני מקומות.","pair.swap":"מצאתם את שני המקומות! נסו שוב בסדר הפוך.","mark.right":"סימון {number}, {place}, {food}. נכון!","mark.wrong":"סימון {number}, {place}, {food}. אין התאמה.","mark.swap":"סימון {number}, {place}, {food}. המקום נכון, הסדר שונה.","embed.temporary":"ההתקדמות נשמרת בלשונית הזאת בלבד. רענון הדף או יציאה ממנו ימחקו את ההתקדמות בסיבוב הזה."}}
+const labels={en:'English',es:'Español','pt-BR':'Português (Brasil)',fr:'Français',de:'Deutsch',ja:'日本語',ko:'한국어',ar:'العربية',hi:'हिन्दी',zh:'简体中文',ru:'Русский',he:'עברית'}
+function canonical(value){
+  const tag=(value||'').trim().toLowerCase().replaceAll('_','-')
+  if(!/^[a-z]{2}(?:-[a-z0-9]{2,8})*$/.test(tag))return null
+  const base=tag.split('-')[0]
+  if(!/^[a-z][a-z]$/.test(base))return null
+  return ({pt:'pt-BR',jp:'ja',kr:'ko',cn:'zh',tw:'zh',iw:'he',br:'pt-BR',in:'hi'})[base] || (Object.hasOwn(labels,base)?base:null)
+}
+const $=id=>document.getElementById(id), query=new URLSearchParams(location.search)
+const locale=$('locale')
+for(const [code,name] of Object.entries(labels))locale.add(new Option(name,code))
+const t=k=>strings[locale.value][k]
+function language(code){
+  locale.value=code
+  document.documentElement.lang=code
+  document.documentElement.dir=['ar','he'].includes(code)?'rtl':'ltr'
+  document.title=t('game.title')
+  locale.setAttribute('aria-label',t('option.language'))
+  for(const el of document.querySelectorAll('[data-text]'))el.textContent=t(el.dataset.text)
+}
+function initial(preference){
+  const options=['lang','locale','language'].flatMap(k=>query.getAll(k))
+  const siteLang=location.origin==='https://www.edugamehq.com'
+    ?(location.pathname.startsWith('/games/squirrel-winter-stash/')?'en':
+      location.pathname.match(/^\/([^/]+)\/games\/squirrel-winter-stash\//)?.[1]):null
+  return [...options,siteLang,preference,...navigator.languages,navigator.language].map(canonical).find(Boolean)||'en'
+}
+const portal=()=> 'https://www.edugamehq.com/'+(locale.value==='en'?'':locale.value.toLowerCase()+'/')+'games/squirrel-winter-stash/'
+
+// Replace only lang fields. Keep all unrelated bytes, repeated keys and the
+// fragment. Legacy locale/language fields rank below the canonical lang.
+function rememberHere(code){
+  const u=new URL(location.href)
+  const rest=u.search?u.search.slice(1).split('&').filter(field=>{
+    const key=field.split('=',1)[0]
+    try{return decodeURIComponent(key)!=='lang'}catch{return true}
+  }):[]
+  u.search=['lang='+encodeURIComponent(code),...rest].join('&')
+  try{history.replaceState(history.state,'',u.href)}catch{
+    // In a sandbox that forbids rewriting history, keep the live round.
+  }
+}
+function returnTarget(){
+  const local=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+  if(self!==top||!local)return portal()
+  const detail=new URL('detail.html',location.href)
+  detail.searchParams.set('lang',locale.value)
+  return detail.href
+}
+
+// Pure transitions. Rebuild from the two independent seeds and action history.
+const Rules=(()=>{
+  function shuffle(values,seed){
+    // A full-period counter and a reversible 32-bit mixing function.
+    function draw(bound){
+      let v
+      do{
+        seed=(seed+0x9e3779b9)>>>0
+        v=Math.imul(seed^(seed>>>16),0x7feb352d)
+        v=Math.imul(v^(v>>>15),0x846ca68b)
+        v=(v^(v>>>16))>>>0
+      }while(v>=4294967296-4294967296%bound)
+      return v%bound
+    }
+    for(let i=values.length-1;i>0;i--){
+      const j=draw(i+1)
+      ;[values[i],values[j]]=[values[j],values[i]]
+    }
+    return values
+  }
+  function start(size,seeds,mode='single'){
+    if(mode!=='single'&&!(size===4&&['shared','split'].includes(mode)))throw Error('mode')
+    if(![3,4].includes(size)||!Array.isArray(seeds)||seeds.length!==2||!seeds.every(n=>n===(n>>>0)))throw Error('setup')
+    const extra=mode==='single'?{}:{mode,picks:[],reveals:[]}
+    const order=mode!=='single'?[...shuffle([1,2],seeds[1]),0]:shuffle([0,1,2].slice(0,size-1),seeds[1])
+    return {...extra,version:1,size,seeds,order,spots:[],phase:'hide',first:[],found:[],misses:[],practice:false,award:false,history:[]}
+  }
+  function play(s,a){
+    const {size,spots,order,phase,found}=s
+    const site=Number.isInteger(a)&&a>=0&&a<size
+    if(site&&phase==='hide'){
+      const rest=shuffle(Array.from({length:size},(_,i)=>i).filter(i=>i!==a),s.seeds[0])
+      s.spots=[a,...rest.slice(0,-1)]
+      s.phase='show'
+    }else if(a==='snow'&&phase==='show'){
+      s.phase='find'
+    }else if(a==='peek'&&phase==='find'){
+      if(s.mode)s.picks=[]
+      s.practice=true
+      s.phase='show'
+    }else if(a==='retry'&&phase==='done'){
+      if(s.mode)s.picks=[]
+      s.practice=true
+      s.phase='show'
+      s.found=[]
+    }else if(s.mode&&phase==='find'&&!found.length){
+      const picks=s.picks
+      if(site){
+        // A mark can be withdrawn. A third site replaces the last mark.
+        // Do not consult the hidden layout or score anything here.
+        const at=picks.indexOf(a)
+        if(at>=0)picks.splice(at,1)
+        else picks[Math.min(1,picks.length)]=a
+      }else if(a==='confirm'&&picks.length===2){
+        const ids=order.slice(0,2)
+        const hits=ids.map((id,i)=>s.mode==='shared'?picks.includes(spots[id]):picks[i]===spots[id])
+        const extras=picks.filter(p=>!ids.some(id=>spots[id]===p))
+        ids.forEach((id,i)=>{
+          s.first[id]??=hits[i]
+          if(!hits[i])s.misses.push([id,s.mode==='shared'?extras.shift():picks[i]])
+        })
+        s.reveals.push({picks,hits})
+        if(hits.every(Boolean))found.push(...ids)
+        s.picks=[]
+      }else return false
+    }else if(site&&phase==='find'&&!found.some(id=>spots[id]===a)){
+      const id=order[found.length], hit=spots[id]===a
+      s.first[id]??=hit
+      if(!hit)s.misses.push([id,a])
+      else {
+        found.push(id)
+        if(found.length===order.length){
+          s.phase='done'
+          if(!s.practice&&s.first.every(Boolean))s.award=true
+        }
+      }
+    }else return false
+    s.history.push(a)
+    return true
+  }
+  function restore(saved){
+    const s=start(saved.size,saved.seeds,saved.mode)
+    if(!Array.isArray(saved.history))throw Error('history')
+    for(const a of saved.history)if(!play(s,a))throw Error('action')
+    if(JSON.stringify(saved)!==JSON.stringify(s))throw Error('inconsistent')
+    return s
+  }
+  return {start,play,restore}
+})()
+
+// Ink outlines, gouache washes and a repeatable scattering of brush marks.
+const path=(d,fill='none',stroke='none',w=3)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'
+const oval=(x,y,a,b,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+c+'"/>'
+const group=(x,y,content,s=1,r=0,attrs='')=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale('+s+')" '+attrs+'>'+content+'</g>'
+const use=(key,x=0,y=0,s=1,r=0)=>group(x,y,'<use href="#'+key+'"/>',s,r)
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const ink='#5c2c28',snow='#fffef3',teal='#17484b',brown='#713923'
+const g=id=>'url(#'+id+')'
+const washes={sky:['#63b7cc','#ffdfac','#ffbb91'],field:['#ffd799','#f6b974','#d7834a'],ice:['#fff9e4','#d6f4fa','#89cce1'],wood:['#ca7241','#93472d','#723929'],coat:['#ffb34a','#f57325','#c6411f'],cap:['#da8652','#6b3628'],nut:['#ffdc5b','#f29127'],red:['#ff7370','#e42347','#a2173c'],jade:['#4dba89','#006457'],glow:['#662b24','#ffb434']}
+const gradient=Object.entries(washes).map(([id,c])=>'<linearGradient id="'+id+'" x2="0" y2="1">'+c.map((v,i)=>'<stop offset="'+i/(c.length-1)+'" stop-color="'+v+'"/>').join('')+'</linearGradient>').join('')
+const star=path('M0-11Q1 0 9 0Q1 1 0 11Q-2 0-9 0Q0 0 0-11',snow)
+const flake=seq(6,i=>group(0,0,path('M0 0V-29M-9-23L0-14 9-23', 'none','#2589ac',6),1,i*60))
+const foods=['acorn','berry','chestnut']
+const berries=path('M3-7Q-41-9-33-35Q-9-38 3-7M1-9Q4-37 33-32Q36-10 1-9','#51ad56','#214a39',4)+
+  [[-16,4],[16,6],[0,21]].map(([x,y])=>group(x,y,'<circle r="18" fill="url(#red)" stroke="#762637" stroke-width="4"/>'+oval(-6,-6,5,4,'#ffe4c8')+oval(5,8,3,2,'#83152e'))).join('')
+const acorn=group(0,0,path('M-23-5Q-25 25 0 35Q24 28 22-6Z',g('nut'),ink,4)+oval(-11,9,4,8,'#fff697')+path('M0-20Q-4-34 6-36','none',ink,8)+path('M-29 0Q-30-28-2-26Q28-28 29 0Q4 7-29 0Z',g('cap'),ink,4)+path('M-18-11l6 4 5-5m9 3 6 4 6-5M-7-18l4 3 4-3','none','#ffbc71',3),1,19)
+const chestnut=path('M-3-36Q-2-29-16-21C-44-8-44 32-3 34C41 36 46-7 19-20Q0-26-3-36Z','#88322a','#481c25',5)+path('M-34 13Q-1 0 33 13C23 42-23 39-34 13Z','#ffd681',ink,3)+path('M-22-3Q-21-10-13-13','none','#ffb674',7)+path('M-6 16l-1 7m11-6 1 5','none','#d99444')
+const squirrel=path('M-17-4C-102 5-86-56-120-73L-104-72C-146-132-70-203-33-163C-2-128-58-95-67-128C-77-80 9-77-17-4Z',g('coat'),ink,5)+
+ path('M-86-31Q-103-70-93-92L-107-86Q-124-139-78-160Q-103-134-88-106L-82-114Q-90-80-67-63L-78-66Q-60-38-45-25','#ffb846')+
+ path('M-108-103Q-117-145-77-161M-55-138Q-43-135-48-147','none','#ffe686',5)+
+ path('M-31-85Q-94-7-35-3L27-4Q58-44 21-91Z',g('coat'),ink,5)+oval(6,-39,28,35,'#fff3ca')+
+ path('M-39-19Q-62-10-47-2Q-35 2-12-2Q-10-16-39-19M9-4Q9-25 36-17Q57-5 40-1Z','#dc5420',ink,4)+
+ path('M-30-80Q-58-67-76-36L-54-41L-54-25Q-30-33-18-73M-40-88Q-5-96 39-88L40-69Q10-51-39-64Z','#009692',teal,4)+path('M-34-78Q0-66 35-79M-64-50l8 8','none','#76eee0',5)+
+ path('M-34-130Q-68-151-50-195L-39-181Q-17-178-12-143M17-146Q35-190 43-180L49-191Q66-137 37-124Z','#e76423',ink,5)+
+ path('M-38-141Q-48-153-44-169Q-28-161-26-143M28-147L43-169Q51-147 39-143','#7e3128')+
+ path('M-51-121Q-48-152-9-155L-19-164Q1-165 12-156L9-164Q23-163 28-152Q53-143 54-116C77-88 41-71 5-73Q-68-72-51-121Z',g('coat'),ink,5)+
+ path('M-49-104Q-42-120-16-105Q-5-95 0-107Q9-122 20-106Q26-99 36-106Q51-114 57-99Q51-74 3-76Q-46-76-49-104','#fff2ce')+
+ [-19,36].map(x=>oval(x,-118,7.8,11,'#391e23')+oval(x-2,-122,3.1,3.1,'white')+oval(x+(x<0?-13:8),-101,8,5,'#f99c72')).join('')+
+ path('M1-106Q9-112 18-106Q10-92 1-106','#421e22')+path('M-2-96Q8-85 20-97M-27-134l8-3m51 0 6 2','none',ink,3)+
+ path('M-32-51Q-14-32-4-46Q-1-58-23-61M36-60Q15-59 19-45Q32-32 43-51','#f47824',ink,4)
+const bird=path('M-12 25l-3 10h-10m28-10 3 10h-9','none',ink,4)+path('M21 6L50-14 46 5 53 9 22 16M-34-3Q-31-36-1-34Q30-33 35 5Q25 37-13 27Q-39 23-34-3','#3988b0','#20394b',4)+
+ path('M-32-1Q-9-25 5 0L23 20Q-25 42-32-1','#fff3c9')+path('M5-2Q14-14 36 9Q24 26 5 13','#125474','#1b3950')+oval(-19,-10,5,6,'#291d28')+oval(-20,-12,2,2,'white')+path('M-31-6L-47 3-30 7Z','#ffb641',ink)+oval(-12,2,6,3,'#ec8770')
+const fir=path('M-10-102L-16 0 16 0 8-114',g('wood'),ink,5)+
+ [1,.78,.57].map((s,i)=>group(0,-50-56*i,path('M-3-143Q-36-44-91-16L-66-16-89 5Q-59 9-44 0L-52 15Q-25 12-10 4L-13 20Q10 20 26 4L48 13 43 0Q66 11 94 1L70-15 89-13Q38-53-3-143Z',g('jade'),teal,5)+
+ path('M-68-18Q-22-66-3-123Q10-73 60-30L38-35 44-21 12-37 12-21-14-36-17-23-30-32','#6cc698')+
+ path('M-71-26Q-29-70-15-122Q-3-155 10-121Q32-65 66-35Q76-24 55-26L25-40Q17-23-2-36Q-24-13-36-30Q-70-8-71-26',snow)+path('M-53-4l14-6m12 6 9-6M1-1l7-9m30-1 16 7','none','#4bba87',4),s)).join('')
+const sprig=path('M0 0Q-14-39-40-55M-13-29L-2-65M-24-38L-55-40','none','#664133',4)+
+ path('M-23-18Q-60-7-66-32Q-35-42-23-18M-11-25Q-22-57 19-53Q13-33-11-25M-34-47Q-70-50-61-74Q-33-75-34-47','#267869','#165455')+
+ oval(-20,-57,6,7,'#d55530')+oval(-7,-72,5,6,'#f38b27')
+const stump=path('M-62-83Q-53-30-81-2L-49-5-32 10Q0 16 27 4L56 11 54-1 83-1Q54-35 63-85Z',g('wood'),ink,5)+
+ path('M-47-65Q-42-30-55-16M-20-66L-21-36M32-70Q28-29 40-11M10-49L7-22','none','#6d3226',6)+path('M-35-33L-41-10M-9-57L-10-21M48-64L48-42','none','#f0954e',5)+
+ '<ellipse cy="-83" rx="65" ry="24" stroke="'+ink+'" stroke-width="5" fill="#ffcc78"/>'+seq(3,i=>'<ellipse cx="-6" cy="-83" rx="'+(12+19*i)+'" ry="'+(4+4*i)+'" stroke="#bc6832" stroke-width="3" fill="none"/>')+
+ path('M21-63l-8-12m-62-22 21 9','none',ink,4)
+const rock=path('M-88-14L-64-69-14-98 36-94 73-63 90-13 63 5-44 10Z','#637895','#334457',5)+path('M-82-16L-61-67-16-94 35-90 67-61 24-58-16-14Z','#94b1c1')+path('M-61-67L-16-94 35-90 25-61-25-54','#cfdee0')+path('M-10-9L32-50 65-55 86-15 56 2','#485779')+path('M-66-48l-9 21m18-28 27 5m5-24 22-9','none','#e2f4e7',5)+
+ path('M-96-12Q-95-30-79-24Q-83-45-61-39Q-43-38-49-27Q-25-22-32-9Z','#739e51','#386345',4)
+const bridge=path('M-85-15Q-6-85 87-18L87 6Q1-51-85 7Z','#a65533',ink,5)+path('M-78-27Q-7-90 78-30L87-14Q-1-62-85-11Z','#ffba5d',ink,4)+
+ path('M-44-47l-8 19M-13-56L-16-39M14-55L18-39M41-48L49-30M-77-52Q-3-110 76-52','none',ink,5)+
+ [-76,75].map(x=>group(x,0,path('M-8-66L-10 0H10L9-66Z','#ba6632',ink,4)+oval(0,-64,10,5,'#ffe098'))).join('')
+const cloud=path('M-53 28C-95 29-98-28-57-29Q-40-75 5-52Q24-42 24-26Q64-47 67-11C97 0 77 34 53 30Z',g('ice'),'#356f8d',5)+use('flake',-6,-7,.88)
+const hand=path('M-10 24L-32 3Q-35-10-20-5L-11 1-14-30Q-10-43 0-34L4-11Q11-17 16-7Q25-12 29-4Q44-6 31 27L19 39-8 34Z','#fffaf0','#6f3829',5)+path('M-9 24l36 5-5 14-33-4Z','#1ab4a4',teal,4)
+const art={star,flake,acorn,berry:berries,chestnut,squirrel,bird,fir,sprig,stump,rock,bridge,cloud,hand}
+$('defs').innerHTML=gradient+Object.entries(art).map(([id,v])=>'<g id="'+id+'">'+v+'</g>').join('')
+let paintSeed=72
+const roll=n=>Math.floor(((paintSeed=paintSeed*16807%2147483647)/2147483647)*n)
+const forest=seq(3,j=>group(0,0,seq(22,i=>group(39*i+roll(27)-35,204+j*24,path('M0-162L-18-100-11-102-27-61-19-65-39-22-13-25-26 0H35L21-27 32-23 13-73 23-69 10-110 15-106Z',['#95c5c2','#498e98','#266d78'][j]),.27+roll(78)/100)),1,0,'opacity=".72"'))
+const den=path('M-72-320Q-42-115-119-46L-155-9-87-21-94-3 44-3 159-4 119-22 145-27Q58-51 82-310Z',g('wood'),ink,6)+
+ path('M-57-246Q-34-163-71-84L-104-43-71-57M-39-243L-35-181M49-247Q19-211 46-157M62-111Q57-73 94-48','none','#783928',9)+
+ path('M-47-220L-50-168M-6-247L-18-180M61-226L56-182M-85-58l-24 26M68-65l31 28','none','#e88b4a',7)+
+ path('M-64-27C-95-211 64-216 65-65L60-21Z',g('glow'),'#55261e',9)+
+ path('M-73-83Q-60-184 5-164M54-139Q80-108 73-76','none','#e49452',4)+
+ path('M-129-18Q-50-47 29-34Q99-32 131-10Q98-3 40-11Q-40-19-129-18','#eea953',brown,4)
+$('land').innerHTML='<rect width="760" height="620" fill="url(#sky)"/>'+
+ oval(541,88,77,77,'#fff1c990')+oval(541,88,51,51,'#fffbcd')+
+ path('M-11 187L91 79 137 131 197 101 320 178 509 155 692 21 800 155V263H-11','#96bdc4')+
+ path('M27 118L93 75 137 131 97 105 78 118 86 97M575 112L692 19 748 87 696 53 670 84 675 60','#fff2d9')+forest+
+ seq(40,()=>oval(roll(760),roll(206),roll(3)+1,2,'#fffadc'))+
+ path('M-1 184Q90 238 240 205Q450 173 761 221V621H-1',g('field'))+
+ path('M-3 221Q110 265 276 231Q453 213 762 263V331Q570 259 371 292Q123 340-5 289','#ffe3a6')+
+ path('M-2 503Q150 433 328 463T765 471V623H0','#e69651')+
+ path('M-10 595Q181 455 425 553T761 496V622H0','#ffbf67')+
+ seq(185,()=>oval(roll(760),246+roll(374),2+roll(10),1+roll(3),['#9f402533','#fff7bd90','#de623149'][roll(3)]))+
+ seq(68,()=>group(roll(760),267+roll(355),path('M0 0l-12-14 14 7 4-13 4 17Z',['#ffeb9a','#b6662a','#e26134'][roll(3)]),.35+roll(60)/100,roll(80)-40))+
+ use('fir',720,239,1.38,8)+use('fir',9,226,1.4,-7)+
+ use('sprig',221,240,.92,-27)+use('sprig',485,276,1,45)+group(308,260,den)+
+ oval(315,260,142,14,'#a24c2b55')+
+ use('sprig',678,353,1,79)+use('sprig',53,369,1.1,14)+use('sprig',254,487,.67,-10)+
+ use('sprig',103,639,1.7,16)+use('sprig',22,620,1.5,78)+use('sprig',656,628,1.8,86)+use('sprig',724,622,1.6,35)
+const xy=[[135,393],[314,533],[608,393],[506,545]]
+const bases=[[118,347,1.03],[313,483,1],[617,346,1.05],[509,495,1]]
+const places=['pine','rock','stump','bridge']
+function landmarks(size){
+  $('objects').innerHTML=bases.slice(0,size).map(([x,y,s],i)=>oval(x,y+3,106,15,'#68342844')+use(['fir','rock','stump','bridge'][i],x,y,s)).join('')
+}
+const frost=path('M0 212Q115 266 305 239T760 225V620H0',g('ice'))+
+ path('M0 364Q159 277 381 333T760 292V398Q638 468 409 396T0 409','#b7dfee')+
+ path('M0 544Q180 438 401 512T760 458V575Q650 640 397 565T0 592','#e3fbff')+
+ seq(46,()=>oval(roll(760),254+roll(360),2+roll(10),2,'#fff'))+
+ seq(64,()=>oval(roll(760),roll(620),2+roll(3),3,'#fffef5'))
+const hole=oval(0,4,69,25,'#9b572b')+oval(0,-4,65,25,'#66351f')+path('M-63-3Q-27 26 63-3Q51 30-8 22T-63-3','#e99741')
+const openSpot=hole+'<ellipse rx="70" ry="32" fill="#ffa81b55" stroke="#fffccf" stroke-width="7" stroke-dasharray="12 12"/>'+path('M-16-24L0-8 16-24','none','#fffce0',9)
+const mound=oval(0,11,76,24,'#6daecc')+path('M-74 4Q-68-17-45-18Q-8-65 39-27Q67-26 74 6Q57 25-6 23Q-61 23-74 4Z',g('ice'),'#4189a6',4)+
+ path('M-62-6Q-49-22-38-15Q-11-55 34-21Q-18-33-34-4','#fff')+oval(-19,-7,5,4,'#fff')
+const hollow=oval(0,4,69,24,'white')+oval(0,0,62,20,'#94c9db')+oval(0,5,53,15,'#d8f6ff')
+const bubble=path('M-55 27C-90-17-53-71 0-67C96-68 98 67 0 63L-22 60-67 77-48 40Z','#fffef6','#68392b',5)
+
+// R1.6 never opens prior trial databases.
+const embedded=self!==top
+const dbName='ehq.squirrel-winter-stash.r1.6'
+const fresh=(n,mode)=>Rules.start(n,[...crypto.getRandomValues(new Uint32Array(2))],mode)
+function newBoard(size,mode){
+  const round=crypto.randomUUID?.()||[...crypto.getRandomValues(new Uint32Array(4))].join('-')
+  return {round,rev:0,awardCount:0,game:fresh(size,mode)}
+}
+const same=(a,b)=>a?.round===b.round&&a.rev===b.rev
+function checked(row){
+  if(!row||typeof row.round!=='string'||!row.round||row.rev!==row.game.history.length||
+     row.awardCount!==Number(row.game.award))throw Error('invalid board')
+  row.game=Rules.restore(row.game)
+  return row
+}
+// The caller supplies the version that was actually on screen at input time.
+// Mutate a private transaction snapshot only. A mismatch NEVER retries the action.
+function decide(raw,expected,action){
+  let row
+  try{row=checked(raw)}catch{
+    return {row:newBoard(3),write:true,broken:raw!==undefined}
+  }
+  if(action===undefined||!same(expected,row))return {row}
+  const g=row.game
+  if(['single','shared','split'].includes(action)){
+    if(g.phase!=='hide'||g.size!==4||action===(g.mode||'single'))return {row}
+    return {row:newBoard(4,action),write:true,accepted:true}
+  }
+  if(['new','three','four'].includes(action)){
+    if(g.phase!=='done'&&g.phase!=='hide')return {row}
+    const size=action==='new'?g.size:action==='three'?3:4
+    if(g.phase==='hide'&&size===g.size)return {row}
+    return {row:newBoard(size,action==='new'?g.mode:undefined),write:true,accepted:true}
+  }
+  const previouslyAwarded=g.award
+  if(!Rules.play(g,action))return {row}
+  row.rev++
+  const awarded=!previouslyAwarded&&g.award
+  if(awarded)row.awardCount++
+  return {row,write:true,accepted:true,awarded}
+}
+function openBoards(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(dbName,1)
+    let stopped=false
+    const giveUp=()=>{stopped=true;clearTimeout(limit);reject(Error('unavailable'))}
+    const limit=setTimeout(giveUp,3000)
+    req.onerror=req.onblocked=giveUp
+    req.onupgradeneeded=()=>{
+      if(stopped)req.transaction.abort()
+      else req.result.createObjectStore('boards')
+    }
+    req.onsuccess=()=>{
+      clearTimeout(limit)
+      if(stopped){req.result.close();return}
+      req.result.onversionchange=()=>req.result.close()
+      resolve(req.result)
+    }
+  })
+}
+function transact(db,expected,action){
+  return new Promise((resolve,reject)=>{
+    // IndexedDB serializes overlapping readwrite transactions across windows.
+    // Even recovery and initialization read and repair in this same scope.
+    const tx=db.transaction('boards','readwrite')
+    const boards=tx.objectStore('boards')
+    const read=boards.get('active')
+    let result
+    read.onsuccess=()=>{
+      try{
+        result=decide(read.result,expected,action)
+        if(result.write)boards.put(result.row,'active')
+      }catch{tx.abort()}
+    }
+    tx.oncomplete=()=>resolve(result)
+    tx.onabort=()=>reject(tx.error||Error('aborted'))
+  })
+}
+let db=null,local=null,warning='',prefsBlocked=false
+function prefGet(field){
+  if(embedded)return null
+  try{return localStorage.getItem(dbName+'.'+field)}
+  catch{prefsBlocked=true;return null}
+}
+function prefSet(field,value){
+  if(embedded)return
+  try{localStorage.setItem(dbName+'.'+field,String(value))}
+  catch{prefsBlocked=true}
+}
+function storageNotice(){
+  $('status').textContent=prefsBlocked?t('save.off'):warning?t(warning):''
+  $('temporary').hidden=!embedded
+  $('temporary').textContent=embedded?t('embed.temporary'):''
+}
+async function connect(){
+  if(embedded||prefsBlocked)return
+  try{db=await openBoards()}catch{warning='save.off'}
+}
+async function exchange(expected,action){
+  if(db){
+    try{
+      const result=await transact(db,expected,action)
+      if(result.broken)warning='save.bad'
+      // An invalidation hint only. Neither correctness nor locking relies on it.
+      if(result.write)prefSet('invalidate',result.row.round+'.'+result.row.rev)
+      return result
+    }catch{
+      db.close()
+      db=null
+      warning='save.off'
+      // A failed transaction must never fork an awardable copy of a stale game.
+      // Detach into a new unsaved round. No retries into the persistent store.
+      local=null
+    }
+  }
+  const result=decide(local?JSON.parse(JSON.stringify(local)):undefined,expected,action)
+  local=result.row
+  return result
+}
+
+// The same woven rim appears in the mode picker, pre-snow cue and request.
+const wicker=path('M-36 5Q-29-70 0-65Q32-65 36 4','none',ink,11)+
+ path('M-36 5Q-29-70 0-65Q32-65 36 4','none','#ffce79',5)+
+ path('M-49-6L-38 32Q0 46 38 32L49-6Z','#d98839',ink,5)+
+ path('M-29 3L-23 30M-10 6L-8 33M10 6L8 33M29 2L22 30M-39 14Q0 26 39 13','none','#ffd47d',5)+
+ path('M-49-10Q0-1 49-10Q62-5 50 3Q0 14-50 3Q-60-6-49-10Z','#ffc565',ink,4)
+const basketIcon=mode=>mode==='single'?use('acorn',0,-12,1.52):
+ mode==='shared'?group(0,0,wicker):group(-42,0,wicker,.76)+group(42,0,wicker,.76)
+const markColor=i=>i?'#823767':'#145561'
+function badge(i,split){
+  return oval(0,0,27,27,ink)+oval(0,0,23,23,'#fffbe7')+oval(0,0,19,19,markColor(split?i:0))+
+    (split?'<text text-anchor="middle" x="0" y="12" font-size="34" font-weight="900" fill="white">'+(i+1)+'</text>':
+    path('M0-14L4-5L15-3L7 4L9 14L0 9L-10 14L-7 3L-15-4L-4-5Z','#ffdc68'))
+}
+const flag=(i,split)=>path('M0 3L0-46','none',ink,9)+path('M0 0V-42','none','#faba59',4)+group(0,-50,badge(i,split),1.2)
+function requestArt(mode,order,picks){
+  const split=mode==='split'
+  const card=path('M-108 39Q-146 20-135-38Q-131-76-75-78L82-76Q141-75 138-17Q148 56 90 59L-49 58L-129 78L-95 54Z','#fffdf1',ink,6)
+  const basket=split?group(-59,21,wicker,.93)+group(59,21,wicker,.93):'<g transform="translate(0 21) scale(1.94 .95)">'+wicker+'</g>'
+  return group(491,102,card+basket+order.slice(0,2).map((food,i)=>{
+    const x=(i?1:-1)*(split?59:46)
+    return use(foods[food],x,-18,1.06)+group(x,37,i<picks.length?badge(i,split):oval(0,0,21,21,ink)+oval(0,0,16,16,'#fff9da')+(split?'<text x="0" y="10" text-anchor="middle" fill="'+ink+'" font-weight="900" font-size="28">'+(i+1)+'</text>':''),.88)
+  }).join(''))
+}
+const modeKeys=['single','shared','split']
+for(const id of modeKeys){
+  $(id).innerHTML='<svg aria-hidden="true" viewBox="-87 -74 174 122">'+basketIcon(id)+'</svg><span data-text="mode.'+id+'"></span>'
+}
+
+function verdict(ok){
+  const symbol=ok?'M-12 1L-4 10L13-10':'M-10-10L10 10M10-10L-10 10'
+  return group(46,-55,oval(0,0,28,28,ink)+oval(0,0,24,24,ok?'#106349':'#aa3338')+path(symbol,'none','white',8))
+}
+
+// Read only the latest committed confirmation. The selection has already
+// been cleared by Rules.play; older attempts must not reappear on undo.
+function pairReport(s){
+  if(!s.mode||s.history.at(-1)!=='confirm')return null
+  const {picks,hits}=s.reveals.at(-1)
+  const [first,second]=s.order
+  const actual=picks.map(site=>s.spots.indexOf(site))
+  const swap=s.mode==='split'&&((first===1&&second===2)||(first===2&&second===1))&&
+    actual[0]===second&&actual[1]===first
+  const success=hits.every(Boolean)
+  const key=success?'pair.ready':swap?'pair.swap':s.mode==='split'?'pair.splitMiss':'pair.sharedMiss'
+  // Shared hits are indexed by requested food. Feedback is indexed by
+  // selection, including when just the second mark was right.
+  const marks=picks.map((site,i)=>{
+    const food=actual[i]
+    const correct=s.mode==='shared'?(food===first||food===second):hits[i]
+    return {site,food,kind:swap?'swap':correct?'right':'wrong'}
+  })
+  return {success,key,marks}
+}
+function symbolFor(kind){
+  if(kind!=='swap')return verdict(kind==='right')
+  const arrows=path('M-14-7H13L6-14M14 7H-13L-6 14','none','#fffdf1',6)
+  return group(46,-55,oval(0,0,31,31,ink)+oval(0,0,27,27,'#235d86')+arrows)
+}
+let presented=null
+function publish(id,text,repeat=false){
+  // Do not interrupt an in-progress announcement on the 1050 ms redraw.
+  if(repeat||$(id).textContent!==text)$(id).textContent=text
+}
+function resetMarks(){
+  const strip=$('results')
+  if(!strip.hidden)strip.hidden=true
+  if(strip.childNodes.length)strip.replaceChildren()
+}
+function feedback(report,revealing=false,next=''){
+  // Several commits may be coalesced during suspension. Never depend on
+  // having rendered an intervening selection to invalidate an older report.
+  const fresh=!same(presented,board)||presented.lang!==locale.value
+  presented={round:board.round,rev:board.rev,lang:locale.value}
+  const strip=$('results')
+  const summary=t(report.key)
+  const lines=report.marks.map(({site,food,kind},i)=>{
+    const values={number:i+1,place:placeName(site),food:food<0?t('pair.empty'):nameOf(food)}
+    return t('mark.'+kind).replace(/\{(number|place|food)\}/g,(_,name)=>values[name])
+  })
+  if(revealing||!report.success)publish('prompt',summary)
+  if(report.success)resetMarks()
+  else if(fresh||strip.hidden){
+    strip.hidden=false
+    strip.replaceChildren(...report.marks.map(({site,kind},i)=>{
+      const item=document.createElement('span')
+      item.dataset.result=kind
+      item.innerHTML='<svg viewBox="12 -89 68 68">'+symbolFor(kind)+'</svg>'
+      const caption=document.createElement('bdi')
+      caption.textContent=(i+1)+' · '+placeName(site)
+      item.append(caption)
+      return item
+    }))
+  }
+  // An identical second attempt still gets a single new text node.
+  publish('live',[summary,...lines].join(' '),fresh)
+  const need=report.success&&!revealing?next:''
+  publish('nextNeed',need,fresh&&!!need)
+}
+function clearFeedback(){
+  presented=null
+  resetMarks()
+  publish('nextNeed','')
+}
+
+let board,game
+let sound=prefGet('sound')!=='false'
+let calm=matchMedia('(prefers-reduced-motion:reduce)').matches||prefGet('calm')==='true'
+let chain=Promise.resolve()
+function serial(fn){
+  chain=chain.then(fn)
+  return chain
+}
+function adopt(row){
+  board=row
+  game=row.game
+  storageNotice()
+}
+function replaceView(row){
+  epoch++
+  lastMiss=false
+  adopt(row)
+  settle()
+}
+function refresh(redraw=false){
+  if(!db||!board)return
+  serial(async()=>{
+    const {row}=await exchange(board)
+    if(!same(board,row))replaceView(row)
+    else if(redraw===true&&pending===null)settle()
+    else storageNotice()
+  })
+}
+let audio
+// Some platforms synchronously open the sound device. Warm it after first
+// paint, never inside an input event. A gesture still has to resume it.
+function prepareSound(){
+  if(audio||!sound||document.hidden)return
+  try{
+    audio=new AudioContext()
+    audio.suspend().catch(()=>{})
+  }catch{}
+}
+function warmUp(){
+  if('requestIdleCallback' in window)requestIdleCallback(prepareSound)
+  else requestAnimationFrame(()=>requestAnimationFrame(prepareSound))
+}
+function chime(notes){
+  if(!sound||document.hidden)return
+  if(!audio){warmUp();return}
+  try{
+    audio.resume().catch(()=>{})
+    notes.forEach((hz,i)=>{
+      const osc=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+.085*i
+      osc.frequency.value=hz
+      gain.gain.setValueAtTime(.001,start)
+      gain.gain.exponentialRampToValueAtTime(.075,start+.01)
+      gain.gain.exponentialRampToValueAtTime(.0001,start+.21)
+      osc.connect(gain).connect(audio.destination)
+      osc.start(start)
+      osc.stop(start+.23)
+    })
+  }catch{}
+}
+// Render stable states from scratch, including spoken content. No per-site data bindings.
+const hits=xy.map(([x,y],i)=>{
+  const b=document.createElement('button')
+  b.className='hit'
+  b.id=places[i]+'Spot'
+  const top=[132,376,254,445][i]
+  b.style.cssText='width:23%;height:'+((y+48-top)*100/620)+'%;left:'+(100*x/760-11.5)+'%;top:'+(100*top/620)+'%'
+  $('scene').append(b)
+  return b
+})
+const nameOf=i=>t('food.'+foods[i])
+const placeName=i=>t('place.'+places[i])
+let busy=false,lastMiss=false,epoch=0,timer
+function settings(){
+  for(const [id,k,v] of [['three','level.simple',game.size===3],['four','level.more',game.size===4],['calm','option.calm',calm],['sound','option.sound',sound]]){
+    const b=$(id)
+    b.title=t(k)
+    b.setAttribute('aria-label',b.title)
+    b.setAttribute('aria-pressed',String(v))
+  }
+  locale.parentElement.dataset.code=locale.value.slice(0,2).toUpperCase()
+  $('site').target=embedded?'_blank':'_self'
+  $('site').href=returnTarget()
+  $('snow').setAttribute('aria-label',t('action.snow'))
+}
+// One publication boundary for focus, hit testing, spoken and visible cues.
+// Watching and delivery are causal steps. Snow itself is decorative.
+const controls=[...hits,...['hint','snow','peek','retry','new','three','four','confirm',...modeKeys].map($)]
+function availability(locked,watch=false,openPit=null){
+  busy=locked
+  $('scene').setAttribute('aria-busy',String(locked))
+  $('scene').classList.toggle('watching',watch)
+  for(const b of controls)b.disabled=locked||b.hidden||b===openPit||
+    (b.id==='confirm'&&game.picks?.length!==2)||(modeKeys.includes(b.id)&&$('modes').hidden)
+  if(locked&&!watch){
+    clearFeedback()
+    $('speech').replaceChildren()
+    $('prompt').replaceChildren()
+    $('live').replaceChildren()
+  }
+}
+function render(watch=false,openPit=null){
+  settings()
+  const {size,phase,practice,spots,order,found,award}=game
+  const hide=phase==='hide',find=phase==='find',done=phase==='done',show=phase==='show'
+  const asked=order[found.length]
+  const {mode,picks}=game, dual=mode&&find&&!found.length, split=mode==='split'
+  $('scene').classList.remove('revealing','marking')
+  $('modes').hidden=size!==4||!hide
+  for(const id of modeKeys)$(id).setAttribute('aria-pressed',String(id===(mode||'single')))
+  $('confirm').hidden=!dual
+  const cue=$('basketCue')
+  cue.hidden=!(mode&&show&&!found.length)
+  cue.firstElementChild.innerHTML=cue.hidden?'':basketIcon(mode)
+  cue.lastElementChild.textContent=cue.hidden?'':t(split?'pair.beforeSplit':'pair.beforeShared')
+  landmarks(size)
+  $('winter').innerHTML=find||done?frost:''
+  $('actors').innerHTML=use('squirrel',done?310:304,done?227:271,done?.61:.98)+use('bird',588,229,1.04,-7)
+  $('pantry').innerHTML=found.map((id,i)=>use(foods[id],266+42*i,229,.64)).join('')
+  $('effect').replaceChildren()
+  $('pits').innerHTML=xy.slice(0,size).map(([x,y],i)=>{
+    if(dual){
+      const mark=picks.indexOf(i)
+      return group(x,y,mound+(mark<0?'':flag(mark,split)))
+    }
+    const id=spots.indexOf(i)
+    const taken=found.includes(id)
+    return group(x,y,hide?openSpot:taken?hollow:find?mound:hole+(id>=0&&(!watch||id===0)?use(foods[id],0,-22,1.19):''))
+  }).join('')
+  let speech=''
+  if(dual)speech=requestArt(mode,order,picks)
+  else if(show&&!watch)speech=use('cloud',438,112,1.02)+use('hand',488,154,.84,-9)
+  else if(!watch){
+    const prize=award&&!practice?use('flake',0,0,1.33):path('M-32-4C-46-39-9-45 0-22C18-54 52-25 31 2L0 34Z',g('red'),ink,4)
+    speech=group(438,109,bubble+(done?prize:use(foods[hide?0:asked],0,-5,1.23))+(hide?use('hand',30,34,.8,-12):''))
+  }
+  $('speech').innerHTML=speech
+  $('hint').hidden=!hide
+  $('hint').setAttribute('aria-label',t('phase.hide'))
+  $('snow').hidden=!show||watch
+  hits.forEach((b,i)=>{
+    b.hidden=i>=size||!(hide||find)||found.some(id=>spots[id]===i)
+    b.setAttribute('aria-label',placeName(i))
+    if(dual)b.setAttribute('aria-pressed',String(picks.includes(i)))
+    else b.removeAttribute('aria-pressed')
+  })
+  $('practice').hidden=!practice
+  $('peek').hidden=!find
+  $('retry').hidden=!done
+  $('new').hidden=!done
+  $('three').hidden=$('four').hidden=!(hide||done)
+  const message=t(dual?(picks.length===2?'pair.change':'pair.'+mode):watch?'phase.watch':hide?'phase.hide':show?'action.snow':done?'result.done':lastMiss?'result.retry':'phase.find')
+  const report=pairReport(game)
+  if(!report)clearFeedback()
+  if(!report||report.success)publish('prompt',message+(done&&award&&!practice?' '+t('result.star'):''))
+  const pairs=show&&!watch?spots.map((site,id)=>found.includes(id)?'':placeName(site)+' — '+nameOf(id)).filter(Boolean):[]
+  const demand=dual?order.slice(0,2).map(nameOf).join(' · '):find?nameOf(asked):''
+  const selected=dual?picks.map((site,i)=>(split?(i+1)+' — ':'')+placeName(site)):[]
+  if(report){
+    feedback(report,false,[message,demand].join(' · '))
+  }else publish('live',[$('prompt').textContent,cue.lastElementChild.textContent,...pairs,dual?t('mode.'+mode):'',demand,...selected,practice?t('result.practice'):''].filter(Boolean).join(' · '))
+  availability(watch,watch,openPit)
+}
+const animate=(el,frames,ms)=>{if(!calm)el.animate(frames,{duration:ms,easing:'ease-out'})}
+function flight(id,x,y,tx,ty,scale){
+  $('effect').innerHTML=use(foods[id],tx,ty,scale)
+  animate($('effect'),[{transform:'translate('+(x-tx)+'px,'+(y-ty)+'px)'},{transform:'translate('+(x-tx)*.46+'px,'+((y-ty)*.46-44)+'px)',offset:.54},{transform:'translate(0px,0px)'}],380)
+}
+function later(ms,callback){
+  clearTimeout(timer)
+  const token=epoch,expected=board
+  timer=setTimeout(()=>serial(async()=>{
+    if(token!==epoch)return
+    const {row}=await exchange(expected)
+    if(token!==epoch)return
+    if(!same(board,row))return replaceView(row)
+    if(token===epoch)callback()
+  }),ms)
+}
+function focusChoice(){
+  const b=[$('snow'),...hits,$('new')].find(el=>!el.hidden&&!el.disabled)
+  b?.focus({preventScroll:true})
+}
+let keyboard=false
+function stopEffects(){
+  clearTimeout(timer)
+  for(const a of $('scene').getAnimations({subtree:true}))a.cancel()
+}
+function settle(openPit=null){
+  stopEffects()
+  render(false,openPit)
+  if(keyboard)focusChoice()
+}
+function drop(id){
+  if(id>=game.spots.length){settle();return}
+  const [x,y]=xy[game.spots[id]]
+  flight(id,555,230,x,y-22,1.19)
+  chime([590+id*110])
+  later(380,()=>{
+    $('pits').children[game.spots[id]].insertAdjacentHTML('beforeend',use(foods[id],0,-22,1.19))
+    drop(id+1)
+  })
+}
+let pending=null
+function act(a){
+  if(busy||document.hidden)return
+  const expected=board,token=++epoch
+  pending=token
+  stopEffects()
+  if(game.mode&&game.phase==='find'&&!game.found.length&&typeof a==='number')$('scene').classList.add('marking')
+  availability(true)
+  serial(async()=>{
+    if(epoch!==token){
+      if(pending===token){pending=null;settle()}
+      return
+    }
+    const result=await exchange(expected,a)
+    pending=null
+    if(!result.accepted||epoch!==token||document.hidden){
+      replaceView(result.row)
+      return
+    }
+    const previous=game.phase,count=game.found.length
+    adopt(result.row)
+    tell(a,previous,count,result.awarded)
+  })
+}
+function tell(a,previous,count,awarded){
+  epoch++
+  lastMiss=false
+  $('live').replaceChildren()
+  if(previous==='hide'&&typeof a==='number'){
+    render(true)
+    drop(1)
+  }else if(a==='snow'){
+    settle()
+    animate($('winter'),[{opacity:.1},{opacity:1}],300)
+    chime([1046,880,659])
+  }else if(a==='confirm'){
+    // Both sites are published together, only after the durable decision.
+    // This transient view never collects a second time.
+    const report=pairReport(game)
+    $('scene').classList.add('revealing')
+    for(const {site,food,kind} of report.marks){
+      $('pits').children[site].innerHTML=hollow+(food<0?'':use(foods[food],0,-27,1.27))+symbolFor(kind)
+    }
+    feedback(report,true)
+    chime(report.success?[523,659,784]:[247,196])
+    later(1050,()=>settle())
+  }else if(previous==='find'&&typeof a==='number'&&game.mode&&!count){
+    settle()
+    // Native touch click may arrive on either side of transaction completion.
+    // The selected site always owns focus, regardless of the hidden food.
+    hits[a].focus({preventScroll:true})
+    chime([554])
+  }else if(previous==='find'&&typeof a==='number'){
+    if(game.found.length===count){
+      lastMiss=true
+      // Only the exposed hollow is unavailable. All other sites, including
+      // the correct one, accept input during this local feedback.
+      settle(hits[a])
+      const el=$('pits').children[a]
+      el.innerHTML=hollow
+      chime([247,196])
+      later(320,()=>{
+        el.innerHTML=mound
+        hits[a].disabled=false
+        animate(el,[{opacity:.6},{opacity:1}],160)
+      })
+    }else{
+      $('pits').children[a].innerHTML=hollow
+      const [x,y]=xy[a]
+      flight(game.found[count],x,y-16,266+42*count,229,.64)
+      chime([523,659,784])
+      later(380,()=>{
+        settle()
+        if(game.phase==='done'){
+          animate($('actors').firstElementChild,[{transform:'translate(304px,271px) scale(.98)'},{transform:'translate(310px,227px) scale(.61)'}],280)
+          chime(awarded?[784,988,1175]:[659,784])
+        }
+      })
+    }
+  }else{
+    settle()
+    chime([523])
+  }
+}
+// Pointer capture and a phase token pair one release with one activation.
+// A standalone assistive click needs no preceding down or pointer metadata.
+let press=null,echo=null
+function activate(b){
+  if(!b||b.hidden||b.disabled)return
+  if(b.id==='hint'&&!busy){
+    chime([523,659])
+    animate($('speech'),[{transform:'translateY(0)'},{transform:'translateY(9px)'},{transform:'translateY(0)'}],300)
+    for(const pit of $('pits').children){
+      const rim=pit.querySelector('[stroke-dasharray]')
+      if(rim){
+        rim.setAttribute('stroke','#fff')
+        rim.setAttribute('stroke-width','11')
+        animate(rim,[{strokeWidth:7},{strokeWidth:15},{strokeWidth:11}],390)
+      }
+    }
+    return
+  }
+  const i=hits.indexOf(b)
+  if(b.id==='calm'||b.id==='sound'){
+    if(b.id==='sound'){sound=!sound;if(!sound)audio?.suspend().catch(()=>{});else warmUp()}
+    else calm=!calm
+    settings()
+    prefSet(b.id,b.id==='sound'?sound:calm)
+    storageNotice()
+    if(b.id==='calm'&&calm&&busy)interrupt()
+    refresh()
+    return
+  }
+  act(i>=0?i:b.id)
+}
+const buttonOf=e=>e.target.closest?.('button')
+document.addEventListener('pointerdown',e=>{
+  const b=buttonOf(e)
+  if(!b||!e.isPrimary||e.button!==0)return
+  keyboard=false
+  echo=null
+  press={b,id:e.pointerId,epoch,blocked:b.disabled||b.hidden}
+  if(e.isTrusted)b.setPointerCapture?.(e.pointerId)
+})
+document.addEventListener('pointerup',e=>{
+  if(!e.isPrimary||e.button!==0)return
+  const p=press
+  press=null
+  const b=p?.b||buttonOf(e)
+  if(!b)return
+  echo={b,id:e.pointerId,time:performance.now()}
+  if(!p||e.pointerId!==p.id||p.epoch!==epoch||p.blocked)return
+  const r=b.getBoundingClientRect()
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)activate(b)
+})
+document.addEventListener('click',e=>{
+  const b=buttonOf(e)
+  if(!b){
+    if(e.pointerType&&e.pointerId===echo?.id)echo=null
+    return
+  }
+  // A fresh press clears echo. Never debounce independent controls.
+  if(echo&&performance.now()-echo.time<550&&
+     (echo.b===b||e.pointerType&&e.pointerId===echo.id)){
+    echo=null
+    return
+  }
+  activate(b)
+})
+document.addEventListener('keydown',e=>{
+  if(e.target===locale||e.altKey||e.metaKey||e.ctrlKey)return
+  keyboard=true
+  echo=null
+  if(['Enter',' '].includes(e.key)){
+    if(e.target.closest?.('a'))return
+    // Submit on keydown. A Space release after another tab moved the board
+    // must never become a fresh click on a reused button.
+    e.preventDefault()
+    if(e.repeat)return
+    if(!buttonOf(e))focusChoice()
+    activate(document.activeElement.closest('button'))
+    return
+  }
+  if(!e.key.startsWith('Arrow'))return
+  e.preventDefault()
+  const choices=[hits[0],hits[1],hits[3],hits[2]].filter(b=>!b.hidden&&!b.disabled)
+  const i=choices.indexOf(document.activeElement)
+  if(i===-1)return focusChoice()
+  choices[(i+choices.length+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1))%choices.length].focus()
+})
+function interrupt(defer=false){
+  if(press)echo={b:press.b,time:performance.now()}
+  press=null
+  epoch++
+  keyboard=false
+  if(defer===true)stopEffects()
+  else if(board&&pending===null)settle()
+}
+document.addEventListener('pointercancel',()=>{if(press)echo={b:press.b,time:performance.now()};press=null})
+window.addEventListener('blur',interrupt)
+window.addEventListener('pagehide',interrupt)
+document.addEventListener('visibilitychange',()=>{
+  interrupt()
+  if(!document.hidden)refresh()
+})
+document.addEventListener('resume',refresh)
+window.addEventListener('focus',refresh)
+window.addEventListener('pageshow',refresh)
+if(!embedded)window.addEventListener('storage',e=>{
+  if(e.key===dbName+'.invalidate'||e.key===null)refresh()
+})
+locale.onchange=()=>{
+  // A missed storage hint can leave a translated but obsolete verdict.
+  // When a saved report is showing, localize it only after reading the row.
+  const recheck=!!(db&&pending===null&&pairReport(game))
+  interrupt(recheck)
+  rememberHere(locale.value)
+  language(locale.value)
+  prefSet('lang',locale.value)
+  storageNotice()
+  if(!recheck&&pending===null)render()
+  else settings()
+  refresh(recheck)
+}
+serial(async()=>{
+  language(initial(prefGet('lang')))
+  await connect()
+  adopt((await exchange()).row)
+  render()
+  $('app').hidden=false
+  warmUp()
+})
+
+})()
+</script>
+</html>
