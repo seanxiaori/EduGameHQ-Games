@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Shot Arcs · EduGameHQ</title><style>*{box-sizing:border-box}
+:root{--ink:#123948;--deep:#075a63;--sea:#147e7b;--line:#c6dace;--paper:#fffdf1;--gold:#ffbf3c;color:var(--ink);background:#d6f0e6;font:600 15px/1.35 ui-rounded,"Avenir Next",system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#fffcde,transparent 72%),linear-gradient(145deg,#cef1ed,#abdfd4)}
+main{max-width:848px;margin:auto;padding:0 14px 20px}
+header,footer,.strip,.more,.controls,.slots,#picker>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;min-height:62px;padding:4px 6px}
+h1{font-size:clamp(18px,3.4vw,27px);font-weight:950;letter-spacing:-.035em;margin:0;color:#144559}
+a,button,select,textarea{font:inherit;color:inherit;max-width:100%;min-height:44px;touch-action:manipulation}
+a{display:inline-flex;align-items:center;text-decoration:none;color:var(--deep);font-weight:850;white-space:nowrap}
+button,select{appearance:none;border-radius:15px;border:1.5px solid var(--line);background:var(--paper);box-shadow:0 3px 0 var(--line);font-weight:800;padding:6px 13px;cursor:pointer;min-width:44px;overflow-wrap:anywhere}
+select{appearance:auto;max-width:135px;padding:5px 8px}
+button:enabled:active,button.held{box-shadow:inset 0 3px 0 #071e2730;filter:brightness(.93)}
+button:disabled{opacity:.54;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #ae381f;outline-offset:2px}
+button[aria-pressed=true],button.selected,#draw{color:white;background:var(--deep);border-color:var(--deep);box-shadow:0 3px #063b43}
+button[aria-pressed=true]:disabled{opacity:1}
+#play,article{background:var(--paper);border-radius:25px;box-shadow:0 6px #10656228,0 20px 54px #14585317;overflow:hidden}
+.strip{justify-content:space-between;padding:8px 16px 11px}
+.strip strong{font-weight:900;font-size:1.1em}
+#dims{font-variant-numeric:tabular-nums}
+#field{position:relative;direction:ltr;user-select:none;-webkit-user-select:none}
+#sea{display:block;width:100%}
+#handle{position:absolute;left:10.625%;top:75.333%;width:max(60px,10%);aspect-ratio:1;transform:translate(-50%,-50%);touch-action:none;cursor:grab}
+#status{display:flex;justify-content:center;gap:7px 20px;align-items:center;min-height:49px;color:white;background:#115468;padding:6px 9px;text-align:center;font-weight:800}
+#status.win{background:#075944;color:#fff7b3}
+.controls,.more,footer{justify-content:center;padding:12px;gap:14px}
+.controls{align-items:end}
+.pair{flex:1;text-align:center;font-size:14px}
+.slots{flex-wrap:nowrap;justify-content:center;margin-top:5px;gap:6px}
+.slots button{flex:1;padding:2px;min-height:52px;display:grid;place-items:center;align-content:center}
+.slots svg{width:36px;height:23px}
+#shoot,#start{background:var(--gold);border-color:#e99922;box-shadow:0 4px #b76619;font-size:1.3em;min-height:55px;font-weight:950;min-width:20%;color:#412808}
+.more{padding-top:3px;font-size:14px}
+.more button{flex:auto}
+#picker{padding:8px 14px 16px;background:#eaf5e9}
+#picker>div{justify-content:center;margin:5px 0}
+footer{gap:6px;flex-wrap:wrap}
+footer button{background:transparent;border:none;box-shadow:none;padding:6px 9px}
+footer button:before{content:"○ ";font-size:1.12em}
+#demo:before{content:"☞ "}
+footer button[aria-pressed=true]:before{content:"✓ "}
+p{margin:5px 12px;text-align:center;font-size:14px}
+#notice:not(:empty){margin-top:12px;color:#643c22}
+article{padding:clamp(12px,3vw,32px);text-align:center}
+article p{font-size:16px;margin:12px auto}
+figure{margin:0;flex:1;min-width:min(300px,100%)}
+figure img{width:100%;border-radius:16px}
+.pictures{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+textarea{display:block;width:100%;margin:12px 0;min-height:100px;direction:ltr}
+[hidden]{display:none!important}
+@media(max-width:680px){
+ main{padding:0 0 18px}
+ #play{border-radius:0 0 20px 20px}
+ header{gap:3px;min-height:54px}
+ h1{font-size:16px;flex:1;text-align:center}
+ select{max-width:92px;font-size:13px}
+ .controls,.more{gap:6px;padding:7px 6px 10px}
+ .slots{gap:4px}
+ .slots button{min-width:44px}
+ .pair{font-size:13px}
+ #shoot{width:100%;min-height:48px;margin-top:6px}
+ .strip{padding:6px 7px 9px;gap:4px;font-size:13px}
+ .strip strong{font-size:1em}
+ .more button,#draw,#picker button{padding:4px 7px;font-size:13px}
+ #status{font-size:14px;gap:6px}
+ footer{font-size:13px;padding:8px 4px}
+ footer button{padding:4px}
+ header a{font-size:13px}
+}
+/* The player owns the viewport. Keep the field in its native 320:150 ratio. */
+#sea{aspect-ratio:320/150;height:auto}
+@media(max-width:680px){
+ .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));align-items:stretch}
+ .more button{padding-inline:3px}
+ .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #shoot{grid-column:1/-1}
+}
+@media(max-width:680px) and (max-height:680px){
+ header{min-height:48px;padding-block:2px}
+ .strip{padding-block:3px 6px}
+ #status{font-size:13px;padding:3px 6px;min-height:51px}
+ .slots{margin-top:2px}
+ .slots button{min-height:46px}
+ .controls,.more{padding-block:4px 7px}
+ #shoot{margin-top:1px;min-height:44px}
+ .more button{font-size:12px;line-height:1.18}
+ #notice:not(:empty){margin-top:6px}
+}
+/* Keep the controls beside the court on short screens. The chooser and
+   instructions continue below in normal flow and remain scrollable. */
+@media(min-width:540px) and (max-height:675px) and (orientation:landscape){
+ main{max-width:1120px;padding:0 0 12px}
+ header{min-height:50px;padding:3px 10px}
+ header h1{font-size:18px}
+ #play{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,34vw,348px);
+  grid-template-rows:auto 1fr auto auto;border-radius:0 0 18px 18px;align-items:center}
+ .strip{grid-area:1/1;padding:3px 7px 6px;gap:4px;font-size:13px}
+ .strip strong{font-size:1em}
+ #draw{font-size:13px;padding:4px 7px}
+ #field{grid-area:2/1;width:100%;max-width:calc((100vh - 166px) * 2.13333);max-width:calc((100dvh - 166px) * 2.13333);justify-self:center}
+ #status{grid-area:3/1;align-self:stretch;min-height:56px;font-size:13px;padding:3px 6px;gap:6px}
+ .controls,.more{display:grid;align-self:stretch;gap:6px;padding:5px 8px 7px;background:#f4f9e8;border-inline-start:1px solid var(--line)}
+ .controls{grid-area:1/2/3/3;grid-template-columns:100%;grid-template-rows:1fr 1fr auto;align-items:center}
+ .pair{font-size:13px}
+ .slots{margin-top:2px;gap:6px}
+ .slots button{min-height:clamp(46px,14vh,66px)}
+ #shoot{width:100%;margin:0;min-height:clamp(44px,14vh,64px)}
+ .more{grid-area:3/2;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));align-items:stretch}
+ .more button{font-size:clamp(12px,1.5vw,14px);line-height:1.18;padding:2px}
+ #picker{grid-area:4/1/5/3}
+ #notice:not(:empty){margin-top:6px}
+}
+/* Use the header's middle space when a landscape player is very short. */
+@media(min-width:540px) and (max-height:319px) and (orientation:landscape){
+ main{position:relative}
+ header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .strip{position:absolute;inset-inline:clamp(128px,22vw,220px);top:0;height:50px;padding:2px 4px 4px}
+ #field{grid-area:1/1/3/2;max-width:calc((100vh - 110px) * 2.13333);max-width:calc((100dvh - 110px) * 2.13333)}
+ .controls{gap:3px;padding-block:2px 5px}
+ .slots{margin-top:1px}
+}
+/* In the shortest landscape frames, share each selector row with its
+   label. Reserve four full touch rows and keep the result beside replay. */
+@media(min-width:540px) and (max-height:295px) and (orientation:landscape){
+ #play{border-radius:0 0 10px 10px}
+ #field{max-width:calc((100vh - 99px) * 2.13333);max-width:calc((100dvh - 99px) * 2.13333)}
+ .controls{grid-template-rows:repeat(3,1fr);gap:4px;padding-block:1px 4px}
+ .pair{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px;align-items:center;line-height:1.15}
+ .slots{gap:5px;margin:0}
+ .slots button{padding-block:1px;min-height:44px}
+ .slots svg{height:21px}
+ #shoot{min-height:44px;padding-block:2px}
+ .more{gap:5px;padding-block:0 4px}
+ .more button{font-size:12px;line-height:1.12;padding:1px 2px}
+ #status{min-height:48px;gap:4px;line-height:1.12;padding:2px 5px}
+}
+</style></head>
+<body><noscript>Turn on JavaScript to play. · Activa JavaScript para jugar. · Ative o JavaScript para jogar. · Active JavaScript pour jouer. · Aktiviere JavaScript, um zu spielen. · JavaScriptをオンにするとあそべるよ。 · 게임을 하려면 JavaScript를 켜세요. · فعّل JavaScript لتلعب. · खेलने के लिए JavaScript चालू करो। · 开启 JavaScript 就能玩。 · Включи JavaScript, чтобы играть. · כדי לשחק, הפעילו JavaScript.</noscript><main>
+<header><a id="brand" target="_blank" rel="noopener noreferrer" dir="ltr">EduGameHQ ↗</a><h1 data-text="title"></h1><select id="language"></select></header>
+<section id="play">
+<div class="strip"><strong id="mode"></strong><span id="dims" dir="ltr"></span><button id="draw"></button></div>
+<div id="field">
+<svg id="sea" viewBox="0 0 320 150" role="img" data-label="drag" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#79d8ed"/><stop offset=".7" stop-color="#f4f9dc"/><stop offset="1" stop-color="#ffdfa1"/></linearGradient>
+<linearGradient id="surf" x2="0" y2="1"><stop stop-color="#56c8c1"/><stop offset="1" stop-color="#087c90"/></linearGradient>
+<linearGradient id="fur" x2="0" y2="1"><stop stop-color="#ad603c"/><stop offset="1" stop-color="#6f342b"/></linearGradient>
+<g id="cloud" fill="#fffff1"><path d="M0 0q2-6 8-5a10 10 0 0 1 19-2q8-2 9 4q7-1 8 3Z"/><path d="M-5 3h14m4 0h6" stroke="#fffff1"/></g>
+<g id="ballshape" stroke="#4a241a" stroke-width=".55"><circle r="3.8" fill="#ff7324" stroke-width=".88"/><path d="M-3.5 0h7M0-3.5v7M-2.5-2.6q3 2.6 0 5.2M2.5-2.6q-3 2.6 0 5.2" fill="none"/><path d="M-2-2l.8-.5" stroke="#ffe590" stroke-width=".92"/></g>
+<g id="spark" fill="#fff9d2"><path d="M0-4Q0 0 3 0Q0 0 0 4Q0 0-3 0Q0 0 0-4"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h320v150H0z"/>
+<circle cx="272" cy="37" r="26" fill="#ffefab" opacity=".45"/><circle cx="272" cy="37" r="19" fill="#fff6be"/>
+<use href="#cloud" transform="translate(4 31) scale(1.3)" opacity=".81"/><use href="#cloud" x="242" y="55"/><use href="#cloud" x="294" y="25" opacity=".81"/>
+<path fill="none" stroke="#54939a" stroke-width="1.1" d="M204 28q4-1 6 3q2-5 7-5m-19 9q2-1 4 1q2-3 4-2"/>
+<path fill="#addcd1" d="M0 64q37-4 62 20q22-20 46 0t45 2q36-26 70 0q45-21 97-20v43H0Z"/>
+<path fill="#6bb9ad" d="M0 78q13-6 37 6t42 10q28-2 41 8H0M212 102q15-13 32-11t33-7q19-13 43-10v30z"/>
+<g transform="translate(296 87)" stroke="#386677" stroke-width="1">
+<path d="M-6 0l2-33h8L6 0" fill="#fff5d5"/><path d="M-5-26l9-3l.7 6l-10 3M-5-13l10-3v6l-11 4" fill="#f17250" stroke="none"/>
+<path fill="#ffca4b" d="M-4-33v-7h8v7z"/><path fill="#ee7050" d="M-6-40L0-46 6-40ZM-6-33h12v2H-6Z"/><path d="M0-46v-3m0 12v3M0-4v-4" stroke-width="1.5"/></g>
+<path fill="#388c82" d="M244 104q15-12 30-12q6-10 15-8q12-5 18 0q7-13 13-11v34ZM0 83q22 3 45 19H0Z"/>
+<path fill="url(#surf)" d="M0 100H320V150H0Z"/>
+<path d="M3 101h40m-38 2h22m41 4h13m-4 0h42m71-4h18m10 0h20m18 0h41m-9 3h25M55 116h11m-3 2h29m39-9h17M5 145h61m12-10h26m27 6h43m27-8h45m35-4h21m-36 11h50" stroke="#adf2db" stroke-width="1.4" fill="none"/>
+<use href="#spark" x="114" y="128"/><use href="#spark" x="268" y="133"/><use href="#spark" x="75" y="106"/>
+<g stroke="#64372b" stroke-width="1.3">
+<path d="M-2 132H54l-5 9H-2" fill="#aa5c3a"/><path d="M-2 127H54v6H-2" fill="#f8bb66"/>
+<path d="M11 127v6m21-6v6" fill="none"/><path d="M-2 129h10m7 0h13m7 0h17" stroke="#ffdb8a"/>
+<path d="M43 138v-15h6v15" fill="#da8150"/><path d="M42 125h8m-8 2h8" stroke="#fff1c1"/>
+</g>
+<path d="M0 141q10-4 18 0t17 0q10-3 18 0" stroke="#d9ffed" stroke-width="2" fill="none"/>
+<g id="otter" stroke="#462834" stroke-width="1.15">
+<path d="M16 119q-12 8-14 0q-4 10 16 8" fill="#804331"/>
+<ellipse cx="18" cy="116" rx="9" ry="11" fill="url(#fur)"/>
+<ellipse cx="21" cy="118" rx="5.6" ry="8" fill="#ffc88f" stroke="none"/>
+<path d="M12 123q7-1 6 4h-8q-2-3 2-4m11 0q7-1 6 4h-8q-2-3 2-4" fill="#804331"/>
+<g id="head">
+<circle cx="8" cy="96" r="3.7" fill="#a25935"/><circle cx="26" cy="94" r="3.7" fill="#a25935"/>
+<path d="M6 102q0-12 12-12q11 0 12 12q1 9-12 9q-12 0-12-9" fill="url(#fur)"/>
+<path d="M10 103q1-7 8-4q9-6 11 2q3 8-9 9q-10 0-10-7" fill="#ffd7a1" stroke="none"/>
+<path d="M15 100v1m10-2v1" stroke-width="2.4"/>
+<path d="M19 103q1-1 4-1q-1 3-4 1" fill="#462834"/><path d="M18 105q3 3 6-1M12 104l-6-1m6 3l-5 1m20-4l5-2m-5 4h5" stroke-width=".7" fill="none"/>
+<path d="M7 96q0-8 9-9t12 5l5 1q-7 3-13 1Z" fill="#f05a39"/><path d="M14 89l2 4" stroke="#ffdd6f" stroke-width="2"/>
+</g>
+<path d="M11 109q8 4 15-1l1 3q-6 5-16 1Z" fill="#16bda7"/>
+<path id="paw" d="M17 115q3 6 14 1q4-1 0-5q-3 0-6 2" fill="#9f5537"/>
+</g>
+<g id="hoop"></g><g id="gate"></g><g id="trail"></g><g id="moving"></g><g id="guide"></g>
+</svg>
+<div id="handle"></div></div>
+<div id="status" aria-live="polite"></div>
+<div class="controls">
+<div class="pair"><div data-text="angle"></div><div class="slots" dir="ltr" id="angles"></div></div>
+<div class="pair"><div data-text="power"></div><div class="slots" dir="ltr" id="powers"></div></div>
+<button id="shoot" data-text="shoot"></button>
+</div>
+<div class="more"><button id="replay" data-text="replay"></button><button id="pick" data-text="choose"></button><button id="practice" data-text="back"></button></div>
+<div id="picker" hidden><div data-text="distance"></div><div id="dist" dir="ltr"></div><div data-text="height"></div><div id="heights" dir="ltr"></div></div>
+</section>
+<p id="notice" role="status"></p>
+<footer><button id="demo" data-text="demo"></button><button id="sound" data-text="sound"></button><button id="motion" data-text="motion"></button></footer>
+<p data-text="drag"></p><p data-text="keys"></p>
+</main>
+<script>
+'use strict';
+const strings={"en":{"shot.title":"Shot Arcs","shot.practice":"Practice","shot.skip":"Skip practice","shot.random":"New draw","shot.choose":"Pick a target","shot.distance":"Distance","shot.height":"Ring height","shot.shoot":"Shoot","shot.angle":"Angle","shot.power":"Power","shot.replay":"Watch again","shot.sound":"Sound","shot.motion":"Less motion","shot.language":"Language","shot.temporary":"Temporary game. Refreshing starts over.","shot.stale":"Another tab saved first. Reload to continue.","shot.above":"Above the ring","shot.below":"Below the ring","shot.ring":"Through the ring!","shot.basket":"Basket!","shot.rim":"Hit the rim","shot.short":"Too short","shot.long":"Too far","shot.previous":"Last shot","shot.demo":"Show me","shot.drag":"Drag the ball up and right. Let go to shoot. Drag back to cancel.","shot.try":"Pick your power and shoot!","shot.goal":"Through the ring and into the basket!","shot.draw":"Lucky draw","shot.free":"Free play","shot.back":"Practice again","shot.keys":"Up and down change the angle. Left and right change power. Space shoots. Esc cancels.","shot.category":"Life, health and character · Sports","shot.age":"Ages 5–7 · Kindergarten to early primary","shot.style":"Solo free play · Simulation","shot.start":"Play","shot.stepOne":"Pick an angle and power, then tap Shoot. In practice the angle stays the same.","shot.stepTwo":"Look at the dotted path. Change one thing and try again.","shot.example":"In practice, a soft shot falls short. Keep the angle and try a little more power.","shot.question":"Can a low shot and a high shot land in the same basket?","shot.low":"Low ring, low arc","shot.high":"High ring, high arc","shot.altLow":"An otter on a floating pier shoots at 30° with medium power. The shallow dotted arc crosses the low ring. A flag is up and the ball has cleared the rim inside the net.","shot.altHigh":"From the same pier at the same distance and power, the otter shoots at 60°. The steep arc crosses the higher ring. The flag is up and the ball has cleared the rim inside the net.","shot.copy":"Copy embed code","shot.copied":"Copied!","shot.manual":"Select and copy the code.","shot.script":"Turn on JavaScript to play.","shot.saving":"Saving…","shot.saved":"Saved"},"es":{"shot.title":"Tiros en arco","shot.practice":"Práctica","shot.skip":"Saltar la práctica","shot.random":"Sortear otra vez","shot.choose":"Elige un objetivo","shot.distance":"Distancia","shot.height":"Altura del aro luminoso","shot.shoot":"Lanzar","shot.angle":"Ángulo","shot.power":"Fuerza","shot.replay":"Ver otra vez","shot.sound":"Sonido","shot.motion":"Menos movimiento","shot.language":"Idioma","shot.temporary":"Partida temporal. Si recargas, empiezas de nuevo.","shot.stale":"Otra pestaña guardó primero. Recarga para continuar.","shot.above":"Por encima del aro luminoso","shot.below":"Por debajo del aro luminoso","shot.ring":"¡Pasó por el aro luminoso!","shot.basket":"¡Canasta!","shot.rim":"Tocó el borde de la canasta","shot.short":"Se quedó corto","shot.long":"Se pasó","shot.previous":"Último tiro","shot.demo":"Muéstrame cómo","shot.drag":"Arrastra la pelota hacia arriba y a la derecha. Suéltala para lanzar. Arrástrala de vuelta para cancelar.","shot.try":"¡Elige la fuerza y lanza!","shot.goal":"¡Pasó por el aro luminoso y entró en la canasta!","shot.draw":"Sorteo sorpresa","shot.free":"Juego libre","shot.back":"Volver a practicar","shot.keys":"Cambia el ángulo con ↑ y ↓, y la fuerza con ← y →. Pulsa la barra espaciadora para lanzar y Esc para cancelar.","shot.category":"Vida, salud y carácter · Deportes","shot.age":"De 5 a 7 años · De infantil a primeros cursos de primaria","shot.style":"Juego libre individual · Simulación","shot.start":"Jugar","shot.stepOne":"Elige el ángulo y la fuerza, y toca «Lanzar». En la práctica, el ángulo no cambia.","shot.stepTwo":"Mira el camino de puntitos. Cambia una cosa y vuelve a probar.","shot.example":"En la práctica, un tiro suave se queda corto. Mantén el ángulo y prueba con un poco más de fuerza.","shot.question":"¿Pueden entrar en la misma canasta un tiro bajo y uno alto?","shot.low":"Aro luminoso bajo, arco bajo","shot.high":"Aro luminoso alto, arco alto","shot.altLow":"Una nutria lanza desde un muelle flotante a 30° con fuerza media. El arco bajo de puntitos pasa por el aro luminoso bajo. La bandera está levantada y la pelota ya pasó por completo el borde de la canasta y está dentro de la red.","shot.altHigh":"Desde el mismo muelle, a la misma distancia y con la misma fuerza, la nutria lanza a 60°. El arco pronunciado pasa por el aro luminoso más alto. La bandera está levantada y la pelota ya pasó por completo el borde de la canasta y está dentro de la red.","shot.copy":"Copiar código para insertar","shot.copied":"¡Copiado!","shot.manual":"Selecciona y copia el código.","shot.script":"Activa JavaScript para jugar.","shot.saving":"Guardando…","shot.saved":"Guardado"},"pt-BR":{"shot.title":"Arcos da cesta","shot.practice":"Treino","shot.skip":"Pular o treino","shot.random":"Sortear de novo","shot.choose":"Escolha um alvo","shot.distance":"Distância","shot.height":"Altura do aro luminoso","shot.shoot":"Arremessar","shot.angle":"Ângulo","shot.power":"Força","shot.replay":"Ver de novo","shot.sound":"Som","shot.motion":"Menos movimento","shot.language":"Idioma","shot.temporary":"Jogo temporário. Ao recarregar, você começa de novo.","shot.stale":"Outra aba salvou primeiro. Recarregue para continuar.","shot.above":"Acima do aro luminoso","shot.below":"Abaixo do aro luminoso","shot.ring":"Passou pelo aro luminoso!","shot.basket":"Cesta!","shot.rim":"Bateu na borda da cesta","shot.short":"Não chegou até a cesta","shot.long":"Foi longe demais","shot.previous":"Último arremesso","shot.demo":"Me mostra","shot.drag":"Arraste a bola para cima e para a direita. Solte para arremessar. Arraste de volta para cancelar.","shot.try":"Escolha a força e arremesse!","shot.goal":"Passou pelo aro luminoso e caiu na cesta!","shot.draw":"Sorteio surpresa","shot.free":"Jogo livre","shot.back":"Treinar de novo","shot.keys":"Use ↑ e ↓ para mudar o ângulo e ← e → para mudar a força. Aperte a barra de espaço para arremessar e Esc para cancelar.","shot.category":"Vida, saúde e caráter · Esportes","shot.age":"De 5 a 7 anos · Da educação infantil aos primeiros anos do ensino fundamental","shot.style":"Jogo livre individual · Simulação","shot.start":"Jogar","shot.stepOne":"Escolha o ângulo e a força e toque em «Arremessar». No treino, o ângulo fica igual.","shot.stepTwo":"Olhe o caminho de pontinhos. Mude uma coisa e tente de novo.","shot.example":"No treino, um arremesso fraco não chega até a cesta. Mantenha o ângulo e tente com um pouco mais de força.","shot.question":"Um arremesso baixo e um alto podem cair na mesma cesta?","shot.low":"Aro luminoso baixo, arco baixo","shot.high":"Aro luminoso alto, arco alto","shot.altLow":"Uma lontra arremessa de um píer flutuante a 30° com força média. O arco baixo de pontinhos passa pelo aro luminoso mais baixo. A bandeira está levantada e a bola já passou por inteiro pela borda da cesta e está dentro da rede.","shot.altHigh":"Do mesmo píer, à mesma distância e com a mesma força, a lontra arremessa a 60°. O arco mais levantado passa pelo aro luminoso mais alto. A bandeira está levantada e a bola já passou por inteiro pela borda da cesta e está dentro da rede.","shot.copy":"Copiar código de incorporação","shot.copied":"Copiado!","shot.manual":"Selecione e copie o código.","shot.script":"Ative o JavaScript para jogar.","shot.saving":"Salvando…","shot.saved":"Salvo"},"fr":{"shot.title":"Tirs en cloche","shot.practice":"Entraînement","shot.skip":"Passer l’entraînement","shot.random":"Retirer au sort","shot.choose":"Choisis une cible","shot.distance":"Distance","shot.height":"Hauteur de l’anneau lumineux","shot.shoot":"Tirer","shot.angle":"Angle","shot.power":"Force","shot.replay":"Revoir","shot.sound":"Son","shot.motion":"Moins de mouvement","shot.language":"Langue","shot.temporary":"Partie temporaire. Si tu recharges la page, tu recommences.","shot.stale":"Un autre onglet a sauvegardé en premier. Recharge la page pour continuer.","shot.above":"Au-dessus de l’anneau lumineux","shot.below":"Sous l’anneau lumineux","shot.ring":"Le ballon a traversé l’anneau lumineux !","shot.basket":"Panier !","shot.rim":"Le ballon a touché le bord du panier","shot.short":"Le ballon n’est pas allé assez loin","shot.long":"Le ballon est allé trop loin","shot.previous":"Dernier tir","shot.demo":"Montre-moi","shot.drag":"Fais glisser le ballon vers le haut et la droite. Lâche-le pour tirer. Ramène-le au point de départ pour annuler.","shot.try":"Choisis la force et tire !","shot.goal":"Le ballon est passé dans l’anneau lumineux et a fini dans le panier !","shot.draw":"Tirage au sort","shot.free":"Jeu libre","shot.back":"S’entraîner à nouveau","shot.keys":"Change l’angle avec ↑ et ↓, et la force avec ← et →. Appuie sur la barre d’espace pour tirer et sur Échap pour annuler.","shot.category":"Vie, santé et caractère · Sports","shot.age":"5 à 7 ans · De la maternelle au début du primaire","shot.style":"Jeu libre en solo · Simulation","shot.start":"Jouer","shot.stepOne":"Choisis l’angle et la force, puis appuie sur « Tirer ». À l’entraînement, l’angle reste le même.","shot.stepTwo":"Regarde le trajet en pointillés. Change une chose et réessaie.","shot.example":"À l’entraînement, si tu tires doucement, le ballon ne va pas assez loin. Garde le même angle et essaie avec un peu plus de force.","shot.question":"Un tir bas et un tir haut peuvent-ils finir dans le même panier ?","shot.low":"Anneau lumineux bas, arc bas","shot.high":"Anneau lumineux haut, arc haut","shot.altLow":"Une loutre tire depuis un ponton flottant à 30°, avec une force moyenne. L’arc bas en pointillés passe dans l’anneau lumineux bas. Le drapeau est levé et le ballon a entièrement franchi le bord du panier. Il est dans le filet.","shot.altHigh":"Du même ponton, à la même distance et avec la même force, la loutre tire à 60°. L’arc plus raide passe dans l’anneau lumineux plus haut. Le drapeau est levé et le ballon a entièrement franchi le bord du panier. Il est dans le filet.","shot.copy":"Copier le code d’intégration","shot.copied":"Copié !","shot.manual":"Sélectionne et copie le code.","shot.script":"Active JavaScript pour jouer.","shot.saving":"Enregistrement…","shot.saved":"Enregistré"},"de":{"shot.title":"Korbwürfe im Bogen","shot.practice":"Üben","shot.skip":"Übung überspringen","shot.random":"Neu auslosen","shot.choose":"Wähle ein Ziel","shot.distance":"Abstand","shot.height":"Höhe des Leuchtrings","shot.shoot":"Werfen","shot.angle":"Winkel","shot.power":"Kraft","shot.replay":"Noch mal ansehen","shot.sound":"Ton","shot.motion":"Weniger Bewegung","shot.language":"Sprache","shot.temporary":"Vorübergehendes Spiel. Beim Neuladen fängst du von vorn an.","shot.stale":"Ein anderer Tab hat zuerst gespeichert. Lade die Seite neu, um weiterzuspielen.","shot.above":"Über dem Leuchtring","shot.below":"Unter dem Leuchtring","shot.ring":"Durch den Leuchtring!","shot.basket":"Korb!","shot.rim":"Den Korbrand getroffen","shot.short":"Zu kurz","shot.long":"Zu weit","shot.previous":"Letzter Wurf","shot.demo":"Zeig’s mir","shot.drag":"Zieh den Ball nach oben und rechts. Lass ihn zum Werfen los. Zieh ihn zurück, um abzubrechen.","shot.try":"Wähl die Kraft und wirf!","shot.goal":"Durch den Leuchtring und in den Korb!","shot.draw":"Zufallsauswahl","shot.free":"Freies Spiel","shot.back":"Noch mal üben","shot.keys":"Mit ↑ und ↓ änderst du den Winkel, mit ← und → die Kraft. Die Leertaste wirft, Esc bricht ab.","shot.category":"Leben, Gesundheit und Charakter · Sport","shot.age":"5–7 Jahre · Kindergarten bis frühe Grundschule","shot.style":"Freies Spiel allein · Simulation","shot.start":"Spielen","shot.stepOne":"Wähl Winkel und Kraft und tipp auf „Werfen“. Beim Üben bleibt der Winkel gleich.","shot.stepTwo":"Schau dir die gepunktete Flugbahn an. Ändere eine Sache und versuch’s noch mal.","shot.example":"Beim Üben fliegt der Ball bei einem schwachen Wurf zu kurz. Lass den Winkel gleich und versuch’s mit etwas mehr Kraft.","shot.question":"Können ein flacher und ein hoher Wurf im selben Korb landen?","shot.low":"Tiefer Leuchtring, flacher Bogen","shot.high":"Hoher Leuchtring, hoher Bogen","shot.altLow":"Ein Otter wirft von einem schwimmenden Steg im Winkel von 30° mit mittlerer Kraft. Der flache gepunktete Bogen führt durch den tiefen Leuchtring. Die Fahne ist oben und der Ball ist ganz am Korbrand vorbei und im Netz.","shot.altHigh":"Vom selben Steg, mit gleichem Abstand und gleicher Kraft wirft der Otter im Winkel von 60°. Der steile Bogen führt durch den höheren Leuchtring. Die Fahne ist oben und der Ball ist ganz am Korbrand vorbei und im Netz.","shot.copy":"Einbettungscode kopieren","shot.copied":"Kopiert!","shot.manual":"Markiere den Code und kopiere ihn.","shot.script":"Aktiviere JavaScript, um zu spielen.","shot.saving":"Wird gespeichert…","shot.saved":"Gespeichert"},"ja":{"shot.title":"シュートの弧","shot.practice":"れんしゅう","shot.skip":"れんしゅうをとばす","shot.random":"もう一度くじを引く","shot.choose":"ねらう場所をえらぼう","shot.distance":"きょり","shot.height":"光る輪の高さ","shot.shoot":"シュート","shot.angle":"角度","shot.power":"強さ","shot.replay":"もう一度見る","shot.sound":"音","shot.motion":"動きをへらす","shot.language":"言語","shot.temporary":"一時プレイ。ページを開き直すとはじめからだよ。","shot.stale":"別のタブが先に保存したよ。続けるにはページを開き直そう。","shot.above":"光る輪の上","shot.below":"光る輪の下","shot.ring":"光る輪を通った！","shot.basket":"ゴール！","shot.rim":"ゴールのふちに当たった","shot.short":"とどかなかった","shot.long":"とびすぎた","shot.previous":"前のシュート","shot.demo":"見せて","shot.drag":"ボールを右上にドラッグしよう。はなすとシュート。元の場所に戻すとキャンセルできるよ。","shot.try":"強さをえらんで、シュート！","shot.goal":"光る輪を通って、ゴールに入った！","shot.draw":"お楽しみくじ","shot.free":"自由にあそぶ","shot.back":"もう一度れんしゅう","shot.keys":"↑と↓で角度、←と→で強さを変えるよ。スペースキーでシュート、Escキーでキャンセル。","shot.category":"生活・健康・心の成長 · スポーツ","shot.age":"5～7歳 · 幼稚園から小学校低学年","shot.style":"ひとりで自由にあそぶ · シミュレーション","shot.start":"あそぶ","shot.stepOne":"角度と強さをえらんで「シュート」をタップしよう。れんしゅうでは角度は変わらないよ。","shot.stepTwo":"点でできたボールの道を見よう。ひとつだけ変えて、もう一回やってみよう。","shot.example":"れんしゅうで弱く投げると、ボールがとどかないよ。角度はそのままで、少し強く投げてみよう。","shot.question":"低く投げても高く投げても、同じゴールに入るかな？","shot.low":"光る輪は低く、弧も低く","shot.high":"光る輪は高く、弧も高く","shot.altLow":"ラッコが水に浮かぶ桟橋から、30°の角度で、中くらいの強さでシュート。点で描かれた低い弧は、低い位置の光る輪を通ります。旗が上がり、ボールはゴールのふちをすっかり通り抜けてネットの中にあります。","shot.altHigh":"ラッコが同じ桟橋から、同じ距離と強さで、今度は60°の角度でシュート。急に立ち上がる弧は、高い位置の光る輪を通ります。旗が上がり、ボールはゴールのふちをすっかり通り抜けてネットの中にあります。","shot.copy":"埋め込みコードをコピー","shot.copied":"コピーしたよ！","shot.manual":"コードを選んでコピーしてね。","shot.script":"JavaScriptをオンにするとあそべるよ。","shot.saving":"保存中…","shot.saved":"保存したよ"},"ko":{"shot.title":"농구공의 포물선","shot.practice":"연습","shot.skip":"연습 건너뛰기","shot.random":"다시 뽑기","shot.choose":"목표 고르기","shot.distance":"거리","shot.height":"빛나는 고리 높이","shot.shoot":"슛","shot.angle":"각도","shot.power":"힘","shot.replay":"다시 보기","shot.sound":"소리","shot.motion":"움직임 줄이기","shot.language":"언어","shot.temporary":"임시 게임이에요. 새로고침하면 처음부터 시작해요.","shot.stale":"다른 탭에서 먼저 저장했어요. 새로고침해서 계속해요.","shot.above":"빛나는 고리 위로","shot.below":"빛나는 고리 아래로","shot.ring":"빛나는 고리를 통과했어!","shot.basket":"골인!","shot.rim":"공이 바스켓 테두리에 맞았어","shot.short":"공이 못 미쳤어","shot.long":"공이 너무 멀리 갔어","shot.previous":"지난 슛","shot.demo":"보여 줘","shot.drag":"공을 오른쪽 위로 끌어 봐. 손을 떼면 슛! 취소하려면 공을 제자리로 끌어와.","shot.try":"힘을 골라서 슛!","shot.goal":"빛나는 고리를 지나 바스켓에 들어갔어!","shot.draw":"무작위 뽑기","shot.free":"자유 놀이","shot.back":"다시 연습","shot.keys":"위아래 방향키로 각도를, 왼쪽과 오른쪽 방향키로 힘을 바꿔. 스페이스바로 슛하고 Esc 키로 취소해.","shot.category":"생활, 건강과 인성 · 스포츠","shot.age":"5~7세 · 유치원부터 초등 저학년까지","shot.style":"혼자서 자유 놀이 · 시뮬레이션","shot.start":"시작","shot.stepOne":"각도와 힘을 고른 뒤 ‘슛’을 눌러. 연습할 때는 각도가 그대로야.","shot.stepTwo":"점으로 표시된 공의 길을 봐. 한 가지만 바꿔서 다시 해 봐.","shot.example":"연습에서 약하게 던지면 공이 못 미쳐. 각도는 그대로 두고 조금 더 세게 던져 봐.","shot.question":"낮게 던져도 높게 던져도 같은 바스켓에 넣을 수 있을까?","shot.low":"낮은 빛나는 고리, 낮은 곡선","shot.high":"높은 빛나는 고리, 높은 곡선","shot.altLow":"수달이 물에 뜬 선착장에서 30° 각도로 중간 힘으로 슛해요. 점으로 그려진 낮은 곡선이 낮은 곳의 빛나는 고리를 지나가요. 깃발이 올라가 있고, 공은 바스켓 테두리를 완전히 지나 그물 안에 있어요.","shot.altHigh":"수달이 같은 선착장에서 같은 거리와 힘으로 60° 각도로 슛해요. 가파른 곡선이 더 높은 빛나는 고리를 지나가요. 깃발이 올라가 있고, 공은 바스켓 테두리를 완전히 지나 그물 안에 있어요.","shot.copy":"삽입 코드 복사","shot.copied":"복사했어요!","shot.manual":"코드를 선택해 복사하세요.","shot.script":"게임을 하려면 JavaScript를 켜세요.","shot.saving":"저장 중…","shot.saved":"저장 완료"},"ar":{"shot.title":"أقواس التصويب","shot.practice":"تدرّب","shot.skip":"تخطَّ التدريب","shot.random":"اسحب هدفًا آخر","shot.choose":"اختر هدفًا","shot.distance":"المسافة","shot.height":"ارتفاع الحلقة المضيئة","shot.shoot":"ارمِ الكرة","shot.angle":"الزاوية","shot.power":"قوّة الرمية","shot.replay":"شاهد مجددًا","shot.sound":"الصوت","shot.motion":"حركة أقل","shot.language":"اللغة","shot.temporary":"لعبة مؤقتة. إعادة تحميل الصفحة تعيدك إلى البداية.","shot.stale":"حُفظ اللعب أولًا في علامة تبويب أخرى. أعد تحميل الصفحة لتتابع.","shot.above":"فوق الحلقة المضيئة","shot.below":"تحت الحلقة المضيئة","shot.ring":"مرّت الكرة عبر الحلقة المضيئة!","shot.basket":"دخلت الكرة في السلّة!","shot.rim":"اصطدمت الكرة بحافّة السلّة","shot.short":"لم تصل الكرة","shot.long":"ذهبت الكرة أبعد من اللازم","shot.previous":"الرمية الأخيرة","shot.demo":"أرِني كيف","shot.drag":"اسحب الكرة إلى أعلى اليمين. اتركها لترميها. اسحبها إلى مكانها لتلغي الرمية.","shot.try":"اختر قوّة الرمية وارمِ الكرة!","shot.goal":"مرّت الكرة عبر الحلقة المضيئة ودخلت السلّة!","shot.draw":"قرعة مفاجئة","shot.free":"لعب حرّ","shot.back":"تدرّب من جديد","shot.keys":"غيّر الزاوية بسهمَي الأعلى والأسفل، وقوّة الرمية بسهمَي اليمين واليسار. اضغط على مسافة لترمي الكرة، وعلى Esc للإلغاء.","shot.category":"الحياة والصحة وبناء الشخصية · الرياضة","shot.age":"من 5 إلى 7 سنوات · من الروضة إلى الصفوف الابتدائية الأولى","shot.style":"لعب حرّ فردي · محاكاة","shot.start":"العب","shot.stepOne":"اختر الزاوية وقوّة الرمية، ثم اضغط على «ارمِ الكرة». تبقى الزاوية كما هي أثناء التدريب.","shot.stepTwo":"انظر إلى مسار الكرة المنقّط. غيّر شيئًا واحدًا وجرّب من جديد.","shot.example":"في التدريب، لا تصل الكرة إذا رميتها بقوّة قليلة. أبقِ الزاوية كما هي وجرّب بقوّة أكبر قليلًا.","shot.question":"هل يمكن أن تدخل رمية منخفضة ورمية عالية في السلّة نفسها؟","shot.low":"حلقة مضيئة منخفضة، وقوس منخفض","shot.high":"حلقة مضيئة عالية، وقوس عالٍ","shot.altLow":"يرمي ثعلب الماء الكرة من رصيف عائم بزاوية 30° وبقوّة متوسّطة. يمرّ القوس المنقّط المنخفض عبر الحلقة المضيئة المنخفضة. العلم مرفوع، وقد تجاوزت الكرة حافّة السلّة بالكامل وأصبحت داخل الشبكة.","shot.altHigh":"يرمي ثعلب الماء الكرة بزاوية 60° من الرصيف نفسه، وبالمسافة والقوّة نفسيهما. يمرّ القوس شديد الانحدار عبر الحلقة المضيئة الأعلى. العلم مرفوع، وقد تجاوزت الكرة حافّة السلّة بالكامل وأصبحت داخل الشبكة.","shot.copy":"نسخ رمز التضمين","shot.copied":"تمّ النسخ!","shot.manual":"حدّد الرمز وانسخه.","shot.script":"فعّل JavaScript لتلعب.","shot.saving":"جارٍ الحفظ…","shot.saved":"تمّ الحفظ"},"hi":{"shot.title":"बास्केटबॉल की उड़ान","shot.practice":"अभ्यास","shot.skip":"अभ्यास छोड़ो","shot.random":"फिर से लक्ष्य चुनवाओ","shot.choose":"लक्ष्य चुनो","shot.distance":"दूरी","shot.height":"चमकते घेरे की ऊँचाई","shot.shoot":"गेंद फेंको","shot.angle":"कोण","shot.power":"ताकत","shot.replay":"फिर देखो","shot.sound":"आवाज़","shot.motion":"कम हलचल","shot.language":"भाषा","shot.temporary":"यह खेल अस्थायी है। पेज फिर लोड करोगे तो खेल शुरू से चलेगा।","shot.stale":"दूसरे टैब ने पहले सेव किया। आगे खेलने के लिए पेज फिर लोड करो।","shot.above":"चमकते घेरे के ऊपर","shot.below":"चमकते घेरे के नीचे","shot.ring":"गेंद चमकते घेरे से पार गई!","shot.basket":"गेंद टोकरी में गई!","shot.rim":"गेंद टोकरी के किनारे से टकराई","shot.short":"गेंद नहीं पहुँची","shot.long":"गेंद ज़्यादा दूर चली गई","shot.previous":"पिछला थ्रो","shot.demo":"मुझे दिखाओ","shot.drag":"गेंद को ऊपर और दाईं ओर खींचो। फेंकने के लिए छोड़ दो। रद्द करने के लिए वापस खींचो।","shot.try":"ताकत चुनो और गेंद फेंको!","shot.goal":"गेंद चमकते घेरे से होकर टोकरी में गई!","shot.draw":"सरप्राइज़ चुनो","shot.free":"मनचाहा खेल","shot.back":"फिर अभ्यास करो","shot.keys":"ऊपर और नीचे वाले तीरों से कोण बदलो। बाएँ और दाएँ वाले तीरों से ताकत बदलो। गेंद फेंकने के लिए स्पेस दबाओ। रद्द करने के लिए Esc दबाओ।","shot.category":"जीवन, सेहत और चरित्र · खेलकूद","shot.age":"5–7 साल · किंडरगार्टन से शुरुआती प्राथमिक कक्षाएँ","shot.style":"अकेले मनचाहा खेल · सिमुलेशन","shot.start":"खेलो","shot.stepOne":"कोण और ताकत चुनो, फिर «गेंद फेंको» पर टैप करो। अभ्यास में कोण वही रहता है।","shot.stepTwo":"बिंदुओं वाली राह देखो। एक चीज़ बदलकर फिर कोशिश करो।","shot.example":"अभ्यास में हल्के से फेंकोगे तो गेंद नहीं पहुँचेगी। कोण वही रखो और थोड़ी ज़्यादा ताकत लगाकर देखो।","shot.question":"क्या नीची और ऊँची उड़ान वाली गेंद एक ही टोकरी में जा सकती है?","shot.low":"नीचा चमकता घेरा, नीची उड़ान","shot.high":"ऊँचा चमकता घेरा, ऊँची उड़ान","shot.altLow":"एक ऊदबिलाव पानी पर तैरते घाट से 30° के कोण पर मध्यम ताकत से गेंद फेंकता है। बिंदुओं वाली नीची उड़ान नीचे वाले चमकते घेरे से गुज़रती है। झंडा ऊपर है और पूरी गेंद टोकरी का किनारा पार करके जाल के अंदर है।","shot.altHigh":"उसी घाट से, उसी दूरी और ताकत के साथ, ऊदबिलाव 60° के कोण पर गेंद फेंकता है। तेज़ी से ऊपर उठती गेंद ऊँचे चमकते घेरे से गुज़रती है। झंडा ऊपर है और पूरी गेंद टोकरी का किनारा पार करके जाल के अंदर है।","shot.copy":"वेबसाइट में जोड़ने का कोड कॉपी करो","shot.copied":"कॉपी हो गया!","shot.manual":"कोड चुनकर कॉपी करो।","shot.script":"खेलने के लिए JavaScript चालू करो।","shot.saving":"सहेजा जा रहा है…","shot.saved":"सहेज लिया गया"},"zh":{"shot.title":"投篮弧线","shot.practice":"练习","shot.skip":"跳过练习","shot.random":"再抽一次","shot.choose":"选个目标","shot.distance":"距离","shot.height":"光环高度","shot.shoot":"投篮","shot.angle":"角度","shot.power":"力度","shot.replay":"再看一遍","shot.sound":"声音","shot.motion":"减少动画","shot.language":"语言","shot.temporary":"临时游玩，刷新后会重新开始。","shot.stale":"另一个标签页先保存了。刷新后继续。","shot.above":"从光环上方飞过","shot.below":"从光环下方飞过","shot.ring":"穿过光环了！","shot.basket":"进篮了！","shot.rim":"碰到篮沿了","shot.short":"没投到","shot.long":"投远了","shot.previous":"上次投篮","shot.demo":"示范一下","shot.drag":"把球向右上方拖。松手就投篮，拖回原处就取消。","shot.try":"选好力度，投篮！","shot.goal":"穿过光环，投进篮筐了！","shot.draw":"随机抽选","shot.free":"自由玩","shot.back":"再练一次","shot.keys":"上下方向键调角度，左右方向键调力度。按空格键投篮，按 Esc 键取消。","shot.category":"生活、健康与品格 · 体育","shot.age":"5–7 岁 · 幼儿园至小学低年级","shot.style":"单人自由玩 · 模拟","shot.start":"开始玩","shot.stepOne":"选好角度和力度，再点「投篮」。练习时，角度保持不变。","shot.stepTwo":"看看虚线画出的飞行路线。只改一项，再试一次。","shot.example":"练习时，投得太轻，球就飞不到。角度不变，再试着加一点力度。","shot.question":"低低飞过去的球和高高飞过去的球，都能投进同一个篮筐吗？","shot.low":"低光环，低弧线","shot.high":"高光环，高弧线","shot.altLow":"一只水獭站在浮动码头上，以 30° 的角度和中等力度投篮。虚线画出的低弧线穿过低处的光环。旗子升起，整颗球已越过篮沿，进入球网。","shot.altHigh":"水獭从同一码头投篮，距离和力度相同，角度改为 60°。更陡的弧线穿过更高处的光环。旗子升起，整颗球已越过篮沿，进入球网。","shot.copy":"复制嵌入代码","shot.copied":"已复制！","shot.manual":"选中代码并复制。","shot.script":"开启 JavaScript 就能玩。","shot.saving":"保存中…","shot.saved":"已保存"},"ru":{"shot.title":"Броски по дуге","shot.practice":"Тренировка","shot.skip":"Пропустить тренировку","shot.random":"Снова тянуть жребий","shot.choose":"Выбери цель","shot.distance":"Расстояние","shot.height":"Высота светящегося кольца","shot.shoot":"Бросить","shot.angle":"Угол","shot.power":"Сила","shot.replay":"Посмотреть ещё раз","shot.sound":"Звук","shot.motion":"Меньше движения","shot.language":"Язык","shot.temporary":"Временная игра. Обновишь страницу — начнёшь заново.","shot.stale":"Другая вкладка сохранила игру первой. Обнови страницу, чтобы продолжить.","shot.above":"Выше светящегося кольца","shot.below":"Ниже светящегося кольца","shot.ring":"Мяч пролетел сквозь светящееся кольцо!","shot.basket":"Мяч в корзине!","shot.rim":"Мяч ударился об обод корзины","shot.short":"Мяч не долетел","shot.long":"Мяч перелетел","shot.previous":"Последний бросок","shot.demo":"Покажи мне","shot.drag":"Потяни мяч вверх и вправо. Отпусти, чтобы бросить. Потяни обратно, чтобы отменить бросок.","shot.try":"Выбери силу и бросай!","shot.goal":"Мяч пролетел сквозь светящееся кольцо и попал в корзину!","shot.draw":"Случайный выбор","shot.free":"Свободная игра","shot.back":"Потренироваться ещё","shot.keys":"Стрелки вверх и вниз меняют угол, влево и вправо — силу. Нажми пробел для броска, Esc — для отмены.","shot.category":"Жизнь, здоровье и характер · Спорт","shot.age":"5–7 лет · От детского сада до первых классов школы","shot.style":"Свободная игра для одного · Симуляция","shot.start":"Играть","shot.stepOne":"Выбери угол и силу, затем нажми «Бросить». На тренировке угол остаётся тем же.","shot.stepTwo":"Посмотри на путь мяча из точек. Измени что-нибудь одно и попробуй снова.","shot.example":"На тренировке при слабом броске мяч не долетает. Оставь тот же угол и брось чуть сильнее.","shot.question":"Могут ли низкий и высокий броски попасть в одну корзину?","shot.low":"Низкое светящееся кольцо, низкая дуга","shot.high":"Высокое светящееся кольцо, высокая дуга","shot.altLow":"Выдра бросает мяч с плавучего причала под углом 30° со средней силой. Низкая дуга из точек проходит сквозь низкое светящееся кольцо. Флажок поднят, и мяч уже целиком прошёл за обод корзины и оказался в сетке.","shot.altHigh":"С того же причала, с того же расстояния и с той же силой выдра бросает под углом 60°. Крутая дуга проходит сквозь светящееся кольцо повыше. Флажок поднят, и мяч уже целиком прошёл за обод корзины и оказался в сетке.","shot.copy":"Скопировать код для вставки","shot.copied":"Скопировано!","shot.manual":"Выдели и скопируй код.","shot.script":"Включи JavaScript, чтобы играть.","shot.saving":"Сохраняем…","shot.saved":"Сохранено"},"he":{"shot.title":"זריקות בקשת","shot.practice":"אימון","shot.skip":"דילוג על האימון","shot.random":"הגרלה חדשה","shot.choose":"בחירת מטרה","shot.distance":"מרחק","shot.height":"גובה הטבעת הזוהרת","shot.shoot":"לזרוק לסל","shot.angle":"זווית","shot.power":"עוצמה","shot.replay":"לצפות שוב","shot.sound":"צליל","shot.motion":"פחות תנועה","shot.language":"שפה","shot.temporary":"משחק זמני. אם מרעננים את הדף, מתחילים מחדש.","shot.stale":"השמירה בכרטיסייה אחרת בוצעה קודם. מרעננים את הדף כדי להמשיך.","shot.above":"מעל הטבעת הזוהרת","shot.below":"מתחת לטבעת הזוהרת","shot.ring":"הכדור עבר דרך הטבעת הזוהרת!","shot.basket":"סל!","shot.rim":"הכדור פגע בשפת הסל","shot.short":"הכדור לא הגיע","shot.long":"הכדור עף רחוק מדי","shot.previous":"הזריקה האחרונה","shot.demo":"אפשר לראות איך?","shot.drag":"גררו את הכדור למעלה וימינה. שחררו כדי לזרוק. גררו אותו חזרה כדי לבטל.","shot.try":"בחרו עוצמה וזרקו לסל!","shot.goal":"הכדור עבר דרך הטבעת הזוהרת ונכנס לסל!","shot.draw":"הגרלת הפתעה","shot.free":"משחק חופשי","shot.back":"להתאמן שוב","shot.keys":"החצים למעלה ולמטה משנים את הזווית. החצים שמאלה וימינה משנים את העוצמה. מקש הרווח זורק את הכדור. מקש Esc מבטל.","shot.category":"חיים, בריאות ואופי · ספורט","shot.age":"גילאי 5–7 · מגן חובה עד הכיתות הראשונות ביסודי","shot.style":"משחק חופשי ליחיד · הדמיה","shot.start":"לשחק","shot.stepOne":"בחרו זווית ועוצמה ולחצו על ״לזרוק לסל״. באימון הזווית נשארת קבועה.","shot.stepTwo":"הסתכלו על המסלול המנוקד. שנו דבר אחד ונסו שוב.","shot.example":"באימון, זריקה חלשה נופלת לפני הסל. השאירו את הזווית כמו שהיא ונסו לזרוק קצת יותר חזק.","shot.question":"האם זריקה נמוכה וזריקה גבוהה יכולות להיכנס לאותו סל?","shot.low":"טבעת זוהרת נמוכה, קשת נמוכה","shot.high":"טבעת זוהרת גבוהה, קשת גבוהה","shot.altLow":"לוטרה זורקת ממזח צף בזווית של 30° ובעוצמה בינונית. הקשת הנמוכה והמנוקדת עוברת דרך הטבעת הזוהרת הנמוכה. הדגל מורם, והכדור כולו עבר את שפת הסל ונמצא בתוך הרשת.","shot.altHigh":"מאותו מזח, מאותו מרחק ובאותה עוצמה, הלוטרה זורקת בזווית של 60°. הקשת התלולה עוברת דרך הטבעת הזוהרת הגבוהה יותר. הדגל מורם, והכדור כולו עבר את שפת הסל ונמצא בתוך הרשת.","shot.copy":"העתקת קוד הטמעה","shot.copied":"הקוד הועתק!","shot.manual":"בחרו את הקוד והעתיקו אותו.","shot.script":"כדי לשחק, הפעילו JavaScript.","shot.saving":"שומר…","shot.saved":"נשמר"}};
+const names={en:'English',es:'Español','pt-BR':'Português (BR)',fr:'Français',de:'Deutsch',ja:'日本語',ko:'한국어',ar:'العربية',hi:'हिन्दी',zh:'简体中文',ru:'Русский',he:'עברית'}
+const $=id=>document.getElementById(id)
+const local=location.protocol==='file:'
+const playURL='https://games.edugamehq.com/games/shot-arcs/'
+const code=raw=>Object.keys(names).find(k=>k.toLowerCase()===raw?.toLowerCase())||'en'
+let lang=code(new URL(location.href).searchParams.get('lang'))
+const tr=key=>strings[lang]['shot.'+key]
+function query(l){
+  // Keep all other query components byte for byte, including duplicates.
+  const raw=location.search.slice(1)
+  const parts=raw?raw.split('&').filter(p=>!new URLSearchParams(p).has('lang')):[]
+  return '?'+[...parts,'lang='+encodeURIComponent(l)].join('&')+location.hash
+}
+function translate(){
+ document.documentElement.lang=lang
+ document.documentElement.dir=['he','ar'].includes(lang)?'rtl':'ltr'
+ document.title=tr('title')+' · EduGameHQ'
+ $('language').value=lang
+ $('language').ariaLabel=tr('language')
+ for(const node of document.querySelectorAll('[data-text]'))node.textContent=tr(node.dataset.text)
+ for(const node of document.querySelectorAll('[data-label]'))node.setAttribute('aria-label',tr(node.dataset.label))
+}
+for(const [key,name] of Object.entries(names))$('language').add(new Option(name,key))
+function changeLang(){
+ lang=$('language').value
+ try{history.replaceState(null,'',query(lang))}catch{}
+ translate()
+}
+;
+// World coordinates. Only design inputs live here, never computed outcomes.
+const targets=[[7.01,1.01],[7.01,3.04],[8.10,2.02],[8.66,1.25],[8.66,3.75],
+               [10,2.5],[10.48,1.51],[10.48,4.54],[12.10,3.02]]
+const choices=[...targets,[7.01,1.25],[10.48,1.25]]
+const inGate=delta=>Math.abs(delta)<=.30+1e-12
+const centered=delta=>Math.abs(delta)<.60-1e-12
+function zero(fn,left,right){
+  const sign=Math.sign(fn(left))
+  for(let i=0;i<58;i++){
+    const mid=(left+right)/2
+    if(Math.sign(fn(mid))===sign) left=mid
+    else right=mid
+  }
+  return (left+right)/2
+}
+function endpoint(u,w,end,x){
+  const gap=t=>(u*t-x)**2+(t*(w-5*t))**2-.04
+  // Half the derivative of gap. Split this cubic at its turning points.
+  const slope=t=>((50*t-15*w)*t+u*u+w*w)*t-u*x
+  const disc=900*w*w-600*(u*u+w*w)
+  const cuts=[0,...(disc>0?[-1,1].map(s=>(30*w+s*Math.sqrt(disc))/300)
+                  .filter(t=>t>0&&t<end):[]),end]
+  const breaks=[0]
+  for(let i=1;i<cuts.length;i++){
+    const l=cuts[i-1],r=cuts[i]
+    if(slope(l)*slope(r)<0) breaks.push(zero(slope,l,r))
+    breaks.push(r)
+  }
+  let hit=null,min=Infinity
+  for(let i=0;i<breaks.length;i++){
+    const t=breaks[i],d=gap(t)
+    min=Math.min(min,d+.04)
+    if(hit===null&&d<=1e-12)
+      hit=i===0||d>=-1e-12?t:zero(gap,breaks[i-1],t)
+  }
+  return {hit,min:Math.sqrt(min)}
+}
+function shot(D,H,v,a){
+  const u=v*Math.cos(a*Math.PI/180),w=v*Math.sin(a*Math.PI/180)
+  const clear=(w+Math.sqrt(w*w+4))/10,cross=w/5,mid=D/(2*u)
+  const near=endpoint(u,w,clear,D-.8),far=endpoint(u,w,clear,D+.8)
+  const first=Math.min(near.hit??Infinity,far.hit??Infinity)
+  const hit=Number.isFinite(first)?first:null,end=hit??clear
+  const x=u*cross,y=mid*(w-5*mid)
+  const gate=H!=null&&mid<=end&&inGate(y-H),basket=hit===null&&centered(x-D)
+  const result=hit!==null?'rim':basket?'basket':x<D?'short':'long'
+  return {D,H,v,a,u,w,clear,cross,mid,x,y,near:near.min,far:far.min,hit,end,gate,basket,result}
+}
+function gesture(dx,dy,practice){
+  const r=Math.hypot(dx,dy),degrees=Math.atan2(dy,dx)*180/Math.PI
+  if(dx<0||dy<0||r<18-1e-8)return null
+  return {v:r>=70-1e-8?11:r>=44-1e-8?10:9,
+          a:practice?45:degrees>=52.5-1e-8?60:degrees>=37.5-1e-8?45:30}
+}
+;
+const X=x=>34+19*x,Y=y=>113-19*y
+function pos(s,t){return [X(s.u*t),Y(t*(s.w-5*t))]}
+function trace(s,t,mark){
+ const [x,y]=pos(s,t),cx=X(s.u*t/2),cy=Y(s.w*t/2)
+ const peak=s.w/10
+ let line='<path d="M34 113Q'+cx+' '+cy+' '+x+' '+y+'" fill="none" stroke="#143850" stroke-width="1.55" stroke-dasharray=".9 3.1"/>'
+ if(t>=peak)line+='<circle transform="translate('+pos(s,peak)+')" r="2.2" fill="#fff" stroke="#113348" stroke-width="1.2"/>'
+ if(t>=s.cross)line+='<path transform="translate('+pos(s,s.cross)+')" d="M0-3L3 0 0 3-3 0Z" fill="#fff" stroke="#173748"/>'
+ if(mark&&s.hit!==null)line+='<g id="impact" transform="translate('+x+' '+y+')"><path d="M-4-4l8 8m0-8l-8 8" stroke="white" stroke-width="4"/><path d="M-4-4l8 8m0-8l-8 8" stroke="#851533" stroke-width="2.5"/></g>'
+ return line
+}
+function scene(){
+ const f=flight,s=f?.s||previous(),t=f?f.t:s?.end
+ const finished=s&&t>=s.end
+ const active=f||state.attempt>0
+ const scored=active&&finished&&s.basket
+ const flag=active&&s?.gate&&t>=s.mid
+ const aim=preview||state
+ const D=state.D,H=state.H
+ $('hoop').setAttribute('transform','translate('+X(D)+' 113)')
+ $('hoop').innerHTML=`
+ <path d="M20 25V0H15" fill="none" stroke="#25445a" stroke-width="4"/>
+ <path d="M14 25h12" stroke="#ffbd54" stroke-width="5"/>
+ <g id="net" transform="scale(1 ${scored?1.56:1})">
+ <path d="M-15.2 0L-10 13Q0 15 10 13L15.2 0Z" fill="#235877" fill-opacity=".68" stroke="#183c55" stroke-width="1.5"/>
+ <path d="M-15 0L-4 13M-8 0L3 13M0 0L10 13M8 0L13 6M15 0L4 13M8 0L-3 13M0 0L-10 13M-8 0L-13 6M-10 13Q0 15 10 13" stroke="#fffde9" stroke-width="1.1" fill="none"/>
+ </g>
+ <path d="M-15.2 0H15.2" stroke="#4d2834" stroke-width="3.7"/><path d="M-15.2 0H15.2" stroke="#ff7045" stroke-width="1.9"/>
+ <circle cx="-15.2" r="1.8" fill="#482035"/><circle cx="15.2" r="1.8" fill="#482035"/>
+ ${scored?'<path d="M-30 2l5 5 10-13" stroke="#113938" stroke-width="5" fill="none"/><path d="M-30 2l5 5 10-13" stroke="#ffffb4" stroke-width="2.7" fill="none"/><use href="#spark" x="24" y="-6"/>':''}`
+ $('gate').setAttribute('transform','translate('+X(D/2)+' '+Y(H)+')')
+ $('gate').innerHTML=H===null?'':`
+ <circle r="13" fill="#fff9a4" opacity=".52"/>
+ <circle r="8.3" fill="#fffbe2" stroke="#51354b" stroke-width="5.2"/>
+ <circle r="8.3" fill="none" stroke="#ffbf19" stroke-width="2.9"/>
+ <path d="M-2-5.7h4m-4 11.4h4" stroke="#402340" stroke-width="1.25"/>
+ <path d="M-14 0H-8M8 0h6" stroke="#52304a" stroke-width="1.6"/>
+ ${flag?'<g id="flag" transform="translate(12 -3)"><path d="M0 6V-17" stroke="#15384d" stroke-width="1.8"/><path d="M0-17h17l-3 6 3 6H0Z" fill="#006159" stroke="#163644"/><path d="M3-11l3 3 5-6" stroke="white" stroke-width="1.9" fill="none"/></g>':''}`
+ const old=f?.old
+ $('trail').innerHTML=(f&&old&&!f.review?'<g opacity=".43">'+trace(old,old.end,false)+'</g>':'')+(s?trace(s,t,!f||finished):'')
+ $('moving').innerHTML=f?'<use id="live" href="#ballshape" transform="translate('+pos(s,t)+') rotate('+(t*360)+')"/>':'<use href="#ballshape" x="34" y="113"/>'
+ $('paw').setAttribute('transform',f?'rotate(-22 17 115)':'')
+ $('head').setAttribute('transform',scored?'translate(0 -1.6)':'')
+ if(f){$('guide').innerHTML='';return}
+ const L=18+6*(aim.v-9)
+ $('guide').innerHTML=`<g transform="translate(34 113) rotate(${-aim.a})">
+ <path d="M7 0H${L}m-4-4l4 4-4 4" stroke="#fff" stroke-width="4" fill="none"/>
+ <path d="M7 0H${L}m-4-4l4 4-4 4" stroke="#203a52" stroke-width="2.1" fill="none"/></g>
+ ${tutorial||(!s&&state.mode==='practice')?'<g id="finger" transform="translate(40 119)"><path d="M0 0l-4-5q-1-3 2-2l4 4q0-3 2-2q2-1 4 1l2 3q2 5-4 7L-2 4q-2-2 2-4Z" fill="white" stroke="#153c56"/></g>':''}`
+}
+;
+const embedded=self!==top,media=matchMedia('(prefers-reduced-motion: reduce)')
+const kinds=['practice','demo','free','first','retry','review']
+function fresh(){
+ return {rev:0,mode:'practice',D:10,H:null,a:45,v:9,attempt:0,last:null,round:1,
+ sound:false,motion:false,counts:Object.fromEntries(kinds.map(k=>[k,0])),history:[],seen:[],repeat:false}
+}
+let state=fresh(),flight=null,preview=null,tutorial=null,audio=null,ready=false
+let db=null,notice=embedded?'temporary':'',version,epoch=0,press=null,permit=null
+const previous=()=>state.last&&shot(...state.last)
+const reduce=()=>media.matches||state.motion
+const pairOK=(d,h)=>h===null?d===10:choices.some(([x,y])=>x===d&&y===h)
+const int=n=>Number.isSafeInteger(n)&&n>=0&&n<1e10
+function valid(s){
+ return s&&int(s.rev)&&int(s.round)&&int(s.attempt)&&['practice','draw','free'].includes(s.mode)&&
+ pairOK(s.D,s.H)&&(s.mode==='practice')===(s.H===null)&&(s.H!==null||s.a===45)&&
+ [30,45,60].includes(s.a)&&[9,10,11].includes(s.v)&&typeof s.sound==='boolean'&&typeof s.motion==='boolean'&&
+ (s.last===null?!s.attempt:Array.isArray(s.last)&&s.last.length===4&&s.last[0]===s.D&&pairOK(...s.last)&&
+ (!s.attempt||s.last[1]===s.H)&&[9,10,11].includes(s.last[2])&&[30,45,60].includes(s.last[3]))&&
+ Array.isArray(s.history)&&s.history.length<=120&&Array.isArray(s.seen)&&s.seen.length<=11&&s.seen.every(i=>int(i)&&i<11)&&kinds.every(k=>int(s.counts?.[k]))
+}
+// Session recovery is scoped to this tab. IndexedDB is the sole commit authority.
+// Keep only the latest complete snapshot and its outstanding predecessor stamps.
+const journalKey='ehq-shot-arcs-r1.pending'
+let committed,ancestors=[]
+function progress(){
+ const key=notice||(db&&state.rev?(committed===version?'saved':'saving'):'')
+ $('notice').textContent=key?tr(key):''
+}
+function journal(record){
+ if(embedded)return
+ try{
+  if(record)sessionStorage.setItem(journalKey,JSON.stringify(record))
+  else sessionStorage.removeItem(journalKey)
+ }catch{
+  // An unavailable journal does not turn an uncommitted save into a success.
+  try{sessionStorage.removeItem(journalKey)}catch{}
+ }
+}
+function readPending(){
+ try{
+  const q=JSON.parse(sessionStorage.getItem(journalKey))
+  const stamp=s=>typeof s==='string'&&/^\d+(-\d+){3}$/.test(s)
+  if(q&&stamp(q.stamp)&&valid(q.data)&&Array.isArray(q.bases)&&q.bases.length&&
+     q.bases.every(b=>b===null||stamp(b)))return q
+ }catch{}
+}
+function fallback(key='temporary'){
+ db?.close();db=null;notice=key
+ journal(null)
+ progress()
+ if(!ready)start()
+}
+function boot(){
+ if(embedded)return start()
+ try{
+  const req=indexedDB.open('ehq-shot-arcs-r1',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('dock')
+  req.onerror=req.onblocked=()=>fallback()
+  req.onsuccess=()=>{
+   if(ready)return req.result.close()
+   db=req.result
+   db.onversionchange=()=>fallback()
+   const tx=db.transaction('dock'),read=tx.objectStore('dock').get('state')
+   tx.onabort=()=>fallback()
+   read.onsuccess=()=>{
+    committed=version=read.result?.stamp??null
+    if(valid(read.result?.data))state=read.result.data
+    const pending=readPending()
+    if(pending&&pending.data.rev>state.rev&&pending.bases.includes(version)){
+     // The interrupted write may have committed with its completion event
+     // unobserved. Replay only descendants of the actual durable head.
+     state=pending.data
+     persist(pending.stamp)
+    }else journal(null)
+    start()
+   }
+  }
+  setTimeout(()=>{if(!ready&&!db)fallback()},2000)
+ }catch{fallback()}
+}
+function save(){
+ state.rev++
+ if(db)persist(crypto.getRandomValues(new Uint32Array(4)).join('-'))
+}
+function persist(stamp){
+ try{
+  const expected=version
+  version=stamp
+  ancestors.push(expected)
+  const data=structuredClone(state)
+  journal({bases:ancestors,stamp,data})
+  progress()
+  const tx=db.transaction('dock','readwrite'),store=tx.objectStore('dock'),read=store.get('state')
+  tx.onabort=()=>{if(db)fallback()}
+  tx.oncomplete=()=>{
+   if(!db)return
+   committed=stamp
+   ancestors.shift()
+   if(version===stamp)journal(null)
+   progress()
+  }
+  read.onsuccess=()=>{
+   if(!db)return
+   if((read.result?.stamp??null)!==expected)return fallback('stale')
+   store.put({stamp,data},'state')
+  }
+ }catch{fallback()}
+}
+function log(kind,args){
+ state.counts[kind]++
+ state.history.push({kind,round:state.round,attempt:state.attempt,repeat:state.repeat,args})
+ if(state.history.length>120)state.history.shift()
+}
+function note(hz){
+ if(!state.sound)return
+ try{
+  audio??=new AudioContext()
+  const wave=audio.createOscillator(),vol=audio.createGain(),t=audio.currentTime
+  wave.frequency.value=hz;vol.gain.value=.105;vol.gain.exponentialRampToValueAtTime(.001,t+.19)
+  wave.connect(vol).connect(audio.destination);wave.start();wave.stop(t+.2)
+ }catch{}
+}
+function brand(){
+ $('brand').href=local?'detail.html'+query(lang):'https://www.edugamehq.com/'+(lang==='en'?'':lang.toLowerCase()+'/')+'games/shot-arcs/'
+}
+function button(parent,cmd,value,html){
+ const b=document.createElement('button')
+ b.dataset.cmd=cmd;b.dataset.value=value;b.innerHTML=html;$(parent).append(b)
+}
+for(const a of [30,45,60])button('angles','a',a,`<svg viewBox="0 0 36 23"><path transform="translate(7 21) rotate(-${a})" d="M0 0h22m-5-4 5 4-5 4" stroke="currentColor" stroke-width="3" fill="none"/></svg>${a}°`)
+for(const v of [9,10,11])button('powers','v',v,`<svg viewBox="0 0 36 23">${[9,10,11].map((n,i)=>'<rect x="'+(3+11*i)+'" y="'+(13-5*i)+'" width="8" height="'+(7+5*i)+'" rx="2" stroke="currentColor" fill="'+(v>=n?'currentColor':'none')+'"/>').join('')}</svg>${v-8}`)
+const fmt=n=>n.toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2})
+function controls(){
+ for(const b of document.querySelectorAll('[data-cmd]')){
+  const k=b.dataset.cmd,num=+b.dataset.value
+  b.setAttribute('aria-pressed',(preview||state)[k]===num)
+  b.disabled=!!flight||!!tutorial||k==='a'&&state.mode==='practice'
+  b.ariaLabel=tr(({a:'angle',v:'power',D:'distance',H:'height'})[k])+' '+(k==='a'?num+'°':k==='v'?num-8:fmt(num))
+ }
+}
+function render(){
+ const {mode,D,H}=state,p=mode==='practice'
+ progress()
+ $('mode').textContent=tr(mode)
+ $('dims').textContent='↔ '+fmt(D)+(p?'':'   ◎ '+fmt(H))
+ $('draw').textContent=tr(p?'skip':'random')
+ $('practice').hidden=p
+ $('dist').replaceChildren();$('heights').replaceChildren()
+ for(const d of new Set(targets.map(r=>r[0])))button('dist','D',d,fmt(d))
+ for(const h of choices.filter(([d])=>d===D).map(r=>r[1]).sort((x,y)=>x-y))button('heights','H',h,fmt(h))
+ for(const id of ['draw','pick','shoot','practice','demo','replay'])$(id).disabled=!!flight||!!tutorial||id==='replay'&&!state.attempt
+ $('pick').setAttribute('aria-expanded',!$('picker').hidden)
+ $('motion').setAttribute('aria-pressed',reduce())
+ $('sound').setAttribute('aria-pressed',state.sound)
+ let result=state.attempt&&!flight?previous():null
+ const status=$('status')
+ status.className=result?.basket&&(p||result.gate)?'win':''
+ status.removeAttribute('aria-label')
+ status.replaceChildren()
+ function add(text){const el=document.createElement('span');el.textContent=text;status.append(el)}
+ if(tutorial)add(tr('drag'))
+ else if(flight)add(flight.review?'↻ '+tr('previous'):'●  ·  ·  ·')
+ else if(result){
+  if(!p)add((result.gate?'⚑ ✓ ':result.y>H?'◎ ↑ ':'◎ ↓ ')+tr(result.gate?'ring':result.y>H?'above':'below'))
+  add(({rim:'✕ ',basket:'✓ ',short:'← ',long:'→ '})[result.result]+tr(result.result))
+  if(result.basket&&result.gate)status.ariaLabel=tr('goal')
+ }else if(state.last)add('┈ '+tr('previous')+' · '+state.last[3]+'° · '+(state.last[2]-8))
+ else add(p?tr('try'):'◎  ➜  ⛹  ·  '+tr('drag'))
+ controls();scene();brand()
+}
+function target(mode,D,H){
+ if(D!==state.D||mode==='practice')state.last=null
+ Object.assign(state,{mode,D,H,attempt:0,round:state.round+1})
+ const id=choices.findIndex(([d,h])=>d===D&&h===H)
+ state.repeat=state.seen.includes(id)
+ if(id>=0&&!state.repeat)state.seen.push(id)
+ if(mode==='practice'){state.a=45;state.v=9}
+ $('picker').hidden=mode!=='free'
+}
+function shoot(review=false){
+ if(flight||tutorial||review&&!state.attempt)return
+ invalidate()
+ const args=review?state.last:[state.D,state.H,state.v,state.a]
+ const s=shot(...args)
+ flight={s,old:previous(),t:0,review,at:performance.now()}
+ if(review)log('review',args)
+ else{
+  state.attempt++
+  log(state.mode==='draw'?state.attempt===1?'first':'retry':state.mode,args)
+ }
+ // Save the completed decision, never half an animation.
+ state.last=args;save()
+ note(315);render()
+ const f=flight
+ function animate(now){
+  if(flight!==f)return
+  const elapsed=(now-f.at)/1000
+  const time=reduce()?s.end:Math.max(0,Math.min(s.end,elapsed))
+  if(s.gate&&f.t<s.mid&&time>=s.mid)note(784)
+  if(f.t<s.end&&time>=s.end)note(s.basket?1046:s.hit!==null?152:218)
+  f.t=time
+  scene()
+  if(time===s.end&&elapsed>= (reduce()?.24:s.end+.38)){
+   state.last=args;flight=null;finishFlight(f);render()
+  }else requestAnimationFrame(animate)
+ }
+ requestAnimationFrame(animate)
+}
+function demo(){
+ log('demo',null);save()
+ tutorial={at:performance.now()};render()
+ const token=tutorial
+ function frame(now){
+  if(tutorial!==token)return
+  const t=(now-token.at)/1400
+  if(t>=1){tutorial=null;invalidate();render();return}
+  const d=reduce()?13:21*Math.sin(Math.PI*t)**2
+  $('finger')?.setAttribute('transform','translate('+(40+d)+' '+(119-d)+')')
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+function act(b,ordered=false){
+ if(!ready||b.disabled)return
+ invalidate(null,ordered)
+ const key=b.dataset.cmd||b.id,n=+b.dataset.value
+ if(key==='sound'||key==='motion'){
+  state[key]=!state[key];if(key==='sound')note(620)
+  save()
+  render();return
+ }
+ if(flight||tutorial)return
+ switch(key){
+  case 'shoot':return shoot()
+  case 'replay':return shoot(true)
+  case 'demo':return demo()
+  case 'practice':target('practice',10,null);break
+  case 'draw':target('draw',...targets[Math.floor(Math.random()*targets.length)]);break
+  case 'pick':$('picker').hidden=!$('picker').hidden;render();return
+  case 'D':{
+   const rows=choices.filter(([d])=>d===n)
+   target('free',n,(rows.find(([,h])=>h===state.H)||rows[0])[1]);break
+  }
+  case 'H':target('free',state.D,n);break
+  case 'a':case 'v':state[key]=n;break
+  default:return
+ }
+ note(425);save();render()
+}
+// Physical clicks need a matching press and release. Standalone accessibility
+// clicks (no pointer source, zero detail) remain usable without a press.
+const pointers=new Set()
+// Chromium can drop or retarget a touch click inside a scrolled iframe.
+ // Accept a complete press on the control itself, not a later synthetic click.
+const touchOwners=new Set()
+document.addEventListener('touchstart',e=>{
+ for(const t of e.changedTouches)if(t.target.closest?.('button,a,#handle'))touchOwners.add(t.identifier)
+},{capture:true,passive:true})
+function endTouch(e){
+ let ours=false
+ for(const t of e.changedTouches)if(touchOwners.delete(t.identifier))ours=true
+ if(ours&&e.cancelable&&e.type==='touchend')e.preventDefault()
+}
+document.addEventListener('touchend',endTouch,{capture:true,passive:false})
+document.addEventListener('touchcancel',endTouch,true)
+let releasedLink=null
+function sameLink(p){
+ return p.b===$('brand')&&p.b.isConnected&&!document.hidden&&
+  p.language===lang&&p.href===p.b.href&&p.round===state.round&&p.rev===state.rev&&
+  p.demo===tutorial&&p.box===layout(p.b)&&p.b.contains(document.elementFromPoint(p.x,p.y))
+}
+// Only the animation that actually ended can carry its stationary link
+// across landing. Every other press and every queued play still expires.
+function finishFlight(f){
+ const p=press
+ const carry=p?.stage===f&&p.epoch===epoch&&p.source!=='key'&&
+  pointers.size===1&&pointers.has(p.source)&&sameLink(p)
+ invalidate(f)
+ if(carry){
+  p.stage=null
+  p.epoch=epoch
+  press=p
+  p.b.classList.add('held')
+ }
+}
+// A new finger owns a new press, but cannot overwrite a completed aim.
+// Each queued command has its own viewport proof. Only verified predecessors
+// in this FIFO may advance the revision expected by the next command.
+const releases=[]
+function aiming(b){
+ return b&&(b.id==='shoot'||b.dataset.cmd==='a'||b.dataset.cmd==='v')
+}
+// Mouse clicks, keys and independent activation need no touch proof of
+// their own, but must not jump ahead of a touch already being checked.
+function activate(b){
+ if(!releases.length||!aiming(b))return act(b)
+ const p={b,box:layout(b),round:state.round,stage:flight,demo:tutorial}
+ releases.push({p,expected:state.rev+releases.length,checked:true,visible:true})
+ drain()
+}
+function drain(){
+ while(!press&&!pointers.size&&releases[0]?.checked){
+  const {p,x,y,visible,expected}=releases.shift(),{b}=p
+  if(!visible||!ready||document.hidden||!b.isConnected||b.disabled||
+     state.rev!==expected||state.round!==p.round||flight!==p.stage||tutorial!==p.demo||
+     p.box!==layout(b)||(x!==undefined&&!b.contains(document.elementFromPoint(x,y))))return invalidate()
+  act(b,true)
+  if(state.rev!==expected+1)return invalidate()
+ }
+}
+function releaseTouch(p,e){
+ const {b,box}=p,x=e.clientX,y=e.clientY,token=epoch
+ if(p.rev!==state.rev||p.round!==state.round||p.stage!==flight||p.demo!==tutorial)return invalidate()
+ const ordered=embedded&&aiming(b)
+ const item=ordered&&{p,x,y,expected:p.rev+releases.length}
+ if(item)releases.push(item)
+ if(b.id==="brand")releasedLink=p
+ function accept(visible=true){
+  if(item){
+   if(!releases.includes(item))return
+   item.checked=true
+   item.visible=visible
+   return drain()
+  }
+  if(!visible)return
+  if(!b.isConnected||pointers.size||box!==layout(b)||b.disabled||
+     p.round!==state.round||p.rev!==state.rev||!b.contains(document.elementFromPoint(x,y)))return
+  if(b.id==="brand"){
+   // The gesture already ended in its own phase. Finishing the flight
+   // while verifying clipping cannot revoke a completed link release.
+   if(releasedLink!==p||!sameLink(p))return
+   releasedLink=null
+   brand()
+   window.open(b.href,"_blank","noopener,noreferrer")
+  }else if(token===epoch&&p.stage===flight&&p.demo===tutorial)act(b)
+ }
+ if(!embedded)return accept()
+ if(!window.IntersectionObserver)return accept(false)
+ // Cross-origin frames cannot inspect the parent's scroll. Verify this exact
+ // release lies in the visible part of this control after viewport clipping.
+ // A compositor can route the gesture using the previous parent viewport.
+ // Keep the guard active through the next paint and sample clipping again.
+ // A clipped point fails closed. No timer or synthetic input is used.
+ let paint=false
+ const observer=new IntersectionObserver(([entry])=>{
+  const r=entry.intersectionRect
+  if(!entry.isIntersecting||x<r.left||x>=r.right||y<r.top||y>=r.bottom){
+   observer.disconnect();paint=null;return accept(false)
+  }
+  if(paint===true){observer.disconnect();accept();return}
+  requestAnimationFrame(()=>{
+   if(paint===null)return
+   requestAnimationFrame(()=>{
+    if(paint===null)return
+    paint=true
+    observer.disconnect()
+    observer.observe(b)
+   })
+  })
+ })
+ observer.observe(b)
+ if(item)drain()
+}
+
+function invalidate(endedFlight,keepReleases=false){
+ if(!keepReleases)releases.length=0
+ if(!endedFlight||releasedLink?.stage!==endedFlight)releasedLink=null
+ epoch++;permit=null
+ press?.b?.classList.remove('held');press=null
+ if(preview){preview=null;controls();scene()}
+}
+function layout(el){
+ const r=el.getBoundingClientRect()
+ return [r.x,r.y,r.width,r.height,scrollX,scrollY].join()
+}
+function control(e){return e.target.closest?.('button,a,#handle')}
+function arm(b,source,e){
+ if(!ready||!b||b.disabled||b.id==='handle'&&(flight||tutorial))return
+ press={b,source,epoch,rev:state.rev,round:state.round,stage:flight,demo:tutorial,box:layout(b),x:e.clientX,y:e.clientY,type:e.pointerType}
+ if(b.id==='brand'){press.language=lang;press.href=b.href}
+ b.classList.add('held')
+}
+function aim(e){
+ return gesture(e.clientX-press.x,press.y-e.clientY,state.mode==='practice')
+}
+document.addEventListener('pointerdown',e=>{
+ const busy=pointers.size||press?.source==='key'
+ const chain=!busy&&e.isPrimary&&e.button===0&&aiming(control(e))
+ invalidate(null,chain);pointers.add(e.pointerId)
+ if(busy||!e.isPrimary||e.button!==0)return
+ arm(control(e),e.pointerId,e)
+ if(press?.b.id==='handle'){
+  e.preventDefault()
+  try{press.b.setPointerCapture(e.pointerId)}catch{}
+ }
+},true)
+document.addEventListener('pointermove',e=>{
+ if(press?.source!==e.pointerId)return
+ if(press.b.id==='brand'&&(e.clientX!==press.x||e.clientY!==press.y))return invalidate()
+ if(press.b.id==='handle'){
+  preview=aim(e);controls();scene()
+ }else if(!press.b.contains(document.elementFromPoint(e.clientX,e.clientY)))invalidate()
+},true)
+document.addEventListener('pointerup',e=>{
+ pointers.delete(e.pointerId)
+ const p=press
+ if(!p||p.source!==e.pointerId||p.type!==e.pointerType||e.button!==0||p.epoch!==epoch||p.box!==layout(p.b))return invalidate()
+ if(p.b.id==='brand'&&(p.stage!==flight||p.x!==e.clientX||p.y!==e.clientY||!sameLink(p)))return invalidate()
+ if(p.b.id==='handle'){
+  const value=aim(e)
+  invalidate()
+  if(value&&!flight&&!tutorial){Object.assign(state,value);shoot()}
+ }else{
+  if(!p.b.contains(document.elementFromPoint(e.clientX,e.clientY)))return invalidate()
+  invalidate(null,aiming(p.b))
+  if(e.pointerType==='touch')return releaseTouch(p,e)
+  permit={b:p.b,source:e.pointerId,type:e.pointerType,at:performance.now()}
+ }
+},true)
+document.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);invalidate()},true)
+document.addEventListener('lostpointercapture',e=>{if(press?.source===e.pointerId)invalidate()},true)
+document.addEventListener('click',e=>{
+ const b=control(e),token=permit
+ permit=null
+ if(!b||b.id==='handle')return
+ const independent=e.detail===0&&!e.pointerType&&!press&&!pointers.size
+ const matched=token?.b===b&&performance.now()-token.at<700&&(!e.pointerType||token.type===e.pointerType&&token.source===e.pointerId)
+ if(!independent&&!matched){e.preventDefault();return}
+ if(b.id==='brand'){brand();invalidate();return}
+ e.preventDefault();activate(b)
+},true)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){invalidate();if(tutorial){tutorial=null;render()}return}
+ if(!ready||e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='SELECT')return
+ const key=e.code||e.key
+ if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(key)){
+  e.preventDefault();invalidate(null,!pointers.size)
+  if(flight||tutorial||pointers.size)return
+  const power=['ArrowLeft','ArrowRight'].includes(key)
+  const k=power?'v':'a',last=releases.findLast(q=>q.p.b.dataset.cmd===k)
+  const n=(last?+last.p.b.dataset.value:state[k])+(power?1:15)*(['ArrowRight','ArrowUp'].includes(key)?1:-1)
+  const b=document.querySelector('[data-cmd="'+k+'"][data-value="'+n+'"]')
+  if(b)activate(b)
+  return
+ }
+ if(!['Space',' ','Enter','NumpadEnter'].includes(key))return
+ const b=key==='Space'||key===' '?$('shoot'):control(e)
+ if(!b)return
+ e.preventDefault()
+ if(e.repeat)return
+ invalidate(null,!pointers.size&&aiming(b))
+ if(!pointers.size){arm(b,'key',e);if(press){press.key=key;press.focus=document.activeElement}}
+},true)
+document.addEventListener('keyup',e=>{
+ const p=press
+ if(p?.source!=='key'||p.key!==(e.code||e.key))return
+ e.preventDefault()
+ invalidate(null,aiming(p.b))
+ if(p.box!==layout(p.b)||p.focus!==document.activeElement)return invalidate()
+ if(p.b.id==='brand')p.b.click()
+ else activate(p.b)
+},true)
+for(const name of ['scroll','resize','wheel'])addEventListener(name,invalidate,true)
+for(const name of ['blur','pagehide','visibilitychange'])addEventListener(name,e=>{if(name==="blur"&&e.target!==window)return;pointers.clear();touchOwners.clear();invalidate()},true)
+document.addEventListener('focusout',()=>{if(press?.source==='key')invalidate()})
+$('language').onchange=()=>{invalidate();changeLang();render()}
+addEventListener('hashchange',brand)
+media.onchange=()=>{invalidate();render()}
+function start(){ready=true;invalidate();render()}
+translate();brand();boot()
+
+</script></body></html>
