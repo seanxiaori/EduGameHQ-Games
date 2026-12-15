@@ -1,0 +1,753 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}
+:root{font:600 clamp(15px,min(2vw,3vh),28px)/1.2 ui-rounded,"Trebuchet MS",sans-serif;color:#173e50;background:#c7f1f2;--gap:clamp(4px,1vmin,16px);--paper:#fff9e8;--ink:#173e50}
+body,h1,p{margin:0}body{user-select:none}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+main{height:100dvh;display:flex;flex-direction:column;gap:var(--gap);padding:var(--gap);isolation:isolate;position:relative}
+.background{position:absolute;inset:0;overflow:hidden;z-index:-1;background:linear-gradient(#a5e1ee,#feefb4)}
+.icon{width:2em;height:2em;vertical-align:middle;pointer-events:none}
+.background .icon{position:absolute;inset:0;width:100%;height:100%}
+.water{animation:wave 5s infinite alternate ease-in-out}.shade{animation:wave 8s -2s infinite alternate-reverse}
+@keyframes wave{to{transform:translate(4px,3px)}}
+.still *,.hidden *{animation:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+header,section,footer,nav,.legend,aside,button,a,.scene{display:flex;align-items:center;justify-content:center;gap:var(--gap)}
+header,footer,.board,aside,article,dialog{background:#fff9e8f5;border-radius:clamp(12px,2vmin,30px);padding:var(--gap);box-shadow:0 3px #84492742}
+header,footer{justify-content:space-between}
+header div{text-align:center}small,b{display:block}
+header b{font-size:1.18em}
+button,a,select{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:.35em .6em;border:0;border-radius:14px;background:#ceebea;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button:active,a:active{filter:brightness(.94)}
+.ink{pointer-events:none}
+.pending{background:#ffdb91;max-width:9em;line-height:1.1}
+footer:has(.pending) [role=status]{min-width:0}
+@media(max-height:420px){nav:has(.pending){flex-shrink:0}.pending{max-width:7.4em;padding-inline:2px}}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #aa2372;outline-offset:1px}
+.primary,a{background:#ffbe47;box-shadow:inset 0 -4px #d17a24}
+section{flex:1;min-height:0;align-items:stretch;gap:2vw;padding:1.5vh 3vw}
+.board,aside{display:flex;flex-direction:column;justify-content:center}
+.board{flex:1;min-width:0}
+aside{width:23%;text-align:center}
+aside>.icon{width:85%;height:45%;min-height:0}
+aside button{width:95%}
+.grid{display:grid;flex:1;grid-template-columns:20% minmax(44px,calc(78% * var(--a) / (var(--a) + var(--b)))) minmax(44px,1fr);grid-template-rows:1fr 1fr;gap:1%;min-height:0;direction:ltr}
+strong,.group,.smallrow,.grid span{display:flex;align-items:center;justify-content:center;min-height:0}
+strong{flex-direction:column;overflow-wrap:anywhere}
+strong .icon{height:60%;width:85%;min-height:0}
+.group,.smallrow{gap:0;background:none;padding:0;position:relative}
+.grid span{flex:1;height:100%;position:relative}
+.grid span .icon{width:94%;height:80%;max-height:14vh}
+.group:before,.group:after{content:"";position:absolute;inset:3%;border-radius:30% / 50%;pointer-events:none}
+.group.drafted:before,em{border:3px dashed #975234}
+.group.selected:after,em.solid{border:4px solid #007568}
+.group.selected:after{inset:9% 5%}
+.selected{background:#96e5c980;border-radius:28%}
+.show .smallrow span:after{content:"";height:36%;border-left:3px dotted #146253;position:absolute;top:82%;z-index:2;animation:pair .32s backwards;animation-delay:calc(.09s * var(--j))}
+@keyframes pair{from{transform:scaleY(0)}}
+.legend{font-size:.9em}
+em{width:2em;height:1em;border-radius:50%}
+footer b{color:#075748}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--gap);flex:1}
+.pad [aria-pressed=true]{background:#00695d;color:white}
+.adjust{order:0}
+dialog{max-width:min(94vw,580px);border:0;text-align:center;color:inherit;padding:1em}
+dialog::backdrop{background:#13435399}
+dialog button,dialog a{display:inline-flex;margin:.25em}
+.cover{overflow:auto;background:linear-gradient(#9edfe6,#fff0be)}
+article{margin:auto;max-width:42em;text-align:center;padding:1em}
+.scene{font-size:2em}.scene span{border:3px dashed #975234;border-radius:50%}
+p,h1{margin:.55em auto}
+article button{margin:auto;min-width:45%}
+iframe{border:none;flex:1;width:100%}
+.player select{align-self:center}
+@media(max-aspect-ratio:1/1){
+ section{flex-direction:column;padding:0}
+ aside{width:auto;flex-direction:row;justify-content:space-around}
+ aside>.icon{width:16%;height:3em}
+ aside button{width:auto}
+ footer{flex-direction:column;text-align:center}
+ nav{flex-wrap:wrap}
+ .grid{grid-template-columns:20% minmax(44px,calc(78% * var(--a) / (var(--a) + var(--b)))) 1fr}
+ .grid span .icon{max-height:13vw}
+ .pad button{padding:0}
+ .pad{gap:2px}
+}
+@media(max-height:420px){
+ section{padding:0;gap:5px}
+ header,footer{padding:0 3px}
+ header b{font-size:1em}
+ button{padding:2px 5px}
+ aside>.icon{height:32%}
+ nav{font-size:13px}
+ footer{font-size:14px}
+ strong{flex-direction:row;font-size:13px}
+ strong .icon{width:45%}
+ .group:before,.group:after{border-width:2px}
+ .pad{gap:2px}
+}
+.group:before,.group:after{display:none}
+.group>.icon{position:absolute;pointer-events:none}
+.group>.draft{width:100%;height:100%}
+.group>.current{width:calc(100% - 12px);height:calc(100% - 12px)}
+.group>.add,.group>.return{width:1.7em;height:1.7em;right:0;top:-8%}
+.stamp-down,.primary:active .stamp{display:none}
+.primary:active .stamp-down{display:block}
+.sealed>.icon{width:4em;height:4em}
+.sealed button{margin:8px auto}
+.board{background:#fff3d2cc}
+header,footer{background:#fffaeb}
+aside{background:#fff9e8e8}
+.grid span .icon{width:82%;height:66%}
+.legend .icon{width:1.3em;height:1.3em}
+@media(min-aspect-ratio:1/1) and (min-height:421px){
+ section{padding:7vh 4vw}
+ header,footer{padding:1.4vh 2vw}
+}
+@media(max-height:420px){
+ .board{margin:3px 0 3px 7px}
+ .grid span .icon{max-height:12vh}
+ aside button{font-size:14px}
+ footer div{min-width:28%}
+ nav button{font-size:12px}
+}
+dialog[data-panel=confirm]{width:min(96vw,620px);margin-inline-start:0}
+dialog[data-panel=confirm] a{font-size:clamp(13px,1.4vw,18px);width:clamp(68px,10vw,130px);margin:0;padding:3px}
+dialog[data-panel=confirm] p{font-size:.85em}
+dialog[data-panel=confirm]{text-align:start;padding:8px}
+dialog[data-panel=confirm] button{float:inline-end}
+[data-act=open]{margin-inline-start:clamp(86px,13vw,170px);font-size:clamp(12px,1.4vw,20px)}
+@media(max-width:520px){header:has([data-act=open]){flex-wrap:wrap}header:has([data-act=open]) div{order:2;width:100%}}
+@media(max-height:420px){header:has([data-act=open]){font-size:14px}}
+.sealed button,article button{min-width:max(44px,45%)}
+@media(max-aspect-ratio:1/1){
+ .grid{max-height:60vw}
+ .board{flex:0 1 70vw;min-height:146px}
+ section{justify-content:center}
+ .grid span .icon{width:74%}
+ .grid strong .icon{max-height:16vw}
+ aside{min-height:58px}
+ .legend{font-size:13px}
+ footer nav button{padding:3px;font-size:13px}
+}
+.formal header div{flex:1;display:grid;place-items:center;min-height:2.5em}
+.formal header div b{font-size:1em}
+@media(max-width:520px){.formal header div{min-height:3.6em;flex-basis:100%}}
+@media(max-height:420px){.formal header div{min-height:44px}}
+noscript div{padding:.6em;text-align:center}main:empty{display:none}
+.legend{text-align:center;flex-wrap:wrap;line-height:1.1}
+@media(max-width:600px){.legend{font-size:12px}}
+.group>.add,.group>.return{left:50%;right:auto;top:-20%;transform:translateX(-50%)}
+</style></head><body><noscript><div lang="en" dir="ltr">Enable JavaScript to play.</div><div lang="es" dir="ltr">Activa JavaScript para jugar.</div><div lang="pt-BR" dir="ltr">Ative o JavaScript para jogar.</div><div lang="fr" dir="ltr">Active JavaScript pour jouer.</div><div lang="de" dir="ltr">Aktiviere JavaScript, um zu spielen.</div><div lang="ja" dir="ltr">遊ぶにはJavaScriptを有効にしてね。</div><div lang="ko" dir="ltr">플레이하려면 자바스크립트를 켜 주세요.</div><div lang="ar" dir="rtl">فعّل JavaScript لتلعب.</div><div lang="hi" dir="ltr">खेलने के लिए JavaScript चालू करें।</div><div lang="zh" dir="ltr">请启用 JavaScript 后再玩。</div><div lang="ru" dir="ltr">Включи JavaScript, чтобы играть.</div><div lang="he" dir="rtl">כדי לשחק, הפעילו JavaScript.</div></noscript><div class=defs><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false">
+<defs>
+  <!-- E39-A R1 | Saltwind wharf | original paths · 2026-12-16 -->
+  <linearGradient id="cc-sky" x2="0" y2="1">
+    <stop stop-color="#92d8dd"/><stop offset="1" stop-color="#fff4cd"/>
+  </linearGradient>
+  <linearGradient id="cc-sea" x2="0" y2="1">
+    <stop stop-color="#63cac3"/><stop offset=".55" stop-color="#43afae"/><stop offset="1" stop-color="#298d98"/>
+  </linearGradient>
+  <linearGradient id="cc-board" x2="0" y2="1">
+    <stop stop-color="#ffe3ad"/><stop offset=".48" stop-color="#fff0ca"/><stop offset="1" stop-color="#f9d79b"/>
+  </linearGradient>
+  <linearGradient id="cc-pearl" x2=".25" y2="1">
+    <stop stop-color="#fffad8"/><stop offset=".43" stop-color="#ffcb94"/><stop offset="1" stop-color="#ed7660"/>
+  </linearGradient>
+  <linearGradient id="cc-canvas" x2=".9" y2=".62">
+    <stop stop-color="#ffefaa"/><stop offset=".55" stop-color="#f9bc59"/><stop offset="1" stop-color="#dd8443"/>
+  </linearGradient>
+  <g id="cc-bollard" stroke="#543e36" stroke-linejoin="round" stroke-width="3.4">
+    <path fill="#975939" d="M-16 0l2 58q13 10 29 0l2-58Z"/>
+    <path d="M-10 4l2 52M3 3l-1 23" fill="none" stroke="#ca8050" stroke-width="4"/>
+    <ellipse rx="17" ry="7.4" fill="#f4bd71"/>
+    <path d="M-9 1Q1-4 9 0Q4 4-2 2" fill="none" stroke="#bb6c40" stroke-width="2.6"/>
+    <path d="M-17 16q16 9 34-1l1 11q-14 10-36 0Z" fill="#ffedb1"/>
+    <path d="M-10 21l-2 4M0 23l-2 5M10 22l-2 5" stroke="#be8845" stroke-width="2.5"/>
+  </g>
+  <g id="cc-frond">
+    <path d="M0 0Q88-4 161 47Q93 10 0 6M21 3Q30 48 76 61Q64 15 21 3M65 13Q83 52 131 64Q110 22 65 13M106 24Q136 19 176 37Q149 3 106 24M71 14Q88-13 136-10Q109 15 71 14M7 5Q29-31 80-31Q65-5 7 5"/>
+  </g>
+  <symbol id="cc-dock" viewBox="0 0 1080 360" preserveAspectRatio="none">
+    <path fill="url(#cc-sky)" d="M0 0H1080V96H0Z"/>
+    <circle cx="823" cy="39" r="32" fill="#ffedb3"/>
+    <path fill="#fffce3" d="M85 35q18-13 53-13c12-21 63-23 79 1q24-4 46 12ZM604 25q22-8 41-6q17-21 51-4q27-2 39 9ZM891 23q15-10 43-8q24-17 47 0l31 8Z"/>
+    <path fill="#8dbeb1" d="M0 38Q102 7 220 56Q281 37 370 44T562 57T773 56Q862 47 926 32T1080 30V80H0Z"/>
+    <path fill="#579e91" d="M0 24Q48 5 117 39Q164 42 229 63H0ZM768 62Q811 41 886 46Q915 27 967 43Q1035 8 1080 24V78Z"/>
+    <path fill="#377d77" d="M0 44Q28 27 57 44T118 50Q145 46 173 63H0ZM924 64Q954 38 997 47Q1043 24 1080 44V68Z"/>
+    <g transform="translate(921 7)" stroke="#375861" stroke-width="2" stroke-linejoin="round">
+      <path d="M-12 46l5-33H6l6 33Z" fill="#fffadf"/>
+      <path fill="#e6774e" stroke="none" d="M-8 25l15-7 1.5 10-18 8Z"/>
+      <path fill="#ffd86d" d="M-6 14V6H6v8Z"/>
+      <path fill="#c9503e" d="M-10 7L0-1l10 8ZM-9 14H9v3H-9Z"/>
+      <path fill="#4a6872" d="M-2 45v-6q2-4 4 0v6"/>
+    </g>
+    <path fill="#366c68" d="M858 63q30-23 57-13q29-9 64 13Z"/>
+    <path fill="url(#cc-sea)" d="M0 62Q256 60 554 62T1080 62V360H0Z"/>
+    <path d="M0 69Q351 65 610 69T1080 68M0 334Q119 316 215 335T400 332T649 334T851 331T1080 334V300H0Z" fill="#126874" opacity=".57"/>
+    <path fill="#91583e" stroke="#603e34" stroke-width="3" d="M-5 278H1086V313Q624 319-5 315Z"/>
+    <path d="M0 301L1080 299V307L0 310Z" fill="#ca7d48"/>
+    <path fill="url(#cc-board)" stroke="#a96e44" stroke-width="4" d="M-5 93Q222 89 550 92T1085 92V299Q830 302 577 299T-5 301Z"/>
+    <path d="M0 97Q205 94 593 96T1080 96M0 198Q360 193 593 196T1080 195" fill="none" stroke="#fff6d0" stroke-width="5"/>
+    <g fill="none" stroke="#b47949" opacity=".33" stroke-linecap="round">
+      <path d="M0 193Q211 188 540 192T1080 191" stroke-width="3"/>
+      <path d="M56 109q62 4 151-2m-107 7l64-1M711 180q112-6 157-2t105-1M45 282q76-7 152-2t77-1M603 288q94-4 156 0M927 213q51 4 104 1m-70 6l43-1" stroke-width="2.2"/>
+      <path d="M322 92l-2 61 2 37M767 194l4 105" stroke-width="2"/>
+    </g>
+    <path d="M0 295Q279 290 555 295T1080 294" fill="none" stroke="#ffedb6" stroke-width="4"/>
+    <use href="#cc-bollard" x="20" y="78"/><use href="#cc-bollard" x="1060" y="78"/>
+    <use href="#cc-bollard" x="20" y="272"/><use href="#cc-bollard" x="1060" y="272"/>
+    <use href="#cc-frond" transform="translate(-8 3) rotate(7) scale(.76)" fill="#235d58"/>
+    <use href="#cc-frond" transform="translate(1088 4) scale(-.72 .72) rotate(-8)" fill="#256860"/>
+  </symbol>
+  <symbol id="cc-water" viewBox="0 0 1080 360" preserveAspectRatio="none">
+    <g stroke-linecap="round" fill="none">
+      <path stroke="#cefae0" stroke-width="3.2" d="M72 78q21 5 45-1t40-1m173 5q20-5 44-1m344-5q18 5 43-1m206 5l39-2M86 337q24-7 53-1t55-2m299 11q26-8 53-3t46 0m218-11q30 7 61-1t58-1"/>
+      <path stroke="#f8ffe4" stroke-width="3.5" d="M222 71h37m357 12h31m141-14h57m-39 7h19m-52 7h34M278 347h28m381-16h47m208 17h44"/>
+      <path stroke="#6ed0c4" stroke-width="4" d="M40 350q23-9 64-3m213-16q16 5 42 0t71 2m201 16q16-7 48-3m307-12h32"/>
+    </g>
+  </symbol>
+  <symbol id="cc-shade" viewBox="0 0 1080 360" preserveAspectRatio="none">
+    <g fill="#436957" opacity=".13">
+      <use href="#cc-frond" transform="translate(5 105) rotate(9) scale(.87)"/>
+      <use href="#cc-frond" transform="translate(1077 117) scale(-1 1) rotate(28)"/>
+      <use href="#cc-frond" transform="translate(1 278) rotate(-31) scale(.63)"/>
+    </g>
+  </symbol>
+  <!-- The portraits face forward, independent of position and language. -->
+  <g id="cc-smile" stroke="none" fill="#202f40">
+    <ellipse cx="23" cy="32.5" rx="2.35" ry="3.1"/>
+    <ellipse cx="41" cy="32.5" rx="2.35" ry="3.1"/>
+    <path d="M22 31h.3m17.8 0h.3" stroke="white" stroke-width="1.2"/>
+    <path d="M28.6 39q3.4 3.6 7.1-.2" fill="none" stroke="#402f34" stroke-width="2.2"/>
+  </g>
+  <symbol id="cc-mina" viewBox="0 0 64 64">
+    <g stroke="#203447" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M14 48Q3 46 6 33L13 16Q26 3 48 14L58 34Q62 46 49 49" fill="#243849"/>
+      <path d="M14 38Q0 40 3 54L9 52L12 56Q20 51 19 42M49 40Q64 40 61 54L55 52L52 56Q45 52 45 42" fill="#354559"/>
+      <path fill="#ed7251" d="M11 40l6-4 4 8-7 4ZM43 42l5-6 6 5-5 6Z"/>
+      <path d="M11 59Q12 46 30 45Q49 44 53 59Q34 64 11 59Z" fill="#218f90"/>
+      <path d="M18 49L25 57L32 52L40 57L46 49L35 45Z" fill="#fff4d3" stroke-width="2.1"/>
+      <path d="M13 29Q7 29 10 36Q11 39 16 39C22 52 44 50 49 39Q56 39 55 32Q54 28 51 30L50 17L17 15Z" fill="#ffc28e"/>
+      <path fill="#ff996f" stroke="none" d="M16 35q5-2 6 3q-6 3-6-3M48 35q-5-2-6 3q6 3 6-3"/>
+      <path d="M13 31C23 30 29 25 32 20Q35 25 42 26L41 22Q45 29 51 31L53 18Q26 6 12 20Z" fill="#26374c" stroke-width="2"/>
+      <use href="#cc-smile"/>
+      <g transform="rotate(-6 31 18)">
+        <path d="M12 17Q16 1 30 2Q47 1 52 18Z" fill="#ffcf59"/>
+        <path d="M15 11Q32 7 49 12L51 17L12 17Z" fill="#d8694b" stroke-width="1.8"/>
+        <path d="M3 20Q9 13 32 14Q57 14 61 21Q61 25 49 23Q27 19 8 24Q1 25 3 20Z" fill="#ffe38c"/>
+        <path fill="none" stroke="#fff5bc" stroke-width="2.3" d="M18 18q8-2 19-1"/>
+        <path d="M45 15Q44 5 55 6Q54 15 45 15Z" fill="#55ae87" stroke-width="2"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="cc-leo" viewBox="0 0 64 64">
+    <g stroke="#203447" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 59Q11 46 29 45Q48 44 54 59Q33 64 10 59Z" fill="#ed8150"/>
+      <path d="M19 48Q31 58 45 47L46 54Q33 64 18 54Z" fill="#fff0bd" stroke-width="2.2"/>
+      <path d="M38 54q8-4 13-2l-3 5-2 5-7-5Z" fill="#38a6a1" stroke-width="2.2"/>
+      <path d="M13 29Q6 27 8 35Q9 40 15 39C20 52 44 52 49 39Q56 41 56 33Q55 27 51 29L49 17L15 15Z" fill="#bd744e"/>
+      <path d="M17 31Q26 25 37 28T49 25L48 36Q43 45 32 45Q18 44 17 31Z" fill="#d99060" stroke="none"/>
+      <path stroke="#482f30" stroke-width="2.1" d="M20 27l5-1M39 26l5 1"/>
+      <use href="#cc-smile"/>
+      <path d="M13 32Q4 29 8 22Q2 14 12 11Q14 2 23 6Q30-2 37 6Q46 2 49 10Q60 10 57 20Q63 26 52 32L48 24L45 19Q39 25 31 19Q24 26 18 21L15 32Z" fill="#493441"/>
+      <path d="M12 18q2-5 7-4q1-5 6-5M32 10q5 5 12 3" fill="none" stroke="#80504b" stroke-width="3"/>
+      <path d="M10 23Q28 13 53 21L53 26Q29 19 11 28Z" fill="#34aca5" stroke-width="2"/>
+      <path d="M50 22Q52 13 61 12L58 21L62 26L51 25Z" fill="#51beb5" stroke-width="2.4"/>
+    </g>
+  </symbol>
+  <symbol id="cc-clerk" viewBox="0 0 64 64">
+    <g stroke="#203447" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 55Q3 49 12 40C6 30 12 15 26 12L24 5L33 9Q48 10 52 26Q58 35 51 42L57 56Q31 64 8 55Z" fill="#fffbed"/>
+      <path d="M13 40L32 53L51 41L56 56Q30 65 7 54Z" fill="#367c90"/>
+      <path d="M19 47L27 56L33 51L40 56L47 46L33 50Z" fill="#ed784d" stroke-width="2"/>
+      <path d="M11 20L8 11Q23-1 41 6L44 13Z" fill="#288b91"/>
+      <path d="M9 18Q29 9 47 13L37 18L11 22Z" fill="#ffbd47"/>
+      <path d="M18 11l8-2" stroke="#fff2bd" stroke-width="2.7" fill="none"/>
+      <path d="M25 36Q31 30 39 36L32 43Z" fill="#f9ad36" stroke-width="2.2"/>
+      <g fill="#e2f3e6"><circle cx="21" cy="30" r="8.6"/><circle cx="43" cy="30" r="8.6"/></g>
+      <path d="M29.5 29h5" fill="none"/>
+      <path d="M22 29v2m20-2v2" stroke-width="4.6"/>
+      <path d="M6 45l20 2-1 15-20-2Z" fill="#ffe9b6" stroke-width="2.2"/>
+      <path d="M11 47l1-4 9 1v4Z" fill="#cc8053" stroke-width="2"/>
+      <path d="M12 52l8 1m-9 3 5 .5" stroke="#aa7954" stroke-width="1.9"/>
+      <path d="M42 57l3-9 12-14 5 5-13 14Z" fill="#ffd253" stroke-width="2.3"/>
+      <path d="M53 56Q43 51 53 46Q64 47 60 52Q59 56 53 56Z" fill="#e7f6ef" stroke-width="2.2"/>
+    </g>
+  </symbol>
+  <!-- One instance per item. Local centre (32,32). -->
+  <symbol id="cc-shell" viewBox="0 0 64 64">
+    <g fill="url(#cc-pearl)" stroke="#422f39" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M23 41L15 52Q12 61 24 57L32 54L41 58Q52 60 48 52L41 41Z" fill="#e58461"/>
+      <path d="M28 53C23 52 3 39 3 31Q2 23 9 22Q7 13 17 13Q19 5 26 9Q32 1 39 9Q48 6 49 15Q58 14 56 23Q64 25 60 34Q57 43 36 53Q32 55 28 53Z"/>
+      <path d="M11 26Q16 37 26 45M20 17L29 44M32 13L32 43M45 17L36 44M54 26Q47 39 39 45" fill="none" stroke="#a7433a" stroke-width="2.9"/>
+      <path d="M26 16l1 6M39 14l-1 6M15 20l1 3" fill="none" stroke="#fffbe4" stroke-width="3.4"/>
+    </g>
+  </symbol>
+  <symbol id="cc-ticket" viewBox="0 0 64 64">
+    <g transform="rotate(-16 32 32)" stroke="#233749" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M6 13H58V26A6 6 0 0 0 58 38V51H6V38A6 6 0 0 0 6 26Z" fill="#ffb76b"/>
+      <path d="M42 14V50" stroke-dasharray="4 6" stroke-width="2.6"/>
+      <path d="M26 20L30 27L38 28L32 34L33 42L26 38L18 42L20 34L14 28L22 27Z" fill="#fff6ce" stroke-width="2.5"/>
+    </g>
+  </symbol>
+  <symbol id="cc-pencil" viewBox="0 0 64 64">
+    <g stroke="#203447" stroke-width="3.4" stroke-linejoin="round">
+      <path d="M6 58L10 39L44 5Q47 2 51 5L59 13Q62 17 58 20L24 54Z" fill="#ffc143"/>
+      <path d="M10 39l8 1 1 5 5 1v8L6 58Z" fill="#ffefca" stroke-width="2.7"/>
+      <path d="M7 58l1-8 6 6Z" fill="#203447"/>
+      <path d="M39 10l5-5Q47 2 51 5L59 13Q62 17 58 20l-5 5Z" fill="#ef866e"/>
+      <path d="M38 11l15 15-5 5-15-15Z" fill="#f1f6d8" stroke-width="2.6"/>
+      <path d="M19 37l16-16" stroke="#fff3b6" stroke-width="3"/>
+    </g>
+  </symbol>
+  <symbol id="cc-fruit" viewBox="0 0 64 64">
+    <g stroke="#303749" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M32 24Q12 13 7 29C2 43 17 64 28 58Q32 56 36 58C51 63 62 39 56 26Q50 14 32 24Z" fill="#ec7350"/>
+      <path d="M32 27Q34 14 26 7" fill="none" stroke-width="4.5"/>
+      <path d="M33 18Q34 3 54 5Q52 21 33 18Z" fill="#84b75b"/>
+      <path d="M15 36q0-6 6-7" fill="none" stroke="#ffd19a" stroke-width="5"/>
+    </g>
+  </symbol>
+  <g id="cc-sack" stroke="#253749" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M16 19C14 29 2 37 6 50C10 65 53 64 58 50C62 38 49 27 48 19Z" fill="url(#cc-canvas)"/>
+    <path fill="#a45637" opacity=".42" stroke="none" d="M8 47Q36 62 56 43Q58 58 32 59Q12 58 8 47"/>
+    <path d="M17 37Q14 40 14 45M47 31l4 8" fill="none" stroke="#ab5e39" stroke-width="2.6"/>
+    <path d="M18 24Q33 31 47 24L47 29Q33 36 17 29Z" fill="#268983" stroke-width="2"/>
+    <path d="M25 47q7 3 14-1" fill="none" stroke="#ffedaa" stroke-width="3"/>
+  </g>
+  <symbol id="cc-bag-open" viewBox="0 0 64 64">
+    <use href="#cc-sack"/>
+    <g stroke="#253749" stroke-linejoin="round">
+      <path d="M10 13Q11 3 32 4T54 14L50 23Q29 32 14 22Z" fill="#e6a04f" stroke-width="3"/>
+      <ellipse cx="32" cy="14" rx="22.5" ry="9.5" fill="#fff0b7" stroke-width="3"/>
+      <ellipse cx="32" cy="14" rx="17" ry="5.1" fill="#593f39" stroke-width="2.5"/>
+    </g>
+  </symbol>
+  <symbol id="cc-seal" viewBox="0 0 64 64">
+    <g stroke="#542f38" stroke-width="3.6" stroke-linejoin="round">
+      <path d="M30 5Q37 1 44 8Q55 7 56 19Q64 26 58 36Q61 48 50 51Q45 62 34 58Q25 64 17 56Q5 55 7 43Q-1 34 6 25Q4 15 15 12Q19 2 30 5Z" fill="#dc6547"/>
+      <circle cx="32" cy="32" r="19.5" stroke="#963e37" fill="#b94437"/>
+      <path d="M17 26L32 17L47 26L32 36ZM17 33L32 43L47 33" fill="none" stroke="#ffe3ad" stroke-linecap="round" stroke-width="4.4"/>
+    </g>
+  </symbol>
+  <symbol id="cc-bag-closed" viewBox="0 0 64 64">
+    <use href="#cc-sack"/>
+    <g stroke="#253749" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M14 22L11 8Q18 2 26 7Q32 0 40 7Q54 3 53 10L49 23Q29 29 14 22Z" fill="#ffce70"/>
+      <path d="M26 8l3 8m10-8-3 7" fill="none" stroke-width="2.4"/>
+      <path d="M12 18Q34 22 52 18L51 24Q34 28 13 24Z" fill="#fff6ca"/>
+      <path d="M33 23L26 39L33 36L40 40Z" fill="#fff0bc" stroke-width="2"/>
+    </g>
+    <use href="#cc-seal" x="20" y="17" width="25" height="25"/>
+  </symbol>
+  <g id="cc-press" stroke="#203447" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 36Q28 28 21 19C14 9 22 2 32 2S50 10 43 20Q36 29 40 36Z" fill="#de6444"/>
+    <path d="M25 13Q25 8 32 8" stroke="#ffc592" fill="none" stroke-width="4"/>
+    <path d="M14 34Q29 31 50 34L56 44H8Z" fill="#f9c359"/>
+    <path d="M7 43H57V50H7Z" fill="#305869"/>
+  </g>
+  <symbol id="cc-stamp" viewBox="0 0 64 64">
+    <path d="M9 59Q32 56 55 59" fill="none" stroke="#86482d" stroke-width="3.4" stroke-linecap="round"/>
+    <use href="#cc-press" transform="translate(3 -1) rotate(9 32 42) scale(.93)"/>
+  </symbol>
+  <symbol id="cc-stamp-down" viewBox="0 0 64 64">
+    <path d="M6 60H58" stroke="#c74f37" stroke-width="5" stroke-linecap="round"/>
+    <use href="#cc-press" transform="translate(0 14) scale(1 .86)"/>
+  </symbol>
+  <!-- Use pair below the item glyphs, in the gap between rows. -->
+  <symbol id="cc-pair" viewBox="0 0 64 64">
+    <path d="M32 10V54" stroke="#fff6d8" stroke-width="11" stroke-linecap="round"/>
+    <path d="M32 10V54" stroke="#183d4a" stroke-width="5.5"/>
+    <g stroke="#183d4a" stroke-width="4" fill="#fff6d8">
+      <circle cx="32" cy="10" r="6.5"/><circle cx="32" cy="54" r="6.5"/>
+    </g>
+  </symbol>
+  <g id="cc-mouth" fill="none" stroke="#203447" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 38L12 55Q32 61 52 55L56 38" fill="#ffcf74"/>
+    <path d="M9 38Q14 44 24 44M40 44Q52 43 55 38"/>
+  </g>
+  <symbol id="cc-add" viewBox="0 0 64 64">
+    <use href="#cc-mouth"/>
+    <path d="M32 6V41M18 27L32 41L46 27" fill="none" stroke="#163f4d" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="cc-return" viewBox="0 0 64 64">
+    <use href="#cc-mouth"/>
+    <path d="M32 41V6M18 20L32 6L46 20" fill="none" stroke="#163f4d" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="cc-undo" viewBox="0 0 64 64">
+    <path d="M9 24H37C62 24 62 53 38 53H25M24 9L9 24L24 39" stroke="#203447" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="cc-draft" viewBox="0 0 120 60" preserveAspectRatio="none">
+    <path d="M15 4Q60 2 104 4Q116 4 116 16V44Q116 56 104 56Q60 58 16 56Q4 56 4 44V16Q4 4 15 4Z" fill="none" stroke="#783f35" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  </symbol>
+  <symbol id="cc-current" viewBox="0 0 120 60" preserveAspectRatio="none">
+    <path d="M15 4Q60 2 104 4Q116 4 116 16V44Q116 56 104 56Q60 58 16 56Q4 56 4 44V16Q4 4 15 4Z" fill="none" stroke="#133b45" stroke-width="3.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  </symbol>
+</defs>
+</svg>
+</div><main></main><dialog></dialog><script>
+const page='index', L={"ar":{"title":"فريق فحص الشحنات","tag":"من 6 إلى 8 سنوات · الصفّان الأول والثاني · اكتشف الأخطاء وصحّحها","intro":"هل وضع الموظف دائرة حول الأصداف المطلوبة؟ ضع الأصداف في الكيس، واختمه، ثم راجع اختيارك.","example":"لدى مينا صدفتان. لدى ليو 3 أصداف أكثر منها. لدى ليو 5 أصداف، أي أكثر من مينا بثلاث أصداف فقط. أي أصداف يطلبها السؤال؟","how":"اضغط على مجموعة لتضعها في الكيس أو تعيدها إلى مكانها. يمكنك أيضًا ختم الكيس كما هو. اختم الطلبين قبل المقارنة بينهما.","keys":"استخدم مفتاح Tab للتنقّل، ومفتاح الإدخال أو المسافة للاختيار. يمكنك كتابة عدد في طلبات الأعداد.","save":"إذا سمح المتصفّح بالحفظ، يمكنك متابعة اللعب من صفحة اللعبة في هذا المتصفّح. كل نسخة مضمّنة من اللعبة تدريب مؤقت. تحتفظ صفحة اللعبة بتقدّمها الخاص عند فتحها.","start":"ابدأ","open":"افتح صفحة اللعبة","confirm":"هل تفتح اللعبة في علامة تبويب جديدة؟ يبقى هذا التدريب هنا.","cancel":"إلغاء","close":"إغلاق","menu":"القائمة","language":"اللغة","mute":"كتم الصوت","sound":"تشغيل الصوت","reduce":"تقليل الحركة","motion":"استعادة الحركة","again":"العب مجددًا","restart":"أعد الجولة","reset":"هل تبدأ من جديد؟ ستبقى إجاباتك الأولى مسجّلة.","practice":"تدريب","temporary":"تدريب مؤقت","error":"تعذّر حفظ التقدّم أو قراءته. يمكنك التدرب مؤقتًا فقط.","stale":"غيّرت علامة تبويب أخرى اللعبة. تم تحميل أحدث تقدّم.","wait":"جارٍ الحفظ…","warm":"لدى مينا صدفتان. لدى ليو 3 أصداف أكثر من مينا.","leo":"ليو","mina":"مينا","leoAll":"كم صدفة لدى ليو؟","leoMore":"بكم صدفة يزيد ما لدى ليو عمّا لدى مينا؟","minaAll":"كم صدفة لدى مينا؟","minaMore":"بكم صدفة يزيد ما لدى مينا عمّا لدى ليو؟","draft":"مسوّدة الموظف","bag":"في الكيس","paired":"أصداف لها أزواج","extra":"الأصداف الزائدة","tap":"اضغط على مجموعة لتضعها في الكيس أو تعيدها إلى مكانها.","stamp":"اختم","undo":"تراجع","compare":"طلبان","sealed":"مختوم","next":"التالي","review":"راجع","other":"انظر إلى الطلب الآخر","replay":"أعد عرض اختيارك الأول","first":"الاختيار الأول: {count}","now":"العدد في الكيس: {count}","add":"أضف إلى الكيس: {count}.","back":"أعد إلى مكانها: {count}.","swap":"أعد الأصداف التي لها أزواج وضع الأصداف الزائدة في الكيس.","right":"هذا هو المطلوب تمامًا!","whole":"ضع الأصداف التي لها أزواج والأصداف الزائدة في الكيس.","diff":"خذ الأصداف التي بلا أزواج فقط.","numbers":"طلبات الأعداد","blind":"اختر عددًا. ستظهر الصور بعد ختم الطلبات الثلاثة.","help":"مساعدة","ask":"هل تريد تلميحًا؟ سيُحسب هذا الطلب تدريبًا.","hint":"أظهر التلميح","ticket":"لدى الغزال 4 تذاكر، أي أقل من الدب بثلاث تذاكر. كم تذكرة لدى الدب؟","pencil":"في العلبة الزرقاء 4 أقلام رصاص، أي أكثر من العلبة الصفراء بثلاثة أقلام. كم قلم رصاص في العلبة الصفراء؟","fruit":"لدى السنجاب 6 ثمرات، ولدى الأرنب 4 ثمرات. بكم ثمرة يقلّ ما لدى الأرنب عمّا لدى السنجاب؟","ticketHint":"لدى الدب التذاكر التي لها أزواج، ومعها تذاكر زائدة.","pencilHint":"اترك أقلام الرصاص الزائدة في العلبة الزرقاء.","fruitHint":"طابق الثمرات زوجًا زوجًا. عدّ ما تبقّى.","deer":"الغزال","bear":"الدب","blue":"العلبة الزرقاء","yellow":"العلبة الصفراء","squirrel":"السنجاب","rabbit":"الأرنب","blank":"اختر عددًا","answer":"عددك: {count}","target":"العدد المطلوب: {count}","done":"تم فحص كل الطلبات!","order":"الطلب {index} من {total}","board":"رصيف الأصداف","clear":"امسح العدد","withHint":"مع تلميح","seenBefore":"لُعب من قبل","noHint":"أول محاولة · بلا تلميح","tutorial":"جرّب المثال","pendingOrder":"الطلب {index} بلا ختم"},"de":{"title":"Das Hafenteam","tag":"6–8 Jahre · Klasse 1–2 · Fehler finden und beheben","intro":"Hat der Hafenhelfer die richtigen Muscheln eingekreist? Pack die Tüte, stemple sie und prüfe deine Wahl.","example":"Mina hat 2 Muscheln. Leo hat 3 mehr. Leo hat 5 Muscheln, aber nur 3 mehr als Mina. Welche Muscheln sind gefragt?","how":"Tipp auf eine Gruppe, um sie einzupacken oder zurückzulegen. Du kannst die Tüte auch so stempeln, wie sie ist. Stemple beide Aufträge, bevor du sie vergleichst.","keys":"Wechsle mit Tab und wähle mit Enter oder Leertaste. Bei einem Zahlenauftrag kannst du eine Zahl eingeben.","save":"Wenn der Browser speichern kann, kannst du auf der Spielseite in diesem Browser weiterspielen. Jedes eingebettete Spiel ist eine Übung für jetzt. Die Spielseite behält ihren eigenen Spielstand.","start":"Start","open":"Spielseite öffnen","confirm":"Spiel in einem neuen Tab öffnen? Diese Übung bleibt hier.","cancel":"Abbrechen","close":"Schließen","menu":"Menü","language":"Sprache","mute":"Ton aus","sound":"Ton an","reduce":"Weniger Bewegung","motion":"Bewegung wieder an","again":"Noch mal spielen","restart":"Runde neu starten","reset":"Von vorn anfangen? Deine ersten Antworten bleiben gespeichert.","practice":"Übung","temporary":"Übung für jetzt","error":"Der Spielstand konnte nicht gespeichert oder gelesen werden. Du kannst nur vorübergehend üben.","stale":"Ein anderer Tab hat das Spiel geändert. Der neueste Spielstand wurde geladen.","wait":"Wird gespeichert…","warm":"Mina hat 2 Muscheln. Leo hat 3 mehr als Mina.","leo":"Leo","mina":"Mina","leoAll":"Wie viele Muscheln hat Leo?","leoMore":"Wie viele Muscheln hat Leo mehr als Mina?","minaAll":"Wie viele Muscheln hat Mina?","minaMore":"Wie viele Muscheln hat Mina mehr als Leo?","draft":"Entwurf des Hafenhelfers","bag":"In der Tüte","paired":"Muscheln mit Partner","extra":"Übrige Muscheln","tap":"Tipp auf eine Gruppe, um sie einzupacken oder zurückzulegen.","stamp":"Stempeln","undo":"Rückgängig","compare":"Zwei Aufträge","sealed":"Gestempelt","next":"Weiter","review":"Ansehen","other":"Anderen Auftrag ansehen","replay":"Erste Wahl noch mal ansehen","first":"Erste Wahl: {count}","now":"In der Tüte: {count}","add":"Pack {count} mehr ein.","back":"Leg {count} zurück.","swap":"Leg die Muscheln mit Partner zurück und pack die übrigen ein.","right":"Genau richtig!","whole":"Pack die Muscheln mit Partner und die übrigen ein.","diff":"Pack nur die Muscheln ohne Partner ein.","numbers":"Zahlenaufträge","blind":"Wähle eine Zahl. Die Bilder siehst du nach allen drei Stempeln.","help":"Hilfe","ask":"Möchtest du einen Tipp? Dieser Auftrag zählt dann als Übung.","hint":"Tipp ansehen","ticket":"Reh hat 4 Eintrittskarten, 3 weniger als Bär. Wie viele Eintrittskarten hat Bär?","pencil":"In der blauen Schachtel sind 4 Stifte, 3 mehr als in der gelben. Wie viele Stifte sind in der gelben Schachtel?","fruit":"Eichhörnchen hat 6 Früchte. Hase hat 4. Wie viele Früchte hat Hase weniger als Eichhörnchen?","ticketHint":"Bär hat die Karten, die einen Partner haben, und noch welche extra.","pencilHint":"Lass die übrigen Stifte in der blauen Schachtel weg.","fruitHint":"Bilde Paare aus den Früchten. Zähle, was übrig bleibt.","deer":"Reh","bear":"Bär","blue":"Blaue Schachtel","yellow":"Gelbe Schachtel","squirrel":"Eichhörnchen","rabbit":"Hase","blank":"Zahl wählen","answer":"Deine Zahl: {count}","target":"Benötigt: {count}","done":"Alle Aufträge geprüft!","order":"Auftrag {index} von {total}","board":"Muschelkai","clear":"Zahl löschen","withHint":"Mit Tipp","seenBefore":"Schon gespielt","noHint":"Erster Versuch · ohne Tipp","tutorial":"Beispiel ausprobieren","pendingOrder":"Auftrag {index}: Stempel fehlt"},"en":{"title":"Cargo Check Crew","tag":"Ages 6–8 · Grades 1–2 · Find and fix mistakes","intro":"Did the clerk circle the right shells? Pack the bag, stamp it and check your work.","example":"Mina has 2 shells. Leo has 3 more. Leo has 5 shells, but only 3 more than Mina. Which shells does the question ask for?","how":"Tap a group to pack it or put it back. You can also stamp the bag as it is. Stamp both orders before comparing them.","keys":"Use Tab to move and Enter or Space to choose. You can type a number for a number order.","save":"Continue on the game page in this browser when storage is available. Each embedded game is temporary practice. Opening the game page keeps its own progress.","start":"Start","open":"Open game page","confirm":"Open the game in a new tab? This practice stays here.","cancel":"Cancel","close":"Close","menu":"Menu","language":"Language","mute":"Mute","sound":"Turn sound on","reduce":"Reduce motion","motion":"Restore motion","again":"Play again","restart":"Restart this round","reset":"Start over? Your first answers stay on record.","practice":"Practice","temporary":"Temporary practice","error":"Could not save or read progress. Temporary practice only.","stale":"Another tab changed the game. Latest progress loaded.","wait":"Saving…","warm":"Mina has 2 shells. Leo has 3 more than Mina.","leo":"Leo","mina":"Mina","leoAll":"How many shells does Leo have?","leoMore":"How many more shells does Leo have than Mina?","minaAll":"How many shells does Mina have?","minaMore":"How many more shells does Mina have than Leo?","draft":"Clerk’s draft","bag":"In the bag","paired":"Matched shells","extra":"Extra shells","tap":"Tap a group to pack it or put it back.","stamp":"Stamp","undo":"Undo","compare":"Two orders","sealed":"Sealed","next":"Next","review":"Review","other":"See the other order","replay":"Replay the first choice","first":"First choice: {count}","now":"In the bag: {count}","add":"Pack {count} more.","back":"Put {count} back.","swap":"Put back the matched shells and pack the extras.","right":"Just right!","whole":"Take the matched shells and the extras.","diff":"Take only the shells with no match.","numbers":"Number orders","blind":"Choose a number. See the pictures after all three stamps.","help":"Help","ask":"Get a hint? This order will count as practice.","hint":"Show hint","ticket":"Deer has 4 tickets, 3 fewer than Bear. How many tickets does Bear have?","pencil":"The blue box has 4 pencils, 3 more than the yellow box. How many pencils are in the yellow box?","fruit":"Squirrel has 6 fruits. Rabbit has 4. How many fewer fruits does Rabbit have than Squirrel?","ticketHint":"Bear has all the matching tickets and some extra tickets.","pencilHint":"Leave out the extra pencils in the blue box.","fruitHint":"Pair up the fruits. Count what is left over.","deer":"Deer","bear":"Bear","blue":"Blue box","yellow":"Yellow box","squirrel":"Squirrel","rabbit":"Rabbit","blank":"Choose a number","answer":"Your number: {count}","target":"Needed: {count}","done":"All orders checked!","order":"Order {index} of {total}","board":"Shell dock","clear":"Clear number","withHint":"With a hint","seenBefore":"Played before","noHint":"First try · no hint","tutorial":"Try the example","pendingOrder":"Order {index} needs a stamp"},"es":{"title":"Equipo de carga","tag":"6–8 años · 1.º–2.º de primaria · Encuentra y corrige errores","intro":"¿Marcó bien las conchas el encargado? Llena la bolsa, séllala y comprueba tu trabajo.","example":"Mina tiene 2 conchas. Leo tiene 3 más. Leo tiene 5 conchas, pero solo 3 más que Mina. ¿Qué conchas pide la pregunta?","how":"Toca un grupo para meterlo en la bolsa o devolverlo. También puedes sellar la bolsa tal como está. Sella los dos pedidos antes de compararlos.","keys":"Usa Tab para moverte y Enter o Espacio para elegir. En un pedido numérico puedes teclear un número.","save":"Si el navegador permite guardar, puedes seguir en la página del juego desde este navegador. Cada juego incrustado es una práctica temporal. La página del juego conserva su propio progreso.","start":"Empezar","open":"Abrir página del juego","confirm":"¿Abrir el juego en otra pestaña? Esta práctica se queda aquí.","cancel":"Cancelar","close":"Cerrar","menu":"Menú","language":"Idioma","mute":"Silenciar","sound":"Activar sonido","reduce":"Reducir movimiento","motion":"Restaurar movimiento","again":"Jugar de nuevo","restart":"Reiniciar ronda","reset":"¿Volver a empezar? Se guardan tus primeras respuestas.","practice":"Práctica","temporary":"Práctica temporal","error":"No se pudo guardar ni leer el progreso. Solo puedes practicar de forma temporal.","stale":"Otra pestaña cambió el juego. Se cargó el progreso más reciente.","wait":"Guardando…","warm":"Mina tiene 2 conchas. Leo tiene 3 más que Mina.","leo":"Leo","mina":"Mina","leoAll":"¿Cuántas conchas tiene Leo?","leoMore":"¿Cuántas conchas más tiene Leo que Mina?","minaAll":"¿Cuántas conchas tiene Mina?","minaMore":"¿Cuántas conchas más tiene Mina que Leo?","draft":"Borrador del encargado","bag":"En la bolsa","paired":"Conchas con pareja","extra":"Conchas que sobran","tap":"Toca un grupo para meterlo en la bolsa o devolverlo.","stamp":"Sellar","undo":"Deshacer","compare":"Dos pedidos","sealed":"Sellado","next":"Siguiente","review":"Revisar","other":"Ver el otro pedido","replay":"Repetir la primera elección","first":"Primera elección: {count}","now":"En la bolsa: {count}","add":"Añade {count} más.","back":"Devuelve {count}.","swap":"Devuelve las conchas con pareja y guarda las que sobran.","right":"¡Justo lo que hacía falta!","whole":"Mete las conchas con pareja y las que sobran.","diff":"Mete solo las conchas sin pareja.","numbers":"Pedidos de números","blind":"Elige un número. Verás los dibujos tras sellar los tres pedidos.","help":"Ayuda","ask":"¿Quieres una pista? Este pedido contará como práctica.","hint":"Ver pista","ticket":"Ciervo tiene 4 entradas, 3 menos que Oso. ¿Cuántas entradas tiene Oso?","pencil":"La caja azul tiene 4 lápices, 3 más que la amarilla. ¿Cuántos lápices tiene la caja amarilla?","fruit":"Ardilla tiene 6 frutas. Conejo tiene 4. ¿Cuántas frutas menos tiene Conejo que Ardilla?","ticketHint":"Oso tiene las entradas que forman pareja y algunas más.","pencilHint":"Deja fuera los lápices que sobran en la caja azul.","fruitHint":"Empareja las frutas. Cuenta las que sobran.","deer":"Ciervo","bear":"Oso","blue":"Caja azul","yellow":"Caja amarilla","squirrel":"Ardilla","rabbit":"Conejo","blank":"Elige un número","answer":"Tu número: {count}","target":"Cantidad necesaria: {count}","done":"¡Todos los pedidos revisados!","order":"Pedido {index} de {total}","board":"Muelle de conchas","clear":"Borrar número","withHint":"Con pista","seenBefore":"Ya lo jugaste","noHint":"Primer intento · sin pista","tutorial":"Prueba el ejemplo","pendingOrder":"Pedido {index} sin sellar"},"fr":{"title":"L’équipe du quai","tag":"6–8 ans · CP–CE1 · Repère et corrige les erreurs","intro":"Le responsable a-t-il entouré les bons coquillages ? Remplis le sac, mets le tampon et vérifie.","example":"Mina a 2 coquillages. Léo en a 3 de plus. Léo a 5 coquillages, mais seulement 3 de plus que Mina. Quels coquillages demande la question ?","how":"Touche un groupe pour le mettre dans le sac ou le remettre à sa place. Tu peux aussi tamponner le sac tel quel. Tamponne les deux commandes avant de les comparer.","keys":"Utilise Tab pour te déplacer et Entrée ou Espace pour choisir. Pour une commande en chiffres, tu peux taper un nombre.","save":"Si le navigateur permet d’enregistrer, tu peux reprendre sur la page du jeu dans ce navigateur. Chaque jeu intégré sert d’entraînement temporaire. La page du jeu garde sa propre progression.","start":"Commencer","open":"Ouvrir la page du jeu","confirm":"Ouvrir le jeu dans un nouvel onglet ? Cet entraînement reste ici.","cancel":"Annuler","close":"Fermer","menu":"Menu","language":"Langue","mute":"Couper le son","sound":"Activer le son","reduce":"Réduire les animations","motion":"Rétablir les animations","again":"Rejouer","restart":"Recommencer la manche","reset":"Repartir à zéro ? Tes premières réponses restent enregistrées.","practice":"Entraînement","temporary":"Entraînement temporaire","error":"Impossible d’enregistrer ou de lire la progression. Seul l’entraînement temporaire est possible.","stale":"Un autre onglet a modifié le jeu. La progression la plus récente est chargée.","wait":"Enregistrement…","warm":"Mina a 2 coquillages. Léo en a 3 de plus que Mina.","leo":"Léo","mina":"Mina","leoAll":"Combien de coquillages Léo a-t-il ?","leoMore":"Combien de coquillages Léo a-t-il de plus que Mina ?","minaAll":"Combien de coquillages Mina a-t-elle ?","minaMore":"Combien de coquillages Mina a-t-elle de plus que Léo ?","draft":"Brouillon du responsable","bag":"Dans le sac","paired":"Coquillages appariés","extra":"Coquillages en plus","tap":"Touche un groupe pour le mettre dans le sac ou le remettre à sa place.","stamp":"Tamponner","undo":"Annuler le geste","compare":"Deux commandes","sealed":"Tamponné","next":"Suivant","review":"Revoir","other":"Voir l’autre commande","replay":"Revoir le premier choix","first":"Premier choix : {count}","now":"Dans le sac : {count}","add":"Ajoutes-en {count}.","back":"Remets-en {count} à leur place.","swap":"Remets les coquillages appariés à leur place et mets ceux en plus dans le sac.","right":"Pile ce qu’il faut !","whole":"Prends les coquillages appariés et ceux en plus.","diff":"Prends seulement les coquillages sans paire.","numbers":"Commandes en chiffres","blind":"Choisis un nombre. Les images s’affichent après les trois tampons.","help":"Aide","ask":"Voir un indice ? Cette commande comptera comme entraînement.","hint":"Voir l’indice","ticket":"Cerf a 4 billets, soit 3 de moins qu’Ours. Combien de billets Ours a-t-il ?","pencil":"La boîte bleue a 4 crayons, soit 3 de plus que la jaune. Combien de crayons contient la boîte jaune ?","fruit":"Écureuil a 6 fruits. Lapin en a 4. Combien de fruits Lapin a-t-il de moins qu’Écureuil ?","ticketHint":"Ours a les billets qui vont par paires et quelques billets en plus.","pencilHint":"Laisse de côté les crayons en plus dans la boîte bleue.","fruitHint":"Mets les fruits par paires. Compte ceux qui restent.","deer":"Cerf","bear":"Ours","blue":"Boîte bleue","yellow":"Boîte jaune","squirrel":"Écureuil","rabbit":"Lapin","blank":"Choisis un nombre","answer":"Ton nombre : {count}","target":"Quantité demandée : {count}","done":"Toutes les commandes sont vérifiées !","order":"Commande {index} sur {total}","board":"Quai des coquillages","clear":"Effacer le nombre","withHint":"Avec un indice","seenBefore":"Déjà joué","noHint":"Premier essai · sans indice","tutorial":"Essayer l’exemple","pendingOrder":"Commande {index} à tamponner"},"he":{"title":"צוות בדיקת המטען","tag":"גילי 6–8 · כיתות א׳–ב׳ · מוצאים טעויות ומתקנים","intro":"האם האחראי סימן את הצדפים הנכונים בעיגול? מלאו את השקית, הטביעו חותמת ובדקו.","example":"למינה יש 2 צדפים. לליאו יש 3 צדפים יותר ממינה. לליאו יש 5 צדפים, רק 3 יותר ממינה. אילו צדפים מבקשים בשאלה?","how":"הקישו על קבוצה כדי להכניס אותה לשקית או להחזיר אותה למקום. אפשר גם להחתים את השקית כמו שהיא. החתימו את שתי ההזמנות לפני שתשוו ביניהן.","keys":"השתמשו ב־Tab למעבר וב־Enter או במקש רווח לבחירה. בהזמנה עם מספר אפשר להקליד אותו.","save":"כשהדפדפן מאפשר שמירה, אפשר להמשיך בדף המשחק באותו דפדפן. כל משחק מוטמע הוא תרגול זמני. כשפותחים את דף המשחק ממשיכים מההתקדמות שנשמרה בדף עצמו.","start":"התחלה","open":"פתיחת דף המשחק","confirm":"לפתוח את המשחק בכרטיסייה חדשה? התרגול הזה יישאר כאן.","cancel":"ביטול","close":"סגירה","menu":"תפריט","language":"שפה","mute":"השתקה","sound":"הפעלת צליל","reduce":"הפחתת תנועה","motion":"החזרת תנועה","again":"לשחק שוב","restart":"להתחיל את הסיבוב מחדש","reset":"להתחיל מחדש? התשובות הראשונות יישארו רשומות.","practice":"תרגול","temporary":"תרגול זמני","error":"לא הצלחנו לשמור או לקרוא את ההתקדמות. כרגע אפשר רק לתרגל באופן זמני.","stale":"המשחק השתנה בכרטיסייה אחרת. ההתקדמות האחרונה נטענה.","wait":"שמירה בתהליך…","warm":"למינה יש 2 צדפים. לליאו יש 3 צדפים יותר ממינה.","leo":"ליאו","mina":"מינה","leoAll":"כמה צדפים יש לליאו?","leoMore":"כמה צדפים יותר יש לליאו מאשר למינה?","minaAll":"כמה צדפים יש למינה?","minaMore":"כמה צדפים יותר יש למינה מאשר לליאו?","draft":"הטיוטה של האחראי","bag":"בשקית","paired":"צדפים שיש להם זוג","extra":"צדפים בלי זוג","tap":"הקישו על קבוצה כדי להכניס אותה לשקית או להחזיר אותה למקום.","stamp":"להחתים","undo":"לבטל פעולה","compare":"שתי הזמנות","sealed":"עם חותמת","next":"הבא","review":"לבדוק שוב","other":"לראות את ההזמנה השנייה","replay":"לראות שוב את הבחירה הראשונה","first":"בחירה ראשונה: {count}","now":"בשקית: {count}","add":"להוסיף עוד {count} לשקית.","back":"להחזיר {count} למקום.","swap":"החזירו את הצדפים שיש להם זוג והכניסו לשקית את הצדפים שנשארו.","right":"בדיוק מה שצריך!","whole":"קחו את הצדפים שיש להם זוג וגם את אלה שנשארו בלעדיו.","diff":"קחו רק את הצדפים בלי זוג.","numbers":"הזמנות עם מספרים","blind":"בחרו מספר. התמונות יופיעו אחרי שתחתימו את כל שלוש ההזמנות.","help":"עזרה","ask":"להציג רמז? ההזמנה הזאת תיחשב תרגול.","hint":"להציג רמז","ticket":"לאייל יש 4 כרטיסים, 3 פחות מאשר לדוב. כמה כרטיסים יש לדוב?","pencil":"בקופסה הכחולה יש 4 עפרונות, 3 יותר מאשר בקופסה הצהובה. כמה עפרונות יש בקופסה הצהובה?","fruit":"לסנאי יש 6 פירות. לארנב יש 4. כמה פירות פחות יש לארנב מאשר לסנאי?","ticketHint":"לדוב יש את כל הכרטיסים שיש להם זוג ועוד כמה כרטיסים בלי זוג.","pencilHint":"השאירו בצד את העפרונות העודפים בקופסה הכחולה.","fruitHint":"סדרו את הפירות בזוגות. ספרו את הפירות שנשארו.","deer":"אייל","bear":"דוב","blue":"קופסה כחולה","yellow":"קופסה צהובה","squirrel":"סנאי","rabbit":"ארנב","blank":"בחרו מספר","answer":"המספר שבחרתם: {count}","target":"כמות דרושה: {count}","done":"כל ההזמנות נבדקו!","order":"הזמנה {index} מתוך {total}","board":"רציף הצדפים","clear":"למחוק מספר","withHint":"עם רמז","seenBefore":"כבר שיחקתם","noHint":"ניסיון ראשון · בלי רמז","tutorial":"לנסות את הדוגמה","pendingOrder":"הזמנה {index} בלי חותמת"},"hi":{"title":"सामान जाँच टोली","tag":"6–8 साल · कक्षा 1–2 · गलती ढूँढो और सुधारो","intro":"क्या कर्मचारी ने सही सीपियों पर घेरा लगाया? थैला भरो, मुहर लगाओ और फिर जाँचो।","example":"मीना के पास 2 सीपियाँ हैं। लियो के पास मीना से 3 सीपियाँ ज़्यादा हैं। लियो के पास 5 सीपियाँ हैं, यानी मीना से सिर्फ़ 3 ज़्यादा। सवाल में कौन-सी सीपियाँ माँगी गई हैं?","how":"किसी समूह को थैले में रखने या वापस रखने के लिए उस पर टैप करो। थैला जैसा है, उस पर वैसे ही मुहर लगा सकते हो। दोनों ऑर्डर पर मुहर लगाकर उनकी तुलना करो।","keys":"आगे बढ़ने के लिए Tab दबाओ। चुनने के लिए Enter या स्पेस दबाओ। संख्या वाले ऑर्डर में संख्या टाइप भी कर सकते हो।","save":"अगर इस ब्राउज़र में प्रगति सेव हो सकती है, तो इसी ब्राउज़र में खेल के पेज पर आगे खेल सकते हो। किसी दूसरे पेज में लगा खेल बस उसी समय के अभ्यास के लिए है। खेल का पेज खोलने पर वहाँ की अपनी प्रगति बनी रहती है।","start":"शुरू करो","open":"खेल का पेज खोलो","confirm":"खेल नए टैब में खोलें? यह अभ्यास यहीं रहेगा।","cancel":"रद्द करो","close":"बंद करो","menu":"मेनू","language":"भाषा","mute":"आवाज़ बंद","sound":"आवाज़ चालू","reduce":"हलचल कम करो","motion":"हलचल वापस लाओ","again":"फिर खेलो","restart":"यह दौर फिर शुरू करो","reset":"फिर से शुरू करें? तुम्हारे पहले जवाब दर्ज रहेंगे।","practice":"अभ्यास","temporary":"अस्थायी अभ्यास","error":"प्रगति सेव नहीं हो सकी या पढ़ी नहीं जा सकी। अभी सिर्फ़ अभ्यास कर सकते हो।","stale":"दूसरे टैब में खेल बदल गया। सबसे नई प्रगति लोड हो गई।","wait":"सेव हो रहा है…","warm":"मीना के पास 2 सीपियाँ हैं। लियो के पास मीना से 3 सीपियाँ ज़्यादा हैं।","leo":"लियो","mina":"मीना","leoAll":"लियो के पास कितनी सीपियाँ हैं?","leoMore":"लियो के पास मीना से कितनी सीपियाँ ज़्यादा हैं?","minaAll":"मीना के पास कितनी सीपियाँ हैं?","minaMore":"मीना के पास लियो से कितनी सीपियाँ ज़्यादा हैं?","draft":"कर्मचारी की पहली पर्ची","bag":"थैले में","paired":"जोड़ी वाली सीपियाँ","extra":"बची हुई सीपियाँ","tap":"किसी समूह को थैले में रखने या वापस रखने के लिए उस पर टैप करो।","stamp":"मुहर लगाओ","undo":"पिछला कदम हटाओ","compare":"दो ऑर्डर","sealed":"मुहर लग गई","next":"आगे","review":"फिर देखो","other":"दूसरा ऑर्डर देखो","replay":"पहली पसंद फिर देखो","first":"पहली पसंद: {count}","now":"थैले में: {count}","add":"थैले में {count} और रखो।","back":"वापस रखो: {count}।","swap":"जोड़ी वाली सीपियाँ वापस रखो और बची हुई सीपियाँ थैले में डालो।","right":"बिल्कुल सही!","whole":"जोड़ी वाली और बची हुई, दोनों तरह की सीपियाँ थैले में डालो।","diff":"सिर्फ़ बिना जोड़ी वाली सीपियाँ थैले में डालो।","numbers":"संख्या वाले ऑर्डर","blind":"एक संख्या चुनो। तीनों ऑर्डर पर मुहर लगने के बाद तस्वीरें दिखेंगी।","help":"मदद","ask":"इशारा देखें? यह ऑर्डर अभ्यास माना जाएगा।","hint":"इशारा देखो","ticket":"हिरन के पास 4 टिकट हैं, यानी भालू से 3 कम। भालू के पास कितने टिकट हैं?","pencil":"नीले डिब्बे में 4 पेंसिलें हैं, यानी पीले डिब्बे से 3 ज़्यादा। पीले डिब्बे में कितनी पेंसिलें हैं?","fruit":"गिलहरी के पास 6 फल हैं। खरगोश के पास 4 फल हैं। खरगोश के पास गिलहरी से कितने फल कम हैं?","ticketHint":"भालू के पास जोड़ी वाले सारे टिकट और कुछ ज़्यादा टिकट हैं।","pencilHint":"नीले डिब्बे की ज़्यादा वाली पेंसिलें अलग रखो।","fruitHint":"फलों की जोड़ियाँ बनाओ। जो बचें, उन्हें गिनो।","deer":"हिरन","bear":"भालू","blue":"नीला डिब्बा","yellow":"पीला डिब्बा","squirrel":"गिलहरी","rabbit":"खरगोश","blank":"एक संख्या चुनो","answer":"तुम्हारी संख्या: {count}","target":"चाहिए: {count}","done":"सारे ऑर्डर जाँच लिए!","order":"ऑर्डर {index}, कुल {total}","board":"सीपियों का घाट","clear":"संख्या मिटाओ","withHint":"इशारा लिया","seenBefore":"पहले खेला है","noHint":"पहली कोशिश · बिना इशारे के","tutorial":"उदाहरण आज़माओ","pendingOrder":"ऑर्डर {index} पर मुहर बाकी"},"ja":{"title":"にもつチェック隊","tag":"6〜8歳 · 小学1〜2年生 · まちがいを見つけて直す","intro":"係の人が丸で囲んだ貝がらは合っているかな？ ふくろに入れて、はんこを押して、たしかめよう。","example":"ミナは貝がらを2こ持っているよ。レオはミナより3こ多いよ。レオは5こ持っていて、ミナより多いのは3こだよ。問題はどの貝がらのことかな？","how":"グループをタップして、ふくろに入れたり、もどしたりしよう。そのままはんこを押してもいいよ。2つの注文にはんこを押してからくらべよう。","keys":"Tabキーで移動し、Enterキーかスペースキーでえらべるよ。数字の注文では数字を入力できるよ。","save":"このブラウザーで保存できるときは、ゲームページでつづきから遊べるよ。うめこみのゲームは、その場だけのれんしゅうだよ。ゲームページを開くと、そこでのつづきから遊べるよ。","start":"スタート","open":"ゲームページを開く","confirm":"ゲームを新しいタブで開く？ このれんしゅうはここに残るよ。","cancel":"キャンセル","close":"とじる","menu":"メニュー","language":"ことば","mute":"音をけす","sound":"音を出す","reduce":"動きをへらす","motion":"動きをもどす","again":"もう一度遊ぶ","restart":"この回をやり直す","reset":"はじめから遊ぶ？ 最初の答えは記録に残るよ。","practice":"れんしゅう","temporary":"その場だけのれんしゅう","error":"つづきを保存したり読みこんだりできなかったよ。その場だけのれんしゅうになるよ。","stale":"別のタブでゲームが変わったよ。いちばん新しいつづきを読みこんだよ。","wait":"保存中…","warm":"ミナは貝がらを2こ持っているよ。レオはミナより3こ多いよ。","leo":"レオ","mina":"ミナ","leoAll":"レオは貝がらを何こ持っているかな？","leoMore":"レオの貝がらはミナより何こ多いかな？","minaAll":"ミナは貝がらを何こ持っているかな？","minaMore":"ミナの貝がらはレオより何こ多いかな？","draft":"係の人の下書き","bag":"ふくろの中","paired":"ペアになった貝がら","extra":"多いぶんの貝がら","tap":"グループをタップして、ふくろに入れたり、もどしたりしよう。","stamp":"はんこを押す","undo":"取り消す","compare":"2つの注文","sealed":"はんこを押したよ","next":"次へ","review":"見直す","other":"もう一方の注文を見る","replay":"最初のえらび方を見る","first":"最初にえらんだ数：{count}","now":"ふくろの中：{count}","add":"あと{count}こ入れよう。","back":"{count}こもどそう。","swap":"ペアになった貝がらをもどして、多いぶんの貝がらを入れよう。","right":"ぴったり！","whole":"ペアになった貝がらも、多いぶんの貝がらも入れよう。","diff":"ペアにならなかった貝がらだけ入れよう。","numbers":"数字の注文","blind":"数字をえらぼう。3つの注文にはんこを押すと絵が見られるよ。","help":"ヘルプ","ask":"ヒントを見る？ この注文はれんしゅうになるよ。","hint":"ヒントを見る","ticket":"シカはチケットを4枚持っているよ。クマより3枚少ないよ。クマはチケットを何枚持っているかな？","pencil":"青い箱にはえんぴつが4本あるよ。黄色い箱より3本多いよ。黄色い箱には何本あるかな？","fruit":"リスはくだものを6こ、ウサギは4こ持っているよ。ウサギのくだものはリスより何こ少ないかな？","ticketHint":"クマはペアになるチケットも、それより多いぶんのチケットも持っているよ。","pencilHint":"青い箱のえんぴつから、多いぶんをのぞこう。","fruitHint":"くだものをペアにしよう。残った数をかぞえよう。","deer":"シカ","bear":"クマ","blue":"青い箱","yellow":"黄色い箱","squirrel":"リス","rabbit":"ウサギ","blank":"数字をえらぶ","answer":"えらんだ数：{count}","target":"ひつような数：{count}","done":"注文をぜんぶたしかめたよ！","order":"注文 {index}／{total}","board":"貝がらの船着き場","clear":"数字をけす","withHint":"ヒントを見た","seenBefore":"前にもやった","noHint":"はじめて・ヒントなし","tutorial":"例をためす","pendingOrder":"注文{index}：はんこ待ち"},"ko":{"title":"물건 확인 탐험대","tag":"6–8세 · 초등 1–2학년 · 틀린 곳 찾아 고치기","intro":"담당자가 알맞은 조개껍데기에 동그라미를 쳤을까? 주머니에 담고 도장을 찍은 뒤 확인해 봐.","example":"미나는 조개껍데기가 2개 있어. 레오는 미나보다 3개 더 많아. 레오에게는 5개가 있고, 미나와는 3개 차이가 나. 이 문제는 어떤 조개껍데기를 묻고 있을까?","how":"한 무리를 눌러 주머니에 담거나 제자리에 돌려놓아. 지금 그대로 도장을 찍어도 돼. 두 주문에 모두 도장을 찍은 뒤 비교해 봐.","keys":"Tab 키로 이동하고 Enter 키나 스페이스바로 골라. 숫자 주문에서는 숫자를 직접 입력해도 돼.","save":"저장할 수 있는 브라우저에서는 이 브라우저의 게임 페이지에서 이어서 할 수 있어. 다른 페이지에 삽입된 게임은 잠깐 연습하는 곳이야. 게임 페이지를 열면 그 페이지의 진행 기록으로 이어서 해.","start":"시작","open":"게임 페이지 열기","confirm":"새 탭에서 게임을 열까? 지금 연습은 여기에 남아.","cancel":"취소","close":"닫기","menu":"메뉴","language":"언어","mute":"소리 끄기","sound":"소리 켜기","reduce":"움직임 줄이기","motion":"움직임 복원","again":"다시 하기","restart":"이번 판 다시 시작","reset":"처음부터 할까? 첫 답은 기록에 남아.","practice":"연습","temporary":"임시 연습","error":"진행 기록을 저장하거나 읽지 못했어. 잠깐 연습만 할 수 있어.","stale":"다른 탭에서 게임이 바뀌었어. 최신 진행 기록을 불러왔어.","wait":"저장 중…","warm":"미나는 조개껍데기가 2개 있어. 레오는 미나보다 3개 더 많아.","leo":"레오","mina":"미나","leoAll":"레오에게 조개껍데기가 몇 개 있을까?","leoMore":"레오의 조개껍데기는 미나보다 몇 개 더 많을까?","minaAll":"미나에게 조개껍데기가 몇 개 있을까?","minaMore":"미나의 조개껍데기는 레오보다 몇 개 더 많을까?","draft":"담당자의 초안","bag":"주머니 안","paired":"짝이 있는 조개껍데기","extra":"남는 조개껍데기","tap":"한 무리를 눌러 주머니에 담거나 제자리에 돌려놓아.","stamp":"도장 찍기","undo":"되돌리기","compare":"주문 두 장","sealed":"도장 찍음","next":"다음","review":"다시 보기","other":"다른 주문 보기","replay":"첫 선택 다시 보기","first":"처음 고른 수: {count}","now":"주머니 안: {count}개","add":"{count}개 더 담아.","back":"{count}개 돌려놓아.","swap":"짝이 있는 조개껍데기는 돌려놓고 남는 조개껍데기를 담아.","right":"딱 맞아!","whole":"짝이 있는 조개껍데기와 남는 조개껍데기를 모두 담아.","diff":"짝이 없는 조개껍데기만 담아.","numbers":"숫자 주문","blind":"숫자를 골라. 주문 세 장에 모두 도장을 찍으면 그림을 볼 수 있어.","help":"도움말","ask":"힌트를 볼까? 이 주문은 연습으로 기록돼.","hint":"힌트 보기","ticket":"사슴에게 표가 4장 있어. 곰보다 3장 적어. 곰에게 표가 몇 장 있을까?","pencil":"파란 상자에는 연필이 4자루 있어. 노란 상자보다 3자루 더 많아. 노란 상자에는 연필이 몇 자루 있을까?","fruit":"다람쥐에게 과일이 6개, 토끼에게 4개 있어. 토끼의 과일은 다람쥐보다 몇 개 적을까?","ticketHint":"곰에게는 짝이 되는 표와 남는 표가 모두 있어.","pencilHint":"파란 상자에서 남는 연필은 빼.","fruitHint":"과일을 짝지어 봐. 남은 과일을 세어 봐.","deer":"사슴","bear":"곰","blue":"파란 상자","yellow":"노란 상자","squirrel":"다람쥐","rabbit":"토끼","blank":"숫자 고르기","answer":"내가 고른 수: {count}","target":"필요한 수: {count}","done":"모든 주문을 확인했어!","order":"주문 {index} / {total}","board":"조개껍데기 선착장","clear":"숫자 지우기","withHint":"힌트 사용","seenBefore":"전에 해 봄","noHint":"첫 시도 · 힌트 없이","tutorial":"예시 해 보기","pendingOrder":"주문 {index}: 도장 필요"},"pt-BR":{"title":"Equipe de Conferência","tag":"6–8 anos · 1º–2º ano do fundamental · Ache e corrija erros","intro":"Será que o encarregado circulou as conchas certas? Encha a sacola, carimbe e confira.","example":"Mina tem 2 conchas. Leo tem 3 a mais. Leo tem 5 conchas, mas só 3 a mais que Mina. Quais conchas a pergunta pede?","how":"Toque num grupo para pôr na sacola ou tirar de lá. Você também pode carimbar a sacola do jeito que está. Carimbe os dois pedidos antes de compará-los.","keys":"Use Tab para navegar e Enter ou Espaço para escolher. Nos pedidos com números, você pode digitar um número.","save":"Se o navegador puder salvar, você pode continuar na página do jogo neste navegador. Cada jogo incorporado é uma prática temporária. A página do jogo mantém o próprio progresso.","start":"Começar","open":"Abrir página do jogo","confirm":"Abrir o jogo em outra aba? Esta prática fica aqui.","cancel":"Cancelar","close":"Fechar","menu":"Menu","language":"Idioma","mute":"Silenciar","sound":"Ativar som","reduce":"Reduzir movimento","motion":"Restaurar movimento","again":"Jogar de novo","restart":"Reiniciar rodada","reset":"Começar de novo? Suas primeiras respostas ficam registradas.","practice":"Prática","temporary":"Prática temporária","error":"Não foi possível salvar ou ler o progresso. Só dá para praticar temporariamente.","stale":"Outra aba mudou o jogo. O progresso mais recente foi carregado.","wait":"Salvando…","warm":"Mina tem 2 conchas. Leo tem 3 a mais que Mina.","leo":"Leo","mina":"Mina","leoAll":"Quantas conchas Leo tem?","leoMore":"Quantas conchas a mais Leo tem do que Mina?","minaAll":"Quantas conchas Mina tem?","minaMore":"Quantas conchas a mais Mina tem do que Leo?","draft":"Rascunho do encarregado","bag":"Na sacola","paired":"Conchas com par","extra":"Conchas que sobram","tap":"Toque num grupo para pôr na sacola ou tirar de lá.","stamp":"Carimbar","undo":"Desfazer","compare":"Dois pedidos","sealed":"Carimbado","next":"Próximo","review":"Rever","other":"Ver o outro pedido","replay":"Rever a primeira escolha","first":"Primeira escolha: {count}","now":"Na sacola: {count}","add":"Coloque mais {count}.","back":"Devolva {count}.","swap":"Devolva as conchas com par e coloque as que sobram na sacola.","right":"Na medida certa!","whole":"Coloque na sacola as conchas com par e as que sobram.","diff":"Coloque só as conchas sem par na sacola.","numbers":"Pedidos com números","blind":"Escolha um número. Você verá as figuras depois de carimbar os três pedidos.","help":"Ajuda","ask":"Quer uma dica? Este pedido vai contar como prática.","hint":"Ver dica","ticket":"Veado tem 4 ingressos, 3 a menos que Urso. Quantos ingressos Urso tem?","pencil":"A caixa azul tem 4 lápis, 3 a mais que a amarela. Quantos lápis há na caixa amarela?","fruit":"Esquilo tem 6 frutas. Coelho tem 4. Quantas frutas a menos Coelho tem do que Esquilo?","ticketHint":"Urso tem os ingressos que formam pares e mais alguns que sobram.","pencilHint":"Deixe de fora os lápis que sobram na caixa azul.","fruitHint":"Junte as frutas em pares. Conte as que sobram.","deer":"Veado","bear":"Urso","blue":"Caixa azul","yellow":"Caixa amarela","squirrel":"Esquilo","rabbit":"Coelho","blank":"Escolha um número","answer":"Seu número: {count}","target":"Quantidade pedida: {count}","done":"Todos os pedidos conferidos!","order":"Pedido {index} de {total}","board":"Cais das conchas","clear":"Apagar número","withHint":"Com dica","seenBefore":"Já jogou","noHint":"Primeira tentativa · sem dica","tutorial":"Experimente o exemplo","pendingOrder":"Pedido {index} sem carimbo"},"ru":{"title":"Команда проверки грузов","tag":"6–8 лет · 1–2 классы · Найди и исправь ошибки","intro":"Работник обвёл нужные ракушки? Собери мешок, поставь печать и проверь свой выбор.","example":"У Мины 2 ракушки. У Лео на 3 больше. У Лео 5 ракушек, всего на 3 больше, чем у Мины. Какие ракушки просит взять задание?","how":"Нажми на группу, чтобы положить её в мешок или вернуть на место. Можно поставить печать и оставить мешок как есть. Поставь печать на оба заказа, прежде чем сравнивать их.","keys":"Для перехода нажимай Tab, для выбора — Enter или пробел. В заказе с числом можно ввести число с клавиатуры.","save":"Если браузер позволяет сохранять, продолжай на странице игры в этом браузере. Встроенная игра — временная тренировка. На странице игры сохраняется её собственный прогресс.","start":"Начать","open":"Открыть страницу игры","confirm":"Открыть игру в новой вкладке? Эта тренировка останется здесь.","cancel":"Отмена","close":"Закрыть","menu":"Меню","language":"Язык","mute":"Выключить звук","sound":"Включить звук","reduce":"Меньше движения","motion":"Вернуть движение","again":"Играть ещё","restart":"Начать раунд заново","reset":"Начать сначала? Твои первые ответы останутся в записи.","practice":"Тренировка","temporary":"Временная тренировка","error":"Не удалось сохранить или прочитать прогресс. Доступна только временная тренировка.","stale":"Игра изменилась в другой вкладке. Загружен последний прогресс.","wait":"Сохранение…","warm":"У Мины 2 ракушки. У Лео на 3 ракушки больше, чем у Мины.","leo":"Лео","mina":"Мина","leoAll":"Сколько ракушек у Лео?","leoMore":"На сколько ракушек у Лео больше, чем у Мины?","minaAll":"Сколько ракушек у Мины?","minaMore":"На сколько ракушек у Мины больше, чем у Лео?","draft":"Черновик работника","bag":"В мешке","paired":"Ракушки с парой","extra":"Ракушки без пары","tap":"Нажми на группу, чтобы положить её в мешок или вернуть на место.","stamp":"Поставить печать","undo":"Отменить действие","compare":"Два заказа","sealed":"Печать поставлена","next":"Дальше","review":"Посмотреть","other":"Посмотреть другой заказ","replay":"Снова посмотреть первый выбор","first":"Первый выбор: {count}","now":"В мешке: {count}","add":"Добавь ещё столько: {count}.","back":"Верни на место столько: {count}.","swap":"Верни ракушки с парой и положи в мешок те, что остались без пары.","right":"В самый раз!","whole":"Возьми и ракушки с парой, и те, что остались без пары.","diff":"Возьми только ракушки без пары.","numbers":"Заказы с числами","blind":"Выбери число. Картинки появятся после печати на всех трёх заказах.","help":"Помощь","ask":"Показать подсказку? Этот заказ будет считаться тренировкой.","hint":"Показать подсказку","ticket":"У Оленя 4 билета, на 3 меньше, чем у Медведя. Сколько билетов у Медведя?","pencil":"В синей коробке 4 карандаша, на 3 больше, чем в жёлтой. Сколько карандашей в жёлтой коробке?","fruit":"У Белки 6 фруктов. У Кролика 4. На сколько фруктов у Кролика меньше, чем у Белки?","ticketHint":"У Медведя есть все билеты, у которых есть пара, и ещё несколько без пары.","pencilHint":"Не бери карандаши, что остались без пары в синей коробке.","fruitHint":"Собери фрукты в пары. Посчитай, сколько осталось.","deer":"Олень","bear":"Медведь","blue":"Синяя коробка","yellow":"Жёлтая коробка","squirrel":"Белка","rabbit":"Кролик","blank":"Выбери число","answer":"Твоё число: {count}","target":"Нужно: {count}","done":"Все заказы проверены!","order":"Заказ {index} из {total}","board":"Причал ракушек","clear":"Стереть число","withHint":"С подсказкой","seenBefore":"Уже решали","noHint":"Первая попытка · без подсказки","tutorial":"Попробовать пример","pendingOrder":"Заказ {index} без печати"},"zh":{"title":"错因探险队","tag":"6–8 岁 · 小学一至二年级 · 找错与修复","intro":"记录员圈对贝壳了吗？把贝壳装进袋里，盖章，再核对。","example":"米娜有 2 枚贝壳。里奥比她多 3 枚。里奥有 5 枚贝壳，只比米娜多 3 枚。题目要的是哪一组贝壳？","how":"点一组贝壳，把它装进袋里或放回去。也可照原样盖章。两张订单都盖章后再对照。","keys":"按 Tab 移动焦点，按回车键或空格键选择。数字订单可直接输入数字。","save":"浏览器允许存档时，可以在本浏览器的游戏页续玩。每个嵌入游戏都是临时练习。打开游戏页后，接着游戏页自己的进度玩。","start":"开始","open":"打开游戏页","confirm":"要在新标签页打开游戏吗？这次练习留在这里。","cancel":"取消","close":"关闭","menu":"菜单","language":"语言","mute":"静音","sound":"打开声音","reduce":"减少动效","motion":"恢复动效","again":"再玩一次","restart":"重开本轮","reset":"要重新开始吗？首次答案仍会保留。","practice":"练习","temporary":"临时练习","error":"无法保存或读取进度。现在只能临时练习。","stale":"另一个标签页更新了游戏。已载入最新进度。","wait":"保存中…","warm":"米娜有 2 枚贝壳。里奥比米娜多 3 枚。","leo":"里奥","mina":"米娜","leoAll":"里奥有几枚贝壳？","leoMore":"里奥比米娜多几枚贝壳？","minaAll":"米娜有几枚贝壳？","minaMore":"米娜比里奥多几枚贝壳？","draft":"记录员的原稿","bag":"袋里的贝壳","paired":"配对的贝壳","extra":"多出的贝壳","tap":"点一组贝壳，把它装进袋里或放回去。","stamp":"盖章","undo":"撤销","compare":"两张订单","sealed":"已封袋","next":"下一步","review":"回看","other":"看另一张订单","replay":"回放第一次选择","first":"首次选择：{count}","now":"袋里有 {count} 枚","add":"再装 {count} 枚。","back":"放回 {count} 枚。","swap":"放回配对的贝壳，把多出的贝壳装进袋里。","right":"刚刚好！","whole":"把配对的和多出的贝壳都装进去。","diff":"只装没有配对的贝壳。","numbers":"数字订单","blind":"选一个数字。三张订单都盖章后就能看图。","help":"帮助","ask":"要看提示吗？这张订单会算作练习。","hint":"看提示","ticket":"小鹿有 4 张票，比小熊少 3 张。小熊有几张票？","pencil":"蓝盒里有 4 支铅笔，比黄盒多 3 支。黄盒里有几支铅笔？","fruit":"松鼠有 6 颗果子，兔子有 4 颗。兔子比松鼠少几颗果子？","ticketHint":"小熊有能配对的票，还有多出来的票。","pencilHint":"先去掉蓝盒里多出的铅笔。","fruitHint":"把两边的果子配成对。数一数剩下几颗。","deer":"小鹿","bear":"小熊","blue":"蓝盒","yellow":"黄盒","squirrel":"松鼠","rabbit":"兔子","blank":"选择数字","answer":"你选的数字：{count}","target":"需要的数量：{count}","done":"所有订单都核对完了！","order":"第 {index} 张订单，共 {total} 张","board":"贝壳码头","clear":"清除数字","withHint":"用过提示","seenBefore":"做过这题","noHint":"首次作答 · 未用提示","tutorial":"试做例题","pendingOrder":"第{index}张待盖章"}}
+const $=s=>document.querySelector(s), main=$('main'), dialog=$('dialog')
+let lang=new URLSearchParams(location.search).get('lang')||navigator.language.split('-')[0]
+lang=Object.keys(L).find(k=>k.toLowerCase()===lang.toLowerCase())||Object.keys(L).find(k=>k.split('-')[0]===lang.split('-')[0])||'en'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const t=(k,a={})=>esc(L[lang][k]).replace(/\{(\w+)\}/g,(_,key)=>'\u2066'+a[key]+'\u2069')
+function locale(){
+ document.documentElement.lang=lang
+ document.documentElement.dir=/^(he|ar)/.test(lang)?'rtl':'ltr'
+ document.title=L[lang].title
+}
+locale()
+function icon(id){
+ return `<svg class="icon ${id}" aria-hidden="true"><use href="#cc-${id}"/></svg>`
+}
+function languages(){
+ return '<select aria-label="'+t('language')+'">'+Object.keys(L).map(l=>`<option ${lang===l?'selected':''} value="${l}">${esc(new Intl.DisplayNames(l,{type:'language'}).of(l))}</option>`).join('')+'</select>'
+}
+document.onchange=e=>{
+ lang=e.target.value; locale()
+ try{history.replaceState(null,'','?lang='+lang)}catch{}
+ render()
+}
+
+const embedded=top!==self, key='cargo-check-crew:R1', clone=structuredClone
+let editing=false
+let temporary=embedded, notice='', busy=false, silent=false, reduced=false, audio
+const nums=['ticket','pencil','fruit']
+const jobs={ticket:[4,7,'deer','bear',7],pencil:[1,4,'yellow','blue',1],fruit:[4,6,'rabbit','squirrel',2]}
+function orderPractice(s,draw){
+ if(!nums.every(q=>s.seen.includes(q)))return
+ const cards=s.cards.slice(3)
+ if(cards.some(c=>c.first||c.pending||c.help||c.value!==null))return
+ const previous=s.archive.slice().reverse().find(a=>a.cards[2].first&&a.cards.slice(3).some(c=>c.first||c.pending||c.help||c.fresh||c.entered))
+ const last=previous?previous.cards.slice(3).map(c=>c.q):nums
+ const options=[]
+ for(const a of cards)for(const b of cards)if(a!==b){
+ const order=[a,b,cards.find(c=>c!==a&&c!==b)]
+ if(order.some((c,j)=>c.q!==last[j]))options.push(order)
+ }
+ s.cards.splice(3,3,...options[draw(options.length)])
+}
+function pendingOthers(s){
+ if(!facts(s).review||s.sealed||!s.i)return []
+ return (s.i<3?[1,2]:[3,4,5]).filter(i=>i!==s.i&&s.cards[i].pending)
+}
+const orderNumber=i=>i<3?i:i-2
+
+// Draw the ordered scenes first. The question bits are separate draws.
+function sample(n,word=()=>crypto.getRandomValues(new Uint32Array(1))[0]){
+ const bound=2**32-(2**32%n)
+ let x
+ do{x=word()}while(x>=bound)
+ return x%n
+}
+function deal(draw=sample){
+ const pool=[['leo',2],['leo',3],['mina',2],['mina',3]]
+ const scenes=[pool.splice(draw(4),1)[0],pool.splice(draw(3),1)[0]]
+ return scenes.map(([name,draft])=>({q:name+(draw(2)?'More':'All'),draft}))
+}
+function make(round=1,pair=null){
+ const teaching=!pair
+ const orders=pair||[{q:'leoAll',draft:2},{q:'leoMore',draft:2}]
+ const cards=[{q:'leoAll',draft:2},...orders,...nums.map(q=>({q,draft:null}))].map(({q,draft})=>
+ ({q,draft,value:draft,first:null,history:[],fixes:[],help:false,fresh:false}))
+ return {round,rev:0,seen:[],archive:[],cards,teaching,i:teaching?0:1}
+}
+function facts(s){
+ const i=s.i,c=s.cards[i], flip=c.q.startsWith('mina')
+ const [a,b,x,y]=i<3?(flip?[4,6,'leo','mina']:[2,5,'mina','leo']):jobs[c.q]
+ const more=c.q.endsWith('More'), goal=i<3?(more?b-a:b):jobs[c.q][4]
+ const count=v=>i>2?v:(v&1?a:0)+(v&2?b-a:0)
+ const end=i===0?0:i<=2?2:5
+ return {i,c,a,b,x,y,goal,count,more,review:!!s.cards[end].first}
+}
+function accepted(count,goal){return count===goal}
+const transitions=new Set(['tutorial','again','numbers','compare','reset'])
+function permitted(s,act){
+ if(act.startsWith('jump-'))return pendingOthers(s).includes(Number(act.slice(5)))
+ if(!transitions.has(act))return true
+ if(s.sealed)return false
+ if(act==='reset')return true // Requires its own live confirmation in commit.
+ const {i,c,review,goal,count}=facts(s)
+ if(act==='compare')return i===0&&review&&!c.pending&&accepted(count(c.value),goal)
+ if(!i||!review||s.cards.some(card=>card.pending))return false
+ const group=i<3?s.cards.slice(1,3):s.cards.slice(3)
+ return group.every(card=>card.first)&&(act!=='numbers'||i<3)
+}
+function change(s,act,draw=sample){
+ if(!permitted(s,act))return s
+ const {i,c,review,count,goal}=facts(s)
+ if(['again','reset','tutorial'].includes(act)){
+ const pair=act==='again'?deal(draw):act==='reset'&&!s.teaching?s.cards.slice(1,3):null
+ const n=make(s.round+(act!=='reset'),pair)
+ n.rev=s.rev;n.seen=s.seen;n.archive=[...s.archive,{round:s.round,teaching:s.teaching,cards:s.cards}]
+ return n
+ }
+ if(act==='continue'){s.sealed=false;return s}
+ if(['undo','paired','extra','clear','replay'].includes(act)||/^\d+$/.test(act))c.pending=true
+ if(act==='hint')c.help=true
+ else if(act==='undo')c.value=c.history.pop()
+ else if(act==='stamp'){
+ const entry={value:c.value,seenBefore:i>2&&!c.fresh,temporary,teaching:i<3&&s.teaching,correct:accepted(count(c.value),goal),count:count(c.value),help:c.help,independent:i>2&&c.fresh&&!c.help&&!temporary,rev:s.rev+1}
+ if(!c.first)c.first=entry
+ else c.fixes.push({...entry,independent:false})
+ c.pending=false;c.history=[];s.sealed=!review&&[1,3,4].includes(i)
+ if(!review&&[1,3,4].includes(i))s.i++
+ else if(!review&&[2,5].includes(i))s.i=i===2?1:3
+ }else if(act==='compare')s.i=1
+ else if(act==='numbers'){orderPractice(s,draw);s.i=3;s.cards[3].entered=true}
+ else if(act.startsWith('jump-'))s.i=Number(act.slice(5))
+ else if(act==='other')s.i=i===1?2:1
+ else if(act==='next')s.i=i===5?3:i+1
+ else {
+ c.history.push(c.value)
+ if(act==='replay')c.value=c.first.value
+ else if(i<3)c.value^=act==='paired'?1:2
+ else c.value=act==='clear'?null:Number(act)
+ }
+ const dest=s.cards[s.i]
+ if(s.i>=3&&!s.seen.includes(dest.q)){dest.fresh=!temporary;s.seen.push(dest.q)}
+ return s
+}
+let state=make()
+function checksum(raw){
+ let h=2166136261
+ for(let j=0;j<raw.length;j++)h=Math.imul(h^raw.charCodeAt(j),16777619)
+ return h>>>0
+}
+function read(){
+ const raw=localStorage.getItem(key)
+ if(raw===null)return make()
+ const {data,hash}=JSON.parse(raw)
+ if(checksum(JSON.stringify(data))!==hash||data.cards.length!==6)throw Error()
+ // R1 cards already contain the exact question and draft. Never redraw them.
+ if(data.teaching===undefined){
+ data.teaching=true
+ for(const c of data.cards.slice(3))if(c.first){
+ c.first.seenBefore=!c.fresh
+ c.first.temporary=false
+ }
+ }
+ return data
+}
+function fail(){temporary=true;notice='error'}
+// A seal is deterministic for a saved revision. Leave a receipt before
+// waiting for the cross-tab lock so reload can finish the same seal.
+const receipt=rev=>key+':stamp:'+rev
+function store(data){
+ data.rev++
+ localStorage.setItem(key,JSON.stringify({data,hash:checksum(JSON.stringify(data))}))
+ return data
+}
+function settle(prior){
+ const id=receipt(prior.rev)
+ if(!localStorage.getItem(id))return false
+ store(change(prior,'stamp'))
+ localStorage.removeItem(id)
+ return true
+}
+// A transition belongs to the exact view that issued it. Never infer one
+// from a button's label or reuse an earlier menu after waiting for a lock.
+let epoch=0
+function validIntent(s,act,intent){
+ if(!permitted(s,act))return false
+ if(!transitions.has(act))return true
+ if(!intent||intent.act!==act||intent.epoch!==epoch||document.hidden||
+    intent.round!==s.round||intent.rev!==s.rev||intent.i!==s.i)return false
+ const panelName=act==='tutorial'?'menu':act==='reset'?'reset':null
+ const root=panelName?dialog:main
+ return dialog.open===!!panelName&&(!panelName||dialog.dataset.panel===panelName)&&
+   intent.node===root.querySelector('[data-act="'+act+'"]')&&intent.node?.isConnected&&!intent.node.disabled
+}
+async function commit(act,intent){
+ if(busy||!validIntent(state,act,intent))return
+ busy=true;notice=''
+ let applied=false
+ try{
+ if(temporary){state=change(clone(state),act);state.rev++;applied=true}
+ else {
+ const id=receipt(state.rev)
+ if(act==='stamp')localStorage.setItem(id,'1')
+ await navigator.locks.request(key,()=>{
+ const prior=read()
+ if(prior.rev!==state.rev||prior.round!==state.round||prior.i!==state.i){
+ if(act==='stamp')localStorage.removeItem(id)
+ state=prior;notice='stale';return
+ }
+ if(!validIntent(prior,act,intent))return
+ if(transitions.has(act)&&localStorage.getItem(id))return
+ if(settle(prior)){state=prior;if(act!=='stamp')notice='stale'}
+ else state=store(change(prior,act))
+ applied=true
+ })
+ }
+ }catch{
+ fail()
+ if(!transitions.has(act)){state=change(clone(state),act);state.rev++;applied=true}
+ }
+ busy=false
+ if(!applied&&!notice)return
+ if(transitions.has(act)){dialog.close();editing=false}
+ render(applied?act:null)
+}
+async function boot(){
+ if(!temporary)try{
+ if(!navigator.locks)throw Error()
+ state=read()
+ if(localStorage.getItem(receipt(state.rev))){
+ busy=true;main.textContent=t('wait')
+ await navigator.locks.request(key,()=>{state=read();settle(state)})
+ }
+ }catch{fail()}
+ busy=false;render()
+}
+function button(act,body='',disabled=false,attrs=''){
+ if(act==='next')body='<span class=ink>'+t(act)+'</span>'
+ return `<button data-act="${act}" ${attrs} ${disabled?'disabled':''} aria-label="${t(act in L.en?act:'answer',{count:act})}">${body||t(act)}</button>`
+}
+function diagram(f){
+ const {a,b,x,y,c,i,review}=f
+ const item=i<3?'shell':c.q
+ const cells=(n,start=0)=>Array.from({length:n},(_,j)=>`<span style="--j:${start+j}">${icon(item)}</span>`).join('')
+ const name=k=>`<strong>${i<3?icon(k):''}${t(k)}</strong>`
+ function group(bit,n,label){
+ const selected=c.value&bit,draft=c.draft&bit
+ const content=cells(n,bit===1?0:a)
+ if(i>2)return '<div class=group>'+content+'</div>'
+ const needed=f.more?2:3
+ const arrow=review&&!c.pending&&!!selected!==!!(needed&bit)?icon(selected?'return':'add'):''
+ return button(label,content+(draft?icon('draft'):'')+(selected?icon('current'):'')+arrow,false,`class="group ${draft?'drafted':''} ${selected?'selected':''}" aria-pressed="${!!selected}"`)
+ }
+ return `<div class="grid ${review?'show':''}" style="--a:${a};--b:${b-a}">${name(x)}<div class=smallrow>${cells(a)}</div><div></div>${name(y)}${group(1,a,'paired')}${group(2,b-a,'extra')}</div>`
+}
+function pad(c){
+ return '<div class=pad>'+Array.from({length:11},(_,j)=>button(String(j),String(j),false,'aria-pressed="'+(j===c.value)+'"')).join('')+button('clear','⌫')+'</div>'
+}
+function originLabel(first){
+ const labels=[]
+ if(first.temporary)labels.push(t('temporary'))
+ else if(first.seenBefore)labels.push(t('seenBefore'))
+ if(first.help)labels.push(t('withHint'))
+ if(!labels.length&&first.independent)labels.push(t('noHint'))
+ return labels.join(' · ')||t('practice')
+}
+function render(act){
+ epoch++
+ const f=facts(state),{i,c,count,goal,review,more}=f,n=count(c.value),blind=i>2
+ main.classList.toggle('formal',i>0&&i<3)
+ const was=document.activeElement?.dataset.act
+ if(dialog.open&&dialog.querySelector('select'))panel('menu')
+ const checked=c.first&&!c.pending
+ const correct=checked&&accepted(n,goal)
+ const feedback=correct?'right':blind?'answer':more&&c.value===1?'swap':n<goal?'add':'back'
+ const status=review&&!checked?(i?t('pendingOrder',{index:orderNumber(i)}):t('stamp')):review?(blind?t('target',{count:goal}):t(more?'diff':'whole')):blind?(c.help?t(c.q+'Hint'):t('blind')):t('tap')
+ const source=blind&&review?originLabel(c.first):''
+ const info=review?icon('seal')+t('first',{count:c.first.count})+(source?' · '+source:''):blind?t('order',{index:i-2,total:3}):t('draft')
+ let controls=button('undo',icon('undo'),!c.history.length)
+ if(review)controls+=button('replay','⟲')
+ if(blind&&!review&&!c.help)controls+=button('help','?')
+ if(permitted(state,'compare'))controls+=button('compare')
+ if(review&&i>0&&i<3)controls+=button('other')
+ if(review&&blind)controls+=button('next')
+ for(const dest of pendingOthers(state)){
+ const label=t('pendingOrder',{index:orderNumber(dest)})
+ controls+='<button class="pending" data-act="jump-'+dest+'" aria-label="'+label+'">'+label+'</button>'
+ }
+ for(const a of ['numbers','again'])if(permitted(state,a))controls+=button(a)
+ main.dataset.rev=state.rev
+ main.setAttribute('aria-label',t('board'))
+ if(state.sealed){
+ main.innerHTML=`<div class=background>${['dock','water','shade'].map(icon).join('')}</div><article class=sealed>${icon('bag-closed')}<b>${t('sealed')}</b>${button('continue',t('next'),false,'class=primary')}</article>`
+ $('[data-act=continue]').setAttribute('aria-label',t('next'))
+ if(notice)panel(notice)
+ return
+ }
+ main.innerHTML=`<div class=background>${['dock','water','shade'].map(icon).join('')}</div>
+ <header>${embedded?button('open','EduGameHQ'):icon('clerk')}<div>${i===0?'<small>'+t('warm')+'</small>':''}<b>${t(c.q)}</b></div>${button('menu','☰')}</header>
+ <section><div class=board>${blind&&(!review||editing)?pad(c):diagram(f)}
+ <div class=legend>${review?'':blind?'':'<em></em>'}${info}${!blind&&!review?'<em class=solid></em>'+t('bag'):''}</div></div>
+ <aside>${blind?'':icon('bag-open')}${blind&&review?button('edit',n===null?t('blank'):t('answer',{count:n})):'<b>'+(blind?(n===null?t('blank'):t('answer',{count:n})):t('now',{count:n}))+'</b>'}
+ ${button('stamp',icon('stamp')+icon('stamp-down')+t('stamp'),c.value===null,'class=primary')}</aside></section>
+ <footer><div role=status>${review&&checked?'<b>'+t(feedback,{count:blind?n:Math.abs(goal-n)})+'</b> ':''}${status}</div><nav>${controls}</nav></footer>
+ `
+ if($('[data-act=edit]'))$('[data-act=edit]').setAttribute('aria-label',$('[data-act=edit]').innerText)
+ if(act?.startsWith('jump-'))main.querySelector('[data-act=edit], [data-act=paired]')?.focus({preventScroll:true})
+ else if(was&&act!=='stamp')main.querySelector('[data-act="'+was+'"]')?.focus({preventScroll:true})
+ if(notice)panel(notice)
+ if(act&&!reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(['paired','extra'].includes(act)){
+ const bag=$('.bag-open').getBoundingClientRect()
+ for(const el of document.querySelectorAll('[data-act="'+act+'"] .shell')){
+ const r=el.getBoundingClientRect(), ghost=el.cloneNode(true)
+ Object.assign(ghost.style,{position:'fixed',left:r.left+'px',top:r.top+'px',height:r.height+'px',width:r.width+'px',zIndex:3})
+ main.append(ghost)
+ const dx=bag.x+bag.width/2-r.x-r.width/2,dy=bag.y+bag.height/2-Math.min(bag.width,bag.height)*18/64-r.y-r.height/2
+ ghost.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale(.35)'}],{duration:180,direction:el.closest('.selected')?'normal':'reverse'}).onfinish=()=>ghost.remove()
+ }
+ }
+ const target=main.querySelector('[data-act="'+act+'"] .icon:not(.stamp-down), [data-act="'+act+'"] .ink')||$('aside .bag-open')
+ target?.animate([{transform:'scale(.93)'},{transform:'scale(1)'}],{duration:175})
+ }
+}
+function panel(k){
+ epoch++
+ dialog.dataset.panel=k
+ dialog.innerHTML=k==='menu'?`<h3>${t('title')}</h3><p>${t(temporary?'temporary':'practice')}</p>${languages()}${button(silent?'sound':'mute')}${button(reduced?'motion':'reduce')}${button('restart')}${permitted(state,'tutorial')?button('tutorial'):''}${button('close')}`:
+ `<p>${t(k==='reset'&&temporary?'temporary':k)}</p>${k==='confirm'?'<a target=_blank rel="noopener noreferrer" href="https://www.edugamehq.com/'+(lang==='en'?'':lang.toLowerCase()+'/')+'games/cargo-check-crew/">'+t('open')+'</a>':k==='ask'?button('hint'):k==='reset'?button('reset',t('restart')):''}${button('close',t(['confirm','ask','reset'].includes(k)?'cancel':'close'))}`
+ if(!dialog.open)dialog.showModal()
+ if(k==='confirm')dialog.querySelector('button').focus({preventScroll:true})
+}
+function tone(){
+ if(silent||document.hidden)return
+ try{audio??=new AudioContext()
+ const o=audio.createOscillator(),g=audio.createGain()
+ o.connect(g).connect(audio.destination);g.gain.value=.045
+ g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.085)
+ o.start();o.stop(audio.currentTime+.09)}catch{}
+}
+function run(act,intent){
+ if(busy||document.hidden||!validIntent(state,act,intent))return
+ if(transitions.has(act)){tone();return commit(act,intent)}
+ dialog.close()
+ if(act==='edit'){editing=!editing;render();return}
+ if(['stamp','next'].includes(act))editing=false
+ if(act==='close'){notice='';return}
+ if(act==='menu')return panel('menu')
+ if(act==='open')return panel('confirm')
+ if(act==='restart')return panel('reset')
+ if(act==='help')return panel('ask')
+ if(['mute','sound'].includes(act))silent=!silent
+ else if(['reduce','motion'].includes(act)){reduced=!reduced;document.body.classList.toggle('still',reduced)}
+ else{tone();commit(act)}
+}
+let down,up
+const hit=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('button,a')
+document.onpointerdown=e=>{
+ up=null;down=e.isPrimary&&!e.button&&!busy?{node:hit(e),id:e.pointerId}:null
+}
+document.onpointerup=e=>{
+ up=down&&down.id===e.pointerId&&down.node===hit(e)?down.node:null;down=null
+}
+document.onpointercancel=()=>down=up=null
+window.onblur=()=>{epoch++;down=up=null}
+document.oncontextmenu=e=>{e.preventDefault();down=up=null}
+document.onclick=e=>{
+ const node=e.target.closest('button,a')
+ const valid=node&&node.isConnected&&(!e.detail||node===up)
+ up=null
+ if(!valid||busy){e.preventDefault();return}
+ if(node.tagName==='A'){dialog.close();return}
+ const act=node.dataset.act
+ if(transitions.has(act)&&!e.isTrusted)return
+ run(act,{act,node,epoch,round:state.round,rev:state.rev,i:state.i})
+}
+document.onkeydown=e=>{
+ if(e.repeat){e.preventDefault();return}
+ if(dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
+ if(!state.sealed&&state.i>=3&&/^\d$/.test(e.key))run(e.key==='0'&&state.cards[state.i].value===1?'10':e.key)
+ if(!state.sealed&&state.i>=3&&e.key==='Backspace')run('clear')
+}
+document.onvisibilitychange=()=>{document.body.classList.toggle('hidden',document.hidden);if(document.hidden){epoch++;down=up=null;audio?.suspend()}else audio?.resume()}
+window.onmessage=e=>{if(!busy&&embedded&&e.source===parent&&e.origin===location.origin&&Object.hasOwn(L,e.data?.lang)){lang=e.data.lang;locale();render()}}
+boot()
+
+</script></body></html>
