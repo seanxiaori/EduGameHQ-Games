@@ -6,49 +6,71 @@
 <title>Island Hops</title>
 <style>*{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{--ink:#103b4a;--sun:#ffce58;--foam:#fff9df}
-body{margin:0;font:600 16px/1.36 "Avenir Next","Trebuchet MS",system-ui,sans-serif;background:linear-gradient(#c6f2ec,#fdf1ce 30rem) fixed;color:var(--ink);text-align:center;overflow-wrap:anywhere}
-main{margin:auto;width:min(100%,510px);padding-block:4px 16px}
-header,.mast,.row,nav,.hud,label{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-inline:10px}
-button,select,summary,a{font:inherit;color:inherit;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button,select{background:var(--foam);border:2px solid #205565;border-radius:14px;padding:5px 9px;box-shadow:0 3px #235666;min-width:44px;max-width:100%}
-button{user-select:none;line-height:1.16}
-button>*{pointer-events:none}
-button:disabled{opacity:.55;cursor:default;box-shadow:none}
-button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
-:focus-visible{outline:4px solid #a02268;outline-offset:1px;z-index:4}
-header a{display:grid;place-items:center;font-size:14px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
-#language{width:111px;box-shadow:none;font-size:14px}
-#sound,#helpButton{box-shadow:none;background:#ffffff80;border:0;font-size:20px}
+:root{--ink:#103b4a;--sun:#ffce58;--foam:#fff9df;--line:#13485a;--top:clamp(64px,10dvh,94px)}
+body{margin:0;font:600 16px/1.35 "Avenir Next","Trebuchet MS",system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere;background:radial-gradient(ellipse at 36% 35%,#43cabe 0,#149ca5 50%,#006984 100%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg width='158' height='104' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 27q7 6 14 0t14 0M115 56q4 3 8 0t8 0M63 83q4 4 9 0t9 0' fill='none' stroke='%23d0fff9' stroke-opacity='.29' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+svg{display:block;width:100%}
+#coast{position:fixed;inset:0 0 auto;height:calc(var(--top) + 2dvh);pointer-events:none;background:linear-gradient(#a1edef,#fffbd3)}
+#coast svg{height:100%}
+main{position:relative;height:100vh;height:100dvh;display:grid;grid-template-areas:"head head" "sea deck";grid-template-columns:minmax(0,1fr) clamp(318px,34vw,560px);grid-template-rows:var(--top) minmax(0,1fr);max-width:2000px;margin:auto;padding:0 clamp(16px,4vw,90px);gap:0 clamp(10px,2vw,40px)}
+header,.row,nav,.hud,.controls,label,.dialog-top{display:flex;align-items:center;justify-content:space-between;gap:7px}
+header{grid-area:head;position:relative;padding-bottom:6px}
+header a{display:grid;place-items:center;font-weight:850;color:var(--ink);white-space:nowrap;font-size:clamp(15px,1.4vw,22px);text-underline-offset:4px}
+h1{position:absolute;left:50%;transform:translateX(-50%);font:850 clamp(26px,min(4vw,5dvh),54px)/1.25 "Avenir Next",system-ui;letter-spacing:-.035em;color:#103e5d;text-shadow:0 2px #fff,0 4px #f6c35c;margin:0}
+button,select,a{font:inherit;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select{min-width:44px;max-width:100%;border:2px solid var(--line);background:var(--foam);color:inherit;box-shadow:0 3px var(--line);border-radius:14px;padding:6px 10px}
+button{user-select:none;line-height:1.14}
+button *{pointer-events:none}
+button:disabled{opacity:.58;cursor:default;box-shadow:none}
+button:active:enabled:not([data-k=move]){transform:translateY(2px);box-shadow:none}
+:focus-visible{outline:4px solid #952760;outline-offset:1px;z-index:5}
+#language{width:clamp(110px,10vw,158px)}
+#sound,#helpButton,.icon,button[data-k=close]{flex:none;width:44px;font-size:21px;font-weight:900;padding:0;border-radius:50%}
 #sound{margin-inline-start:auto}
-.mast{margin-block:2px 6px}
-h1{font-size:clamp(20px,6.7vw,30px);line-height:1.1;margin:0 5px;text-align:start;font-weight:950;letter-spacing:-.025em;text-shadow:0 2px white}
-nav,.row{align-items:stretch;margin-block:6px 10px}
-nav button,.row button{flex:1 1 auto;padding-inline:5px;min-width:0;font-size:clamp(14px,3vw,16px)}
-button[aria-pressed=true]:not(#sound),#actions button:first-child:enabled{background:var(--sun)}
-#pair button[aria-pressed=true]{background:#164258;color:white}
-#sea{background-color:#087888;background-image:url("data:image/svg+xml,%3Csvg width='120' height='88' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7 54q6 5 12 0t12 0M75 15q6 4 12 0t12 0' fill='none' stroke='%23afffdc' stroke-opacity='.32' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#35bbae,#0b8693 70%,#086070);box-shadow:inset 0 2px 0 #086573,inset 0 -3px #095769;border-radius:27px;color:white;padding:9px 0 10px}
-.hud{min-height:37px;margin:0 14px 8px;flex-wrap:wrap}
-#bag,#flow:not(:empty){display:flex;gap:7px;align-items:center;color:#fffdf2;background:#083f54;padding:2px 11px;border-radius:15px;font-size:20px;font-weight:850}
-#flow:not(:empty){background:#ffcb61;color:#432c22}
-#bag svg{width:33px}
-#mark{font-size:13px}
-#board{--tile:clamp(80px,calc((100vw - 80px)/3),118px);display:grid;grid-template-columns:repeat(var(--n),var(--tile));margin:0 auto;gap:24px;position:relative;width:max-content;isolation:isolate}
-#board.small{--tile:clamp(108px,calc((100vw - 56px)/2),160px)}
-#board button{width:var(--tile);height:var(--tile);border:0;background:none;box-shadow:none;position:relative;padding:0;border-radius:32%;color:white}
-#board .legal{outline:3px solid #ffffd5;background:#ffffff24;outline-offset:1px}
+#sea{grid-area:sea;container-type:size;display:grid;place-items:center;min-width:0;min-height:0;padding:clamp(12px,2.8dvh,38px) 9px clamp(14px,2.4dvh,34px)}
+#board{--size:100cqmin;--gap:clamp(18px,8cqmin,76px);--pitch:calc((var(--size) + var(--gap))/var(--n));--tile:calc(var(--pitch) - var(--gap));display:grid;grid-template-columns:repeat(var(--n),var(--tile));grid-auto-rows:var(--tile);position:relative;isolation:isolate;gap:var(--gap);width:var(--size);height:var(--size)}
+#board button{border:0;background:none;box-shadow:none;position:relative;padding:0;border-radius:40%;color:white;min-height:0;min-width:0}
+#board button>svg{overflow:visible;filter:drop-shadow(0 .7cqmin .4cqmin #00475544)}
+#board .legal::before{content:"";position:absolute;inset:3% 0 0;outline:clamp(2px,.65cqmin,5px) solid #fff8bb;border-radius:40%;background:#fffad51e;box-shadow:0 .5cqmin #155a7145}
 #board button:focus-visible{box-shadow:inset 0 0 0 4px #491a52;outline:3px dashed white;outline-offset:1px}
 #board .bad{outline:4px dashed #ff9c8e}
-#board i{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font:800 14px/21px system-ui;color:white;background:#113954;min-width:22px;border-radius:9px}
-.buoy{position:absolute;pointer-events:none;width:24px;height:24px;transform:translate(-50%,-50%)}
-svg{display:block;width:100%}
-#message{display:grid;place-content:center;min-height:50px;margin:10px 12px 0;background:#073e51dc;border-radius:15px;padding:7px 10px;font-weight:650;text-wrap:balance}
+#board i{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font:850 clamp(11px,4.1cqmin,30px)/1.46 system-ui;color:white;background:#113954;min-width:1.65em;border-radius:1em;box-shadow:0 1px 0 #8ae0dc}
+.buoy{position:absolute;pointer-events:none;width:var(--gap);height:var(--gap);transform:translate(-50%,-50%)}
+.pickup,.ghost{display:none;position:absolute;inset:0}
+aside{grid-area:deck;align-self:center;display:flex;flex-direction:column;gap:clamp(14px,2.7dvh,30px);padding:clamp(14px,1.8vw,30px);border:3px solid var(--line);box-shadow:inset 0 -6px #ffdb93,0 7px #073e51,0 14px 0 #07476140;border-radius:clamp(22px,2.2vw,40px);background:linear-gradient(168deg,#fffef2,#fff2ca);text-align:center;min-width:0;font-size:clamp(14px,1.37vw,21px)}
+.controls{flex-direction:column;gap:14px}
+nav,.row{width:100%;align-items:stretch}
+nav{background:#145766;padding:5px;border-radius:18px;gap:1px}
+nav button,.row button{flex:1 1 auto;padding-inline:5px;min-width:0;min-height:clamp(44px,6dvh,68px);font-weight:700}
+nav button{color:white;border:none;box-shadow:none;background:none}
+nav button[aria-pressed=true],#actions button:first-child:enabled{background:var(--sun);color:#142f41}
+#pair button[aria-pressed=true]{background:#16677a;color:white}
+#pair .icon{flex:none;border-radius:14px}
+#mode{display:none}
+.brief{display:grid;gap:clamp(10px,2dvh,24px)}
+.hud{justify-content:center;gap:clamp(7px,1.5vw,18px);flex-wrap:wrap}
+#bag,#flow:not(:empty){display:flex;align-items:center;gap:8px;white-space:nowrap;color:#fffdf2;background:#103f55;padding:4px 13px;border-radius:18px;font-size:clamp(19px,2.4vw,38px);font-weight:900}
+#bag svg{width:1.48em}
+#flow:not(:empty){background:#ffcb61;color:#432c22}
+#flow:empty,#mark:empty,#notice:empty,#storage:empty{display:none}
+#mail{display:flex;gap:9px;direction:ltr}
+#mail i{width:clamp(36px,4vw,68px);aspect-ratio:1.42;border:2px dashed #50777d;background:#e0efdf;border-radius:6px;position:relative}
+#mail i::before{content:"";position:absolute;inset:5%;background:#50777d;clip-path:polygon(0 0,50% 55%,100% 0,100% 13%,50% 71%,0 13%)}
+#mail .filled{background:#fff;border:2px solid #743c25}
+#mail .filled::after{content:"";position:absolute;inset:40% 38% 23%;background:#f05b45;border:1px solid #912e1c;border-radius:50%}
+main:not([data-mode=practice]) #mail{display:none}
+#mark{font-size:.92em}
+#message{display:grid;align-content:center;min-height:clamp(94px,16dvh,170px);background:#104e62;color:white;border-radius:18px;padding:12px 15px;font-size:clamp(18px,1.85vw,32px);font-weight:700;text-wrap:balance}
 #message[data-state=win]{background:#ffe37f;color:#143b40}
 #message[data-state=early],#message[data-state=stuck]{background:#ffe5cf;color:#812a20}
-#actions,#review{margin-top:11px}
-#notice{font-size:14px}
-details,#help{background:#fff8e4;border-radius:16px;text-align:start;margin:10px;padding:8px 14px}
-summary{padding-block:11px}
+#notice{position:absolute;inset:auto 8px 2px;text-align:center;color:white;background:#073e51;font-size:12px}
+dialog{width:min(94vw,535px);max-height:96dvh;border:3px solid #124558;padding:0 15px 15px;border-radius:22px;background:var(--foam);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#0428379e}
+.dialog-top{position:sticky;top:0;background:var(--foam);z-index:5;padding:8px 0;font-size:1.2em}
+dialog p{margin:12px 0}
+dialog button[data-k=preset]{margin-top:12px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#stats p{background:#dcf3e6;border-radius:12px;padding:10px;margin:12px 0 0}
 #custom .row button{flex:1 1 0}
 .map-tool{display:flex;align-items:center;justify-content:center;gap:7px}
 .map-tool *,#answer svg{pointer-events:none}
@@ -67,37 +89,173 @@ label{margin:10px 0}
 label select{max-width:60%}
 p{margin:8px 12px}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+
+/* Tall inner frames keep the modes above the sea and a fixed-size lower deck. */
+@media(max-aspect-ratio: 11/10) and (min-height:421px){
+ :root{--top:clamp(50px,8dvh,78px)}
+ main{padding:0 8px 12px;grid-template-areas:"head" "modes" "sea" "info" "actions";grid-template-rows:var(--top) auto minmax(0,1fr) auto auto;grid-template-columns:100%;gap:6px}
+ aside{display:contents}
+ header{padding:0;gap:4px}
+ h1{font-size:clamp(22px,4.5vw,32px)}
+ .controls{grid-area:modes;gap:6px}
+ nav,.row,.brief{max-width:650px;margin-inline:auto;font-size:clamp(14px,3.5vw,19px)}
+ .brief{grid-area:info;width:100%;gap:5px}
+ #message{min-height:clamp(60px,10dvh,96px);font-size:clamp(15px,3.8vw,23px);padding:6px 10px;text-align:center}
+ #bag,#flow:not(:empty){font-size:clamp(17px,4vw,25px);padding:3px 10px}
+ #mark{font-size:13px;color:white;background:#104e62;border-radius:8px}
+ #sea{padding:9px 6px}
+ #actions,#review{grid-area:actions}
+ #board{--gap:clamp(19px,7.8cqmin,52px)}
+}
+@media(max-width:620px){
+ h1{display:none}
+ #language{width:clamp(88px,25vw,110px);padding-inline:3px;font-size:14px}
+ header a{font-size:13px}
+}
+@media(max-width:390px) and (min-height:421px){
+ main{padding-inline:5px;gap:4px}
+ .row{gap:5px}
+ #sea{padding:6px 4px}
+ #message{font-size:14px;line-height:1.2}
+ .controls{gap:5px}
+ #custom .tool-art{flex-basis:29px}
+}
+@media(max-height:580px) and (min-height:421px){
+ main{gap:4px;padding-bottom:9px}
+ .brief{gap:4px}
+ #message{font-size:14px;min-height:58px;padding:4px 6px}
+ #mark{font-size:12px}
+ #sea{padding-block:5px}
+ #bag,#flow:not(:empty){font-size:16px;padding:1px 8px}
+ #mail i{width:29px}
+ nav{padding:2px}
+}
+@media(max-height:600px) and (min-width:600px) and (min-aspect-ratio: 11/10){
+ main{padding-inline:12px;grid-template-columns:minmax(0,1fr) clamp(300px,40vw,430px)}
+ aside{padding:10px;gap:10px}
+ .controls,.brief{gap:8px}
+ #message{min-height:72px;font-size:16px;padding:8px}
+}
+/* Short landscape has no host chrome in the calculation. */
+@media(max-height:420px){
+ body{background:linear-gradient(155deg,#36bcb1,#047b94)}
+ #coast,h1{display:none}
+ main{grid-template-areas:"sea head" "sea deck";grid-template-columns:minmax(0,1fr) min(54vw,max(292px,42vw));grid-template-rows:44px minmax(0,1fr);gap:5px 8px;padding:4px 7px 8px}
+ header{padding:0;gap:5px}
+ header a{font-size:14px;color:white}
+ #sea{padding:5px}
+ #board{--gap:clamp(19px,8cqmin,30px)}
+ aside{align-self:stretch;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;padding:0;box-shadow:none;border:none;background:none;font-size:14px}
+ .controls{gap:4px}
+ nav{padding:0;gap:2px;border-radius:14px}
+ .row{gap:4px}
+ .brief{grid-template-columns:auto minmax(0,1fr);align-items:center;background:#104e62;border-radius:14px;gap:2px 6px;padding:3px 6px;position:relative}
+ .brief:has(#message[data-state=early]),.brief:has(#message[data-state=stuck]){background:#ffe5cf}
+ .brief:has(#message[data-state=win]){background:#ffe37f}
+ #message{grid-column:2;grid-row:1;min-height:0;padding:0;text-align:start;font-size:clamp(13px,5.3dvh,18px);line-height:1.15;text-wrap:pretty}
+ .hud{grid-column:1;grid-row:1;gap:3px;flex-direction:column}
+ #bag,#flow:not(:empty){gap:3px;padding:1px 5px;font-size:15px;line-height:1.2}
+ #mail{gap:4px}
+ #mail i{width:24px;border-width:1px}
+ #mark{position:absolute;inset:auto auto 0 5px;font-size:11px;color:white;border-radius:5px;background:#13485a}
+ .brief:has(#mark:not(:empty)){padding-bottom:14px}
+ .tool-art{flex-basis:26px}
+ #custom.row button{font-size:12px;gap:2px}
+ #notice{bottom:0;inset-inline:0 auto;max-width:43%}
+ dialog{padding-inline:10px;font-size:14px}
+ .dialog-top{padding:1px 0}
+ .fields{display:flex;align-items:end;gap:6px}
+ label{display:grid;gap:2px;margin:2px 0;flex:1}
+ label:last-child{flex:2}
+ label select{max-width:100%;width:100%;padding:3px}
+ #check{margin-top:8px;min-height:44px}
+ #answer:not(:empty){margin-top:6px}
+ #answer [data-kind]{grid-template-columns:70px 1fr;font-size:13px;padding:4px}
+ #answer:has([data-kind=early],[data-kind=stuck]){grid-template-columns:1fr 1fr}
+}
+@media(max-height:580px){
+ main:not([data-mode=practice]) .controls{display:flex;flex-direction:row;gap:4px;align-items:stretch}
+ main:not([data-mode=practice]) nav{display:none}
+ main:not([data-mode=practice]) #mode{display:block;flex:0 0 32%;min-width:0;padding-inline:2px;font-size:13px;background:#ffda74}
+ main[data-mode=custom] #mode{flex-basis:38%;font-size:12px}
+ #custom.row button{font-size:12px;padding-inline:2px}
+ #pair.row button:not(.icon){font-size:12px}
+ #custom .tool-art{flex-basis:22px}
+}
+@media(max-height:570px){
+ dialog{width:min(96vw,605px);max-width:calc(100vw - 8px);max-height:calc(100dvh - 8px);padding-inline:9px;font-size:14px}
+ #check{min-height:44px;padding-block:1px;margin-top:5px}
+ #check .tool-art{flex-basis:32px}
+ #answer:not(:empty){margin-top:7px}
+ #answer [data-kind]{grid-template-columns:64px 1fr;line-height:1.16;font-size:13px;padding:5px;gap:5px}
+ .dialog-top{padding-block:1px}
+ label{margin-block:5px}
+}
+@media(max-height:420px){
+ label{margin-block:0}
+ #answer [data-kind]{grid-template-columns:61px 1fr;padding:3px}
+}
 @media(prefers-reduced-motion:no-preference){
- .hop .tern{animation:hop .31s ease-out;transform-origin:center}
- @keyframes hop{0%{translate:var(--x) var(--y)}48%{translate:calc(var(--x)*.5) calc(var(--y)*.5 - 24px)}86%{translate:0 3px}}
+ body::before{animation:tide 14s ease-in-out infinite alternate}
+ @keyframes tide{to{background-position:19px 6px}}
+ #board button:not(.hop,.sinking)>svg{animation:bob 5s ease-in-out infinite alternate}
+ #board button:nth-child(even):not(.hop,.sinking)>svg{animation-delay:-3s}
+ @keyframes bob{to{translate:0 -1.8%}}
+ .hop .tern{animation:hop .34s ease-out;transform-box:view-box;transform-origin:center}
+ @keyframes hop{0%{translate:var(--x) var(--y)}48%{translate:calc(var(--x)*.5) calc(var(--y)*.5 - 23px)}86%{translate:0 1cqmin}}
  .hop{z-index:2}
+ .sinking>svg{animation:sink .54s ease-out}
+ .sinking .ghost{display:block;animation:dive .36s ease-in both}
+ @keyframes dive{from{transform:translateY(0)}to{transform:translateY(18%) scaleY(.2);opacity:0}}
+ .pulse svg{animation:bounce .48s ease-out}
+ @keyframes bounce{60%{transform:rotate(-9deg) scale(1.13)}}
+ @keyframes sink{0%{opacity:.25;scale:.48}60%{scale:1.12}}
+ .collected .pickup{display:block;animation:collect .72s ease-out both}
+ @keyframes collect{0%,24%{scale:.83}65%{scale:1;translate:15% -26%}100%{scale:.38;translate:24% -44%;opacity:0}}
+ .lit>svg,.arrival>svg{animation:beacon .7s ease-out}
+ @keyframes beacon{55%{filter:drop-shadow(0 0 10px #ffdf56) brightness(1.22)}}
  .bad{animation:shake .22s ease-in-out}
  @keyframes shake{25%{translate:-4px}75%{translate:4px}}
 }
+.paused *,.paused body::before{animation-play-state:paused!important}
 </style>
 <body>
 <div id="boot">Open this file in a browser with JavaScript enabled. · 请用启用 JavaScript 的浏览器打开。</div>
+<div id="coast" aria-hidden="true">
+<svg viewBox="0 0 1200 110" preserveAspectRatio="none">
+<g fill="#ffffff" opacity=".7"><path d="M143 54q3-14 23-13 14-31 46-11 23-6 29 15 15-2 20 9Z"/><path d="M796 48q2-12 22-12 26-39 60-3 30-3 34 15Z"/></g>
+<path d="M0 110V67Q40 24 88 79Q102 67 153 94L179 102Q248 56 312 104H925Q1014 28 1070 85Q1177 27 1200 61V110" fill="#60c3b4"/>
+<path d="M0 110V92Q46 66 100 106H1000Q1090 48 1126 93Q1167 73 1200 76V110" fill="#35aa9d"/>
+<path d="M0 108H1200" stroke="#d4ffff" stroke-width="4"/>
+<path d="M362 36q10-3 16 6 4-9 15-8m13-15q7-2 11 4 6-7 12-6" stroke="#23637c" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg></div>
 <main hidden>
-<header><a id="brand" target="_blank" rel="noopener noreferrer" dir="ltr">EduGameHQ ↗</a>
+<header><a id="brand" target="_blank" rel="noopener noreferrer" dir="ltr">EduGameHQ ↗</a><h1></h1>
 <button id="sound" data-k="sound"></button>
-<select id="language"></select></header>
-<div class="mast"><h1></h1><button data-k="help" id="helpButton">?</button></div>
-<section hidden id="help"><p data-t="site.intro"></p><p data-t="ui.rules"></p><p data-t="ui.keys"></p></section>
+<select id="language"></select><button data-k="help" id="helpButton">?</button></header>
+<section id="sea"><div id="board" dir="ltr"></div></section>
+<aside>
+<div class="controls">
 <nav>
 <button data-k="mode" data-v="practice" data-t="ui.practice"></button>
 <button data-k="mode" data-v="pair" data-t="ui.pair"></button>
 <button data-k="mode" data-v="custom" data-t="ui.custom"></button>
 </nav>
-<section id="pair" hidden>
-<div class="row"><button data-k="side" data-v="0" data-t="ui.first"></button>
-<button data-k="side" data-v="1" data-t="ui.second"></button></div>
+<select id="mode"><option value="practice" data-t="ui.practice"></option><option value="pair" data-t="ui.pair"></option><option value="custom" data-t="ui.custom"></option></select>
+<section id="pair" class="row" hidden>
+<button data-k="side" data-v="0" data-t="ui.first"></button>
+<button data-k="side" data-v="1" data-t="ui.second"></button>
+<button data-k="results" class="icon">⋯</button>
 </section>
-<section id="sea">
-<div class="hud"><div id="bag" dir="ltr"></div><strong id="flow" dir="ltr"></strong><span id="mark"></span></div>
-<div id="board" dir="ltr"></div>
+<section id="custom" class="row" hidden>
+<button data-k="flip" class="map-tool"><span aria-hidden="true" class="tool-art"></span><span data-t="ui.flip"></span></button><button data-k="editor" data-t="ui.edit"></button></section>
+</div>
+<div class="brief">
+<div class="hud"><div id="bag" dir="ltr"></div><div id="mail" aria-hidden="true"></div><strong id="flow" dir="ltr"></strong></div>
+<span id="mark"></span>
 <div id="message"></div>
 <div id="live" class="sr" role="status" aria-atomic="true"></div>
-</section>
+</div>
 <div id="actions" class="row">
 <button data-k="undo"><b aria-hidden="true">↶ </b><span data-t="ui.undo"></span></button>
 <button data-k="restart" data-t="ui.restart"></button>
@@ -108,23 +266,15 @@ p{margin:8px 12px}
 <button data-k="next" data-t="ui.next"></button>
 <button data-k="exit" data-t="ui.exit"></button>
 </div>
-<section id="custom" hidden>
-<div class="row"><button data-k="flip" class="map-tool"><span aria-hidden="true" class="tool-art"></span><span data-t="ui.flip"></span></button><button data-k="preset" data-t="ui.preset"></button></div>
-<details open><summary data-t="ui.edit"></summary>
-<p data-t="ui.reset"></p>
-<label><span data-t="ui.start"></span><select id="start" dir="ltr"></select></label>
+<div role="status" id="notice"></div>
+</aside>
+<dialog id="help" aria-labelledby="helpTitle"><div class="dialog-top"><strong id="helpTitle" data-t="ui.help"></strong><button data-k="close">×</button></div><p data-t="site.intro"></p><p data-t="ui.rules"></p><p data-t="ui.keys"></p><p id="storage"></p></dialog><dialog id="results" aria-labelledby="resultsTitle"><div class="dialog-top"><strong id="resultsTitle" data-t="ui.stats"></strong><button data-k="close">×</button></div><p data-t="ui.compare"></p>
+<button data-k="newPair" data-t="ui.newPair"></button>
+<div id="stats"></div></dialog><dialog id="editor" aria-labelledby="editorTitle"><div class="dialog-top"><strong id="editorTitle" data-t="ui.edit"></strong><button data-k="close">×</button></div><div class="fields"><label><span data-t="ui.start"></span><select id="start" dir="ltr"></select></label>
 <label><span data-t="ui.tower"></span><select id="tower" dir="ltr"></select></label>
 <label><span data-t="ui.arrow"></span><select id="arrow" dir="ltr"></select></label>
-<button id="check" data-k="check" class="map-tool"><span aria-hidden="true" class="tool-art"></span><span data-t="ui.check"></span></button>
-<output id="answer" for="check" role="status" aria-live="polite" aria-atomic="true"></output></details>
-</section>
-<section id="results" hidden>
-<p data-t="ui.compare"></p>
-<button data-k="newPair" data-t="ui.newPair"></button>
-<details><summary data-t="ui.stats"></summary><div id="stats"></div></details>
-</section>
-<div role="status" id="notice"></div>
-</main>
+</div><button id="check" data-k="check" class="map-tool"><span aria-hidden="true" class="tool-art"></span><span data-t="ui.check"></span></button>
+<output id="answer" for="check" role="status" aria-live="polite" aria-atomic="true"></output><button data-k="preset" data-t="ui.preset"></button><p data-t="ui.reset"></p></dialog></main>
 <script>
 'use strict'
 const names={"en":"English","es":"Español","pt-BR":"Português (BR)","fr":"Français","de":"Deutsch","ja":"日本語","ko":"한국어","ar":"العربية","hi":"हिन्दी","zh":"简体中文","ru":"Русский","he":"עברית"},texts={"en":{"site.title":"Island Hops","site.category":"Thinking & puzzles","site.type":"Board games","site.age":"Ages 6–8 · Early primary","site.play":"Solo hopping puzzle","site.start":"Start playing","site.embed":"Embed this game","site.copy":"Copy code","site.copied":"Copied!","site.manual":"Select and copy the code.","site.language":"Language","site.home":"Home","site.open":"Open this file in a browser with JavaScript enabled.","site.intro":"Tap a neighboring island to hop over a buoy. Collect every letter before you reach the lighthouse.","site.example":"The lighthouse is one hop to the right. What will happen to the letters below if you go there now?","site.before":"Two letters are waiting.","site.after":"One hop down, one letter in the bag.","site.altBefore":"Four islands in a square. A little tern waits at the top left, the lighthouse is at the top right and both lower islands have letters. The bag is empty.","site.altAfter":"The tern has hopped down to the bottom left. Ripples mark the sunken island above. The bag holds one of two letters. The other is at the bottom right and the lighthouse is at the top right.","ui.practice":"Practice","ui.pair":"Pair","ui.custom":"Make a map","ui.undo":"Undo","ui.restart":"Replay","ui.review":"Review hops","ui.exit":"Back to play","ui.prev":"Previous","ui.next":"Next","ui.sound":"Sound","ui.help":"How to play","ui.newPair":"Draw a new pair","ui.first":"First map","ui.second":"Second map","ui.old":"First hop on map one","ui.edit":"Edit map","ui.start":"Start","ui.tower":"Lighthouse","ui.arrow":"One-way crossing","ui.none":"Two-way only","ui.flip":"Reverse arrow","ui.preset":"Try the A to I map","ui.check":"Check from the starting island","ui.yes":"There is a route from the starting island.","ui.no":"There is no route from the starting island.","ui.stats":"Pair results","ui.clean":"First try","ui.rescued":"Solved after undo","ui.replays":"Replays","ui.reviews":"Reviews","ui.rules":"Hop up, down, left or right. The island you leave sinks. A single arrow lets you cross only that way. Double arrows let you cross either way.","ui.keys":"Use the arrow keys to focus an island, Enter or Space to hop and Backspace to undo.","ui.compare":"Same islands, one arrow reversed. Can you collect all seven letters on both maps?","ui.reset":"Editing starts this map over. Some maps have no solution.","ui.error":"Saving is unavailable. You can keep playing here.","ui.conflict":"Another window changed the game. The latest map is here.","ui.memory":"Play stays in this frame until you reload.","step.active":"Tap a nearby island. Save the lighthouse for last!","step.win":"All delivered! The lighthouse is shining.","step.stuck":"No way out! Undo a hop.","step.early":"Too soon! Undo to get the missing letters.","step.diagonal":"You can’t hop diagonally to {to}.","step.notAdjacent":"{to} is too far away.","step.sunk":"{to} has sunk.","step.reverse":"The arrow points from {to} to {from}.","step.here":"You’re already on {to}.","step.at":"The tern is on {at}.","step.direction":"You can cross from {from} to {to} only.","step.legal":"You can hop to {list}.","step.count":"You have collected {bag} of {total} letters. Letters left to find: {left}.","step.letter":"Letter","step.water":"Sunken island","step.bird":"Little tern","step.available":"You can hop here.","step.review":"Viewing hop {step} of {total}.","step.mapStuck":"No way out! This run has stopped. You can undo your hops.","step.mapEarly":"Too soon at the lighthouse! This run has stopped. You can undo your hops."},"es":{"site.title":"Saltos entre islas","site.category":"Ingenio y puzles","site.type":"Juegos de mesa","site.age":"De 6 a 8 años · Primeros cursos de primaria","site.play":"Puzle de saltos para una persona","site.start":"Empezar a jugar","site.embed":"Insertar este juego","site.copy":"Copiar código","site.copied":"¡Copiado!","site.manual":"Selecciona y copia el código.","site.language":"Idioma","site.home":"Inicio","site.open":"Abre este archivo en un navegador con JavaScript activado.","site.intro":"Toca una isla vecina para saltar por encima de una boya. Recoge todas las cartas antes de llegar al faro.","site.example":"El faro está a un salto hacia la derecha. ¿Qué pasará con las cartas de abajo si vas allí ahora?","site.before":"Dos cartas te esperan.","site.after":"Un salto hacia abajo, una carta en la bolsa.","site.altBefore":"Cuatro islas forman un cuadrado. Un charrán pequeño espera arriba a la izquierda. El faro está arriba a la derecha y hay una carta en cada isla de abajo. La bolsa está vacía.","site.altAfter":"El charrán saltó a la isla de abajo a la izquierda. Las ondas de arriba marcan la isla hundida. Hay una de las dos cartas en la bolsa. La otra está abajo a la derecha y el faro, arriba a la derecha.","ui.practice":"Práctica","ui.pair":"Dos mapas","ui.custom":"Crear un mapa","ui.undo":"Deshacer","ui.restart":"Volver a jugar","ui.review":"Revisar los saltos","ui.exit":"Volver al juego","ui.prev":"Anterior","ui.next":"Siguiente","ui.sound":"Sonido","ui.help":"Cómo jugar","ui.newPair":"Sortear otros dos mapas","ui.first":"Primer mapa","ui.second":"Segundo mapa","ui.old":"Primer salto del primer mapa","ui.edit":"Editar mapa","ui.start":"Salida","ui.tower":"Faro","ui.arrow":"Paso en un solo sentido","ui.none":"Todos los pasos en ambos sentidos","ui.flip":"Invertir la flecha","ui.preset":"Prueba el mapa de A a I","ui.check":"Comprobar desde la isla de salida","ui.yes":"Hay un camino desde la isla de salida.","ui.no":"No hay ningún camino desde la isla de salida.","ui.stats":"Resultados de los dos mapas","ui.clean":"Al primer intento","ui.rescued":"Resuelto tras deshacer","ui.replays":"Veces que volviste a jugar","ui.reviews":"Veces que revisaste los saltos","ui.rules":"Salta hacia arriba, abajo, a la izquierda o a la derecha. La isla que dejas se hunde. Con una flecha, solo puedes cruzar en ese sentido. Con dos flechas, puedes cruzar en ambos sentidos.","ui.keys":"Usa las teclas de flecha para señalar una isla, Enter o la barra espaciadora para saltar y Retroceso para deshacer.","ui.compare":"Las mismas islas, pero una flecha va al revés. ¿Puedes recoger las siete cartas en cada mapa?","ui.reset":"Al editar este mapa, vuelves a empezar. Algunos mapas no tienen solución.","ui.error":"Ahora no se puede guardar. Puedes seguir jugando aquí.","ui.conflict":"Otra ventana cambió el juego. Aquí tienes el mapa más reciente.","ui.memory":"La partida se queda en este recuadro hasta que recargues la página.","step.active":"Toca una isla vecina. ¡Deja el faro para el final!","step.win":"¡Todas las cartas entregadas! El faro brilla.","step.stuck":"¡No hay salida! Deshaz un salto.","step.early":"¡Llegaste demasiado pronto! Deshaz un salto para recoger las cartas que faltan.","step.diagonal":"No puedes saltar en diagonal a {to}.","step.notAdjacent":"{to} queda demasiado lejos.","step.sunk":"La isla {to} se hundió.","step.reverse":"La flecha apunta de {to} a {from}.","step.here":"Ya estás en {to}.","step.at":"El charrán está en {at}.","step.direction":"Solo puedes cruzar de {from} a {to}.","step.legal":"Puedes saltar a {list}.","step.count":"Cartas recogidas: {bag} de {total}. Por recoger: {left}.","step.letter":"Carta","step.water":"Isla hundida","step.bird":"Charrán pequeño","step.available":"Puedes saltar aquí.","step.review":"Viendo el salto {step} de {total}.","step.mapStuck":"¡No hay salida! Se paró el recorrido. Puedes deshacer tus saltos.","step.mapEarly":"¡Llegaste al faro demasiado pronto! Se paró el recorrido. Puedes deshacer tus saltos."},"pt-BR":{"site.title":"Pulos entre ilhas","site.category":"Raciocínio e quebra-cabeças","site.type":"Jogos de tabuleiro","site.age":"De 6 a 8 anos · Primeiros anos do ensino fundamental","site.play":"Quebra-cabeça de pulos para uma pessoa","site.start":"Começar a jogar","site.embed":"Incorporar este jogo","site.copy":"Copiar código","site.copied":"Copiado!","site.manual":"Selecione e copie o código.","site.language":"Idioma","site.home":"Início","site.open":"Abra este arquivo em um navegador com o JavaScript ativado.","site.intro":"Toque numa ilha vizinha para pular por cima de uma boia. Pegue todas as cartas antes de chegar ao farol.","site.example":"O farol fica a um pulo para a direita. O que vai acontecer com as cartas lá embaixo se você for até lá agora?","site.before":"Duas cartas estão esperando.","site.after":"Um pulo para baixo, uma carta na bolsa.","site.altBefore":"Quatro ilhas formam um quadrado. Uma pequena andorinha-do-mar espera no alto à esquerda. O farol fica no alto à direita e há uma carta em cada ilha de baixo. A bolsa está vazia.","site.altAfter":"A andorinha-do-mar pulou para a ilha de baixo à esquerda. Ondinhas lá em cima marcam a ilha que afundou. Uma das duas cartas está na bolsa. A outra fica embaixo à direita, e o farol fica em cima à direita.","ui.practice":"Treino","ui.pair":"Dois mapas","ui.custom":"Criar um mapa","ui.undo":"Desfazer","ui.restart":"Jogar de novo","ui.review":"Rever os pulos","ui.exit":"Voltar ao jogo","ui.prev":"Anterior","ui.next":"Próximo","ui.sound":"Som","ui.help":"Como jogar","ui.newPair":"Sortear outros dois mapas","ui.first":"Primeiro mapa","ui.second":"Segundo mapa","ui.old":"Primeiro pulo do primeiro mapa","ui.edit":"Editar mapa","ui.start":"Partida","ui.tower":"Farol","ui.arrow":"Passagem em um só sentido","ui.none":"Todas as passagens nos dois sentidos","ui.flip":"Inverter a seta","ui.preset":"Experimente o mapa de A até I","ui.check":"Ver se há caminho da ilha inicial","ui.yes":"Há um caminho a partir da ilha inicial.","ui.no":"Não há caminho a partir da ilha inicial.","ui.stats":"Resultados dos dois mapas","ui.clean":"Na primeira tentativa","ui.rescued":"Resolvido depois de desfazer","ui.replays":"Vezes que jogou de novo","ui.reviews":"Vezes que reviu os pulos","ui.rules":"Pule para cima, para baixo, para a esquerda ou para a direita. A ilha de onde você saiu afunda. Uma seta deixa passar só naquele sentido. Duas setas deixam passar nos dois sentidos.","ui.keys":"Use as setas para destacar uma ilha, Enter ou Espaço para pular e Backspace para desfazer.","ui.compare":"As mesmas ilhas, com uma seta invertida. Você consegue pegar as sete cartas em cada mapa?","ui.reset":"Ao editar, você volta ao começo deste mapa. Alguns mapas não têm solução.","ui.error":"Não dá para salvar agora. Você pode continuar jogando aqui.","ui.conflict":"Outra janela mudou o jogo. O mapa mais recente está aqui.","ui.memory":"O jogo fica neste quadro até você recarregar a página.","step.active":"Toque numa ilha vizinha. Deixe o farol para o final!","step.win":"Todas as cartas foram entregues! O farol está brilhando.","step.stuck":"Não tem saída! Desfaça um pulo.","step.early":"Chegou cedo demais! Desfaça um pulo para pegar as cartas que faltam.","step.diagonal":"Não dá para pular na diagonal até {to}.","step.notAdjacent":"{to} está longe demais.","step.sunk":"A ilha {to} afundou.","step.reverse":"A seta aponta de {to} para {from}.","step.here":"Você já está em {to}.","step.at":"A andorinha-do-mar está em {at}.","step.direction":"Só dá para atravessar de {from} para {to}.","step.legal":"Você pode pular para {list}.","step.count":"Cartas na bolsa: {bag} de {total}. Por encontrar: {left}.","step.letter":"Carta","step.water":"Ilha afundada","step.bird":"Pequena andorinha-do-mar","step.available":"Você pode pular para cá.","step.review":"Vendo o pulo {step} de {total}.","step.mapStuck":"Sem saída! O percurso parou aqui. Você pode desfazer seus pulos.","step.mapEarly":"Você chegou cedo demais ao farol! O percurso parou aqui. Você pode desfazer seus pulos."},"fr":{"site.title":"Sauts d’île en île","site.category":"Réflexion et casse-têtes","site.type":"Jeux de plateau","site.age":"6 à 8 ans · Début du primaire","site.play":"Casse-tête de sauts en solo","site.start":"Commencer à jouer","site.embed":"Intégrer ce jeu","site.copy":"Copier le code","site.copied":"Copié !","site.manual":"Sélectionne et copie le code.","site.language":"Langue","site.home":"Accueil","site.open":"Ouvre ce fichier dans un navigateur où JavaScript est activé.","site.intro":"Touche une île voisine pour sauter par-dessus une bouée. Ramasse toutes les lettres avant d’atteindre le phare.","site.example":"Le phare est à un saut vers la droite. Que va-t-il arriver aux lettres du bas si tu y vas maintenant ?","site.before":"Deux lettres t’attendent.","site.after":"Un saut vers le bas, une lettre dans le sac.","site.altBefore":"Quatre îles forment un carré. Une petite sterne attend en haut à gauche. Le phare est en haut à droite et il y a une lettre sur chacune des deux îles du bas. Le sac est vide.","site.altAfter":"La sterne a sauté sur l’île en bas à gauche. Au-dessus, des ronds dans l’eau marquent l’île qui a coulé. Le sac contient une des deux lettres. L’autre est en bas à droite, et le phare est en haut à droite.","ui.practice":"Entraînement","ui.pair":"Deux cartes","ui.custom":"Créer une carte","ui.undo":"Annuler","ui.restart":"Rejouer","ui.review":"Revoir les sauts","ui.exit":"Retour au jeu","ui.prev":"Précédent","ui.next":"Suivant","ui.sound":"Son","ui.help":"Comment jouer","ui.newPair":"Tirer deux autres cartes","ui.first":"Première carte","ui.second":"Deuxième carte","ui.old":"Premier saut sur la première carte","ui.edit":"Modifier la carte","ui.start":"Départ","ui.tower":"Phare","ui.arrow":"Passage à sens unique","ui.none":"Tous les passages dans les deux sens","ui.flip":"Retourner la flèche","ui.preset":"Essaie la carte de A à I","ui.check":"Vérifier depuis l’île de départ","ui.yes":"Il y a un chemin depuis l’île de départ.","ui.no":"Il n’y a pas de chemin depuis l’île de départ.","ui.stats":"Résultats des deux cartes","ui.clean":"Du premier coup","ui.rescued":"Réussi après avoir annulé un saut","ui.replays":"Parties rejouées","ui.reviews":"Nombre de visionnages","ui.rules":"Saute vers le haut, le bas, la gauche ou la droite. L’île que tu quittes coule. Avec une seule flèche, tu ne peux passer que dans son sens. Avec deux flèches, tu peux passer dans les deux sens.","ui.keys":"Utilise les flèches du clavier pour mettre une île en surbrillance, Entrée ou Espace pour sauter et Retour arrière pour annuler.","ui.compare":"Les mêmes îles, avec une flèche retournée. Peux-tu ramasser les sept lettres sur chaque carte ?","ui.reset":"Si tu modifies cette carte, tu repars du début. Certaines cartes n’ont pas de solution.","ui.error":"Tu ne peux pas sauvegarder pour le moment. Tu peux continuer à jouer ici.","ui.conflict":"Une autre fenêtre a modifié la partie. La carte la plus récente est ici.","ui.memory":"Ta partie reste dans ce cadre jusqu’à ce que tu recharges la page.","step.active":"Touche une île voisine. Garde le phare pour la fin !","step.win":"Toutes les lettres sont livrées ! Le phare brille.","step.stuck":"Tu es coincé ! Annule un saut.","step.early":"Tu es arrivé trop tôt ! Annule un saut pour ramasser les lettres qui manquent.","step.diagonal":"Tu ne peux pas sauter en diagonale vers {to}.","step.notAdjacent":"{to} est trop loin.","step.sunk":"L’île {to} a coulé.","step.reverse":"La flèche va de {to} vers {from}.","step.here":"Tu es déjà sur {to}.","step.at":"La sterne est sur {at}.","step.direction":"Tu peux seulement passer de {from} vers {to}.","step.legal":"Tu peux sauter vers {list}.","step.count":"Lettres ramassées : {bag} sur {total}. À trouver : {left}.","step.letter":"Lettre","step.water":"Île engloutie","step.bird":"Petite sterne","step.available":"Tu peux sauter ici.","step.review":"Tu regardes le saut {step} sur {total}.","step.mapStuck":"Pas d’issue ! Le parcours s’arrête ici. Tu peux annuler tes sauts.","step.mapEarly":"Tu es au phare trop tôt ! Le parcours s’arrête ici. Tu peux annuler tes sauts."},"de":{"site.title":"Inselhüpfen","site.category":"Denken und Knobeln","site.type":"Brettspiele","site.age":"6–8 Jahre · Erste Grundschuljahre","site.play":"Hüpf-Rätsel für eine Person","site.start":"Losspielen","site.embed":"Dieses Spiel einbetten","site.copy":"Code kopieren","site.copied":"Kopiert!","site.manual":"Markiere den Code und kopiere ihn.","site.language":"Sprache","site.home":"Startseite","site.open":"Öffne diese Datei in einem Browser mit eingeschaltetem JavaScript.","site.intro":"Tipp auf eine Nachbarinsel, um über eine Boje zu hüpfen. Sammle alle Briefe, bevor du den Leuchtturm erreichst.","site.example":"Der Leuchtturm ist einen Sprung nach rechts entfernt. Was passiert mit den Briefen unten, wenn du jetzt dorthin hüpfst?","site.before":"Zwei Briefe warten auf dich.","site.after":"Ein Sprung nach unten, ein Brief in der Tasche.","site.altBefore":"Vier Inseln bilden ein Quadrat. Eine kleine Seeschwalbe wartet oben links. Der Leuchtturm steht oben rechts. Auf jeder unteren Insel liegt ein Brief. Die Tasche ist leer.","site.altAfter":"Die Seeschwalbe ist auf die Insel unten links gehüpft. Wellenringe darüber zeigen, wo die Insel versunken ist. Einer der zwei Briefe ist in der Tasche. Der andere liegt unten rechts. Der Leuchtturm steht oben rechts.","ui.practice":"Üben","ui.pair":"Zwei Karten","ui.custom":"Eine Karte bauen","ui.undo":"Rückgängig","ui.restart":"Noch mal spielen","ui.review":"Sprünge ansehen","ui.exit":"Zurück zum Spiel","ui.prev":"Zurück","ui.next":"Weiter","ui.sound":"Ton","ui.help":"So geht’s","ui.newPair":"Zwei neue Karten ziehen","ui.first":"Erste Karte","ui.second":"Zweite Karte","ui.old":"Erster Sprung auf Karte 1","ui.edit":"Karte ändern","ui.start":"Start","ui.tower":"Leuchtturm","ui.arrow":"Weg in nur eine Richtung","ui.none":"Alle Wege in beide Richtungen","ui.flip":"Pfeil umdrehen","ui.preset":"Probier die Karte von A nach I","ui.check":"Weg ab der Startinsel prüfen","ui.yes":"Von der Startinsel aus gibt es einen Weg.","ui.no":"Von der Startinsel aus gibt es keinen Weg.","ui.stats":"Ergebnisse für beide Karten","ui.clean":"Beim ersten Versuch","ui.rescued":"Nach Rückgängig gelöst","ui.replays":"Neue Spielversuche","ui.reviews":"Rückblicke","ui.rules":"Hüpf nach oben, unten, links oder rechts. Die Insel, von der du abspringst, geht unter. Ein Pfeil zeigt die einzige erlaubte Richtung. Zwei Pfeile erlauben beide Richtungen.","ui.keys":"Wähl eine Insel mit den Pfeiltasten aus. Drück Enter oder die Leertaste zum Hüpfen und die Rücktaste zum Rückgängigmachen.","ui.compare":"Dieselben Inseln, aber ein Pfeil zeigt andersherum. Schaffst du alle sieben Briefe auf jeder Karte?","ui.reset":"Wenn du diese Karte änderst, fängst du darauf von vorn an. Manche Karten haben keine Lösung.","ui.error":"Speichern ist gerade nicht möglich. Du kannst hier weiterspielen.","ui.conflict":"Ein anderes Fenster hat das Spiel geändert. Hier ist die neueste Karte.","ui.memory":"Dein Spiel bleibt in diesem Fenster, bis du die Seite neu lädst.","step.active":"Tipp auf eine Nachbarinsel. Heb dir den Leuchtturm bis zum Schluss auf!","step.win":"Alle Briefe sind da! Der Leuchtturm leuchtet.","step.stuck":"Kein Weg mehr frei! Mach einen Sprung rückgängig.","step.early":"Zu früh! Mach den Sprung rückgängig und sammle die fehlenden Briefe.","step.diagonal":"Du kannst nicht schräg nach {to} hüpfen.","step.notAdjacent":"{to} ist zu weit weg.","step.sunk":"Insel {to} ist untergegangen.","step.reverse":"Der Pfeil zeigt von {to} nach {from}.","step.here":"Du bist schon auf {to}.","step.at":"Die Seeschwalbe ist auf {at}.","step.direction":"Du kannst nur von {from} nach {to} hüpfen.","step.legal":"Du kannst nach {list} hüpfen.","step.count":"Briefe gesammelt: {bag} von {total}. Noch zu finden: {left}.","step.letter":"Brief","step.water":"Versunkene Insel","step.bird":"Kleine Seeschwalbe","step.available":"Hierhin kannst du hüpfen.","step.review":"Du siehst Sprung {step} von {total}.","step.mapStuck":"Kein Weg mehr! Deine Runde endet hier. Du kannst deine Sprünge rückgängig machen.","step.mapEarly":"Zu früh am Leuchtturm! Deine Runde endet hier. Du kannst deine Sprünge rückgängig machen."},"ja":{"site.title":"島から島へジャンプ","site.category":"考えるゲーム・パズル","site.type":"ボードゲーム","site.age":"6～8歳 · 小学校低学年","site.play":"ひとりで遊ぶジャンプパズル","site.start":"遊びはじめる","site.embed":"このゲームを埋めこむ","site.copy":"コードをコピー","site.copied":"コピーしたよ！","site.manual":"コードを選んでコピーしてね。","site.language":"言語","site.home":"ホーム","site.open":"JavaScriptをオンにしたブラウザでこのファイルを開いてね。","site.intro":"となりの島をタップして、ブイをこえてジャンプしよう。灯台に着く前に、手紙を全部集めよう。","site.example":"右にひとつ跳ぶと灯台だよ。いま灯台に行ったら、下の手紙はどうなるかな？","site.before":"手紙が2通待っているよ。","site.after":"下にひと跳び、かばんに手紙が1通。","site.altBefore":"4つの島が四角く並んでいます。左上に小さなアジサシが待っていて、右上には灯台があります。下の2つの島には手紙が1通ずつあり、かばんは空っぽです。","site.altAfter":"アジサシは左下の島に跳びました。その上には、島がしずんだあとに波の輪が広がっています。手紙は2通のうち1通がかばんに入り、もう1通は右下の島にあります。灯台は右上です。","ui.practice":"れんしゅう","ui.pair":"2枚のマップ","ui.custom":"マップを作る","ui.undo":"元に戻す","ui.restart":"もう一度遊ぶ","ui.review":"ジャンプを見返す","ui.exit":"ゲームにもどる","ui.prev":"前へ","ui.next":"次へ","ui.sound":"音","ui.help":"遊び方","ui.newPair":"新しいマップを2枚引く","ui.first":"1枚目のマップ","ui.second":"2枚目のマップ","ui.old":"1枚目の最初のジャンプ","ui.edit":"マップを変える","ui.start":"スタート","ui.tower":"灯台","ui.arrow":"一方通行","ui.none":"すべて両方向に通れる","ui.flip":"矢印を逆にする","ui.preset":"AからIへ行くマップを試そう","ui.check":"スタートの島から道を調べる","ui.yes":"スタートの島から進める道があるよ。","ui.no":"スタートの島から進める道はないよ。","ui.stats":"2枚のマップの結果","ui.clean":"最初の挑戦","ui.rescued":"もどってからクリア","ui.replays":"もう一度遊んだ回数","ui.reviews":"見返した回数","ui.rules":"上、下、左、右に跳べるよ。出発した島はしずむよ。矢印が1本なら、その向きにだけ進める。矢印が2本なら、どちら向きにも進めるよ。","ui.keys":"矢印キーで島を選び、Enterキーかスペースキーでジャンプ。Backspaceキーでもどせるよ。","ui.compare":"島は同じで、矢印が1本だけ逆向きだよ。どちらのマップでも手紙を7通全部集められるかな？","ui.reset":"マップを変えると最初からだよ。クリアできないマップもあるよ。","ui.error":"保存できないけど、ここで遊びつづけられるよ。","ui.conflict":"別のウィンドウでゲームが変わったよ。ここにいちばん新しいマップがあるよ。","ui.memory":"ゲームはこの枠の中に残るよ。読みこみ直すと消えるよ。","step.active":"となりの島をタップしよう。灯台は最後だよ！","step.win":"手紙を全部届けたよ！ 灯台が光っているね。","step.stuck":"もう進めない！ ひとつ前のジャンプにもどろう。","step.early":"灯台に着くのが早かったね！ ひとつもどって、まだ集めていない手紙を取りに行こう。","step.diagonal":"{to}には、ななめに跳べないよ。","step.notAdjacent":"{to}は遠すぎるよ。","step.sunk":"島 {to} はしずんだよ。","step.reverse":"矢印は {to} から {from} に向いているよ。","step.here":"もう {to} にいるよ。","step.at":"アジサシは {at} にいるよ。","step.direction":"{from} から {to} への向きにだけ進めるよ。","step.legal":"跳べる島は {list} だよ。","step.count":"手紙は全部で {total} 通。集めた手紙は {bag} 通、残りは {left} 通だよ。","step.letter":"手紙","step.water":"しずんだ島","step.bird":"小さなアジサシ","step.available":"ここに跳べるよ。","step.review":"全 {total} 回のうち、{step} 回目のジャンプを見ています。","step.mapStuck":"もう進める道がないよ！今回はここまで。ジャンプを取り消せるよ。","step.mapEarly":"灯台に着くのが早すぎたよ！今回はここまで。ジャンプを取り消せるよ。"},"ko":{"site.title":"섬에서 섬으로 폴짝","site.category":"생각 놀이와 퍼즐","site.type":"보드게임","site.age":"6~8세 · 초등 저학년","site.play":"혼자 푸는 점프 퍼즐","site.start":"게임 시작","site.embed":"이 게임 삽입하기","site.copy":"코드 복사","site.copied":"복사했어요!","site.manual":"코드를 선택해서 복사하세요.","site.language":"언어","site.home":"홈","site.open":"JavaScript가 켜진 브라우저에서 이 파일을 열어 주세요.","site.intro":"옆 섬을 눌러 부표를 넘어 폴짝 뛰어 봐. 등대에 도착하기 전에 편지를 모두 모아.","site.example":"오른쪽으로 한 번 뛰면 등대야. 지금 거기로 가면 아래쪽 편지들은 어떻게 될까?","site.before":"편지 두 통이 기다리고 있어.","site.after":"아래로 한 번 폴짝, 가방에 편지 한 통.","site.altBefore":"섬 네 개가 네모 모양으로 놓여 있어요. 작은 제비갈매기는 왼쪽 위에서 기다리고, 등대는 오른쪽 위에 있어요. 아래쪽 두 섬에는 편지가 한 통씩 있어요. 가방은 비어 있어요.","site.altAfter":"제비갈매기가 왼쪽 아래 섬으로 뛰었어요. 그 위에는 가라앉은 섬의 물결이 보여요. 편지 두 통 중 한 통이 가방에 있어요. 다른 한 통은 오른쪽 아래에 있고 등대는 오른쪽 위에 있어요.","ui.practice":"연습","ui.pair":"지도 두 장","ui.custom":"지도 만들기","ui.undo":"되돌리기","ui.restart":"다시 하기","ui.review":"점프 돌아보기","ui.exit":"게임으로 돌아가기","ui.prev":"이전","ui.next":"다음","ui.sound":"소리","ui.help":"게임 방법","ui.newPair":"새 지도 두 장 뽑기","ui.first":"첫 번째 지도","ui.second":"두 번째 지도","ui.old":"첫 번째 지도의 첫 점프","ui.edit":"지도 바꾸기","ui.start":"출발","ui.tower":"등대","ui.arrow":"한 방향으로만 건너기","ui.none":"모두 양방향","ui.flip":"화살표 방향 뒤집기","ui.preset":"A에서 I로 가는 지도 해 보기","ui.check":"출발 섬에서 길이 있는지 확인","ui.yes":"출발 섬에서 갈 수 있는 길이 있어.","ui.no":"출발 섬에서 갈 수 있는 길이 없어.","ui.stats":"두 지도 결과","ui.clean":"첫 도전","ui.rescued":"되돌린 뒤 성공","ui.replays":"다시 한 횟수","ui.reviews":"돌아본 횟수","ui.rules":"위, 아래, 왼쪽, 오른쪽으로 뛸 수 있어. 방금 떠난 섬은 가라앉아. 화살표가 하나면 그 방향으로만 건널 수 있어. 두 개면 양쪽으로 건널 수 있어.","ui.keys":"방향키로 섬을 가리키고, Enter나 스페이스바로 뛰어. Backspace를 누르면 되돌릴 수 있어.","ui.compare":"섬은 그대로인데 화살표 하나가 반대 방향이야. 두 지도에서 각각 편지 일곱 통을 모두 모을 수 있을까?","ui.reset":"지도를 바꾸면 이 지도는 처음부터 다시 시작해. 풀 수 없는 지도도 있어.","ui.error":"지금은 저장할 수 없어. 여기서 계속 할 수 있어.","ui.conflict":"다른 창에서 게임이 바뀌었어. 가장 최신 지도가 여기에 있어.","ui.memory":"새로고침하기 전까지 이 화면에 게임이 남아 있어.","step.active":"옆 섬을 눌러 봐. 등대는 맨 마지막에 가!","step.win":"편지를 모두 배달했어! 등대가 빛나고 있어.","step.stuck":"더 갈 곳이 없어! 한 번 되돌려 봐.","step.early":"너무 일찍 왔어! 되돌려서 남은 편지를 모아 봐.","step.diagonal":"{to}로 대각선으로 뛸 수 없어.","step.notAdjacent":"{to} 섬은 너무 멀어.","step.sunk":"{to} 섬은 가라앉았어.","step.reverse":"화살표는 {to}에서 {from} 쪽을 가리켜.","step.here":"이미 {to}에 있어.","step.at":"제비갈매기는 {at}에 있어.","step.direction":"{from}에서 {to}로만 건널 수 있어.","step.legal":"뛸 수 있는 곳은 {list}야.","step.count":"편지 {total}통 중 {bag}통을 모았어. 남은 편지는 {left}통이야.","step.letter":"편지","step.water":"가라앉은 섬","step.bird":"작은 제비갈매기","step.available":"여기로 뛸 수 있어.","step.review":"전체 {total}번 중 {step}번째 점프를 보고 있어.","step.mapStuck":"더 갈 길이 없어! 이번 이동은 여기서 멈췄어. 뛰었던 걸 되돌릴 수 있어.","step.mapEarly":"등대에 너무 일찍 도착했어! 이번 이동은 여기서 멈췄어. 뛰었던 걸 되돌릴 수 있어."},"ar":{"site.title":"قفز بين الجزر","site.category":"تفكير وألغاز","site.type":"ألعاب لوحية","site.age":"من 6 إلى 8 سنوات · الصفوف الابتدائية الأولى","site.play":"لغز قفز للاعب واحد","site.start":"ابدأ اللعب","site.embed":"تضمين هذه اللعبة","site.copy":"نسخ الكود","site.copied":"تمّ النسخ!","site.manual":"حدّد الكود وانسخه.","site.language":"اللغة","site.home":"الرئيسية","site.open":"افتح هذا الملف في متصفّح مفعّل فيه JavaScript.","site.intro":"اضغط على جزيرة مجاورة لتقفز فوق عوامة. اجمع كل الرسائل قبل أن تصل إلى المنارة.","site.example":"المنارة على بُعد قفزة واحدة إلى اليمين. ماذا سيحدث للرسائل في الأسفل إذا ذهبت إليها الآن؟","site.before":"هناك رسالتان تنتظرانك.","site.after":"قفزة إلى الأسفل، ورسالة في الحقيبة.","site.altBefore":"أربع جزر على شكل مربّع. ينتظر طائر خرشنة صغير في أعلى اليسار. المنارة في أعلى اليمين، وعلى كلّ جزيرة في الأسفل رسالة. الحقيبة فارغة.","site.altAfter":"قفزت الخرشنة إلى الجزيرة في أسفل اليسار. تظهر تموّجات فوقها في مكان الجزيرة الغارقة. في الحقيبة رسالة واحدة من رسالتين. الرسالة الأخرى في أسفل اليمين والمنارة في أعلى اليمين.","ui.practice":"تدرّب","ui.pair":"خريطتان","ui.custom":"اصنع خريطة","ui.undo":"تراجع","ui.restart":"العب من جديد","ui.review":"راجع القفزات","ui.exit":"عُد إلى اللعب","ui.prev":"السابق","ui.next":"التالي","ui.sound":"الصوت","ui.help":"طريقة اللعب","ui.newPair":"اسحب خريطتين جديدتين","ui.first":"الخريطة الأولى","ui.second":"الخريطة الثانية","ui.old":"أول قفزة في الخريطة الأولى","ui.edit":"عدّل الخريطة","ui.start":"البداية","ui.tower":"المنارة","ui.arrow":"عبور باتجاه واحد","ui.none":"كلّ المعابر في الاتجاهين","ui.flip":"اعكس اتجاه السهم","ui.preset":"جرّب الخريطة من A إلى I","ui.check":"هل يوجد طريق من جزيرة البداية؟","ui.yes":"يوجد طريق من جزيرة البداية.","ui.no":"لا يوجد طريق من جزيرة البداية.","ui.stats":"نتائج الخريطتين","ui.clean":"من أول محاولة","ui.rescued":"تمّ الحل بعد التراجع","ui.replays":"مرّات إعادة اللعب","ui.reviews":"مرّات مراجعة القفزات","ui.rules":"اقفز إلى أعلى أو أسفل أو يسارًا أو يمينًا. تغرق الجزيرة التي تغادرها. إذا رأيت سهمًا واحدًا، فاعبر في اتجاهه فقط. ومع سهمين يمكنك العبور في الاتجاهين.","ui.keys":"استخدم مفاتيح الأسهم لتحديد جزيرة، وEnter أو مسافة للقفز، وBackspace للتراجع.","ui.compare":"الجزر نفسها، لكن اتجاه سهم واحد معكوس. هل تستطيع جمع الرسائل السبع في كلّ خريطة؟","ui.reset":"تعديل هذه الخريطة يعيدك إلى البداية. بعض الخرائط ليس لها حلّ.","ui.error":"الحفظ غير متاح. يمكنك مواصلة اللعب هنا.","ui.conflict":"تغيّرت اللعبة في نافذة أخرى. أحدث خريطة هنا.","ui.memory":"تبقى لعبتك في هذا الإطار حتى تعيد تحميل الصفحة.","step.active":"اضغط على جزيرة مجاورة. اترك المنارة للنهاية!","step.win":"وصلت كلّ الرسائل! المنارة تضيء.","step.stuck":"لا يوجد مخرج! تراجع عن قفزة.","step.early":"وصلت مبكرًا! تراجع لتجمع الرسائل الباقية.","step.diagonal":"لا يمكنك القفز بشكل مائل إلى {to}.","step.notAdjacent":"{to} بعيدة جدًّا.","step.sunk":"غرقت الجزيرة {to}.","step.reverse":"يشير السهم من {to} إلى {from}.","step.here":"أنت على الجزيرة {to} بالفعل.","step.at":"الخرشنة على الجزيرة {at}.","step.direction":"يمكنك العبور من {from} إلى {to} فقط.","step.legal":"يمكنك القفز إلى {list}.","step.count":"الرسائل في الحقيبة: {bag} من أصل {total}. المتبقّي: {left}.","step.letter":"رسالة","step.water":"جزيرة غارقة","step.bird":"خرشنة صغيرة","step.available":"يمكنك القفز إلى هنا.","step.review":"عرض القفزة {step} من أصل {total}.","step.mapStuck":"لا مخرج! توقفت هذه المحاولة. يمكنك التراجع عن قفزاتك.","step.mapEarly":"وصلت إلى المنارة مبكرًا! توقفت هذه المحاولة. يمكنك التراجع عن قفزاتك."},"hi":{"site.title":"टापू से टापू पर छलाँग","site.category":"सोच और पहेलियाँ","site.type":"बोर्ड गेम","site.age":"6–8 साल · शुरुआती प्राथमिक कक्षाएँ","site.play":"एक खिलाड़ी की छलाँग वाली पहेली","site.start":"खेल शुरू करो","site.embed":"इस खेल को वेबसाइट में जोड़ो","site.copy":"कोड कॉपी करो","site.copied":"कॉपी हो गया!","site.manual":"कोड चुनकर कॉपी करो।","site.language":"भाषा","site.home":"मुखपृष्ठ","site.open":"इस फ़ाइल को ऐसे ब्राउज़र में खोलो जिसमें JavaScript चालू हो।","site.intro":"पास वाले टापू पर टैप करके तैरते निशान के ऊपर से छलाँग लगाओ।प्रकाशस्तंभ पहुँचने से पहले सारी चिट्ठियाँ इकट्ठी करो।","site.example":"दाईं ओर एक छलाँग पर प्रकाशस्तंभ है। अगर तुम अभी वहाँ गए, तो नीचे की चिट्ठियों का क्या होगा?","site.before":"दो चिट्ठियाँ तुम्हारा इंतज़ार कर रही हैं।","site.after":"नीचे एक छलाँग, थैले में एक चिट्ठी।","site.altBefore":"चार टापू चौकोर आकार में हैं। एक नन्हा समुद्री अबाबील ऊपर बाईं ओर इंतज़ार कर रहा है। प्रकाशस्तंभ ऊपर दाईं ओर है और नीचे के दोनों टापुओं पर एक-एक चिट्ठी है। थैला खाली है।","site.altAfter":"समुद्री अबाबील छलाँग लगाकर नीचे बाईं ओर के टापू पर आ गया है। उसके ऊपर पानी की लहरें डूबे हुए टापू की जगह दिखाती हैं। दो चिट्ठियों में से एक थैले में है। दूसरी नीचे दाईं ओर है और प्रकाशस्तंभ ऊपर दाईं ओर है।","ui.practice":"अभ्यास","ui.pair":"दो नक्शे","ui.custom":"नक्शा बनाओ","ui.undo":"वापस लो","ui.restart":"फिर खेलो","ui.review":"छलाँगें फिर देखो","ui.exit":"खेल में लौटो","ui.prev":"पिछला","ui.next":"अगला","ui.sound":"आवाज़","ui.help":"कैसे खेलें","ui.newPair":"दो नए नक्शे निकालो","ui.first":"पहला नक्शा","ui.second":"दूसरा नक्शा","ui.old":"पहले नक्शे की पहली छलाँग","ui.edit":"नक्शा बदलो","ui.start":"शुरुआत","ui.tower":"प्रकाशस्तंभ","ui.arrow":"एक तरफ़ का रास्ता","ui.none":"सभी रास्ते दोनों तरफ़ खुले","ui.flip":"तीर उलटो","ui.preset":"A से I वाला नक्शा आज़माओ","ui.check":"शुरू वाले टापू से रास्ता जाँचो","ui.yes":"शुरू वाले टापू से एक रास्ता है।","ui.no":"शुरू वाले टापू से कोई रास्ता नहीं है।","ui.stats":"दोनों नक्शों के नतीजे","ui.clean":"पहली कोशिश","ui.rescued":"वापस जाकर हल किया","ui.replays":"दोबारा खेले गए खेल","ui.reviews":"छलाँगें फिर देखने की गिनती","ui.rules":"ऊपर, नीचे, बाएँ या दाएँ छलाँग लगाओ। जिस टापू से निकलोगे, वह डूब जाएगा। एक तीर हो तो सिर्फ़ उसी दिशा में जा सकते हो। दो तीर हों तो दोनों दिशाओं में जा सकते हो।","ui.keys":"तीर वाली कुंजियों से टापू पर निशान ले जाओ। छलाँग के लिए Enter या Space दबाओ और पिछली छलाँग वापस लेने के लिए Backspace दबाओ।","ui.compare":"टापू वही हैं, बस एक तीर उलट गया है। क्या तुम हर नक्शे पर सातों चिट्ठियाँ इकट्ठी कर सकते हो?","ui.reset":"इस नक्शे को बदलोगे तो फिर से शुरू करना होगा। कुछ नक्शों का कोई हल नहीं होता।","ui.error":"अभी खेल सहेजा नहीं जा सकता। तुम यहाँ खेलते रह सकते हो।","ui.conflict":"दूसरी विंडो में खेल बदला है। सबसे नया नक्शा यहाँ है।","ui.memory":"पेज फिर से लोड करने तक तुम्हारा खेल इसी फ़्रेम में रहेगा।","step.active":"पास वाले टापू पर टैप करो। प्रकाशस्तंभ पर सबसे आखिर में जाओ!","step.win":"सारी चिट्ठियाँ पहुँच गईं! प्रकाशस्तंभ चमक रहा है।","step.stuck":"अब आगे जाने का रास्ता नहीं है! एक छलाँग वापस लो।","step.early":"बहुत जल्दी पहुँच गए! पिछली छलाँग वापस लो और बची हुई चिट्ठियाँ इकट्ठी करो।","step.diagonal":"तुम तिरछी छलाँग लगाकर {to} पर नहीं जा सकते।","step.notAdjacent":"{to} बहुत दूर है।","step.sunk":"टापू {to} डूब गया है।","step.reverse":"तीर {to} से {from} की ओर है।","step.here":"तुम पहले से {to} पर हो।","step.at":"समुद्री अबाबील {at} पर है।","step.direction":"तुम सिर्फ़ {from} से {to} जा सकते हो।","step.legal":"तुम छलाँग लगाकर {list} तक जा सकते हो।","step.count":"कुल चिट्ठियाँ: {total}। इकट्ठी कीं: {bag}। ढूँढ़नी बाकी: {left}।","step.letter":"चिट्ठी","step.water":"डूबा हुआ टापू","step.bird":"नन्हा समुद्री अबाबील","step.available":"तुम यहाँ छलाँग लगा सकते हो।","step.review":"तुम कुल {total} में से छलाँग {step} देख रहे हो।","step.mapStuck":"आगे कोई रास्ता नहीं! यह कोशिश यहीं रुक गई। तुम अपनी छलाँगें वापस ले सकते हो।","step.mapEarly":"तुम प्रकाशस्तंभ पर बहुत जल्दी पहुँच गए! यह कोशिश यहीं रुक गई। तुम अपनी छलाँगें वापस ले सकते हो।"},"zh":{"site.title":"跳岛棋","site.category":"思维与益智","site.type":"棋类游戏","site.age":"6–8 岁 · 小学低年级","site.play":"单人跳岛解谜","site.start":"开始玩","site.embed":"嵌入这个游戏","site.copy":"复制代码","site.copied":"已复制！","site.manual":"选中代码并复制。","site.language":"语言","site.home":"首页","site.open":"请用已开启 JavaScript 的浏览器打开此文件。","site.intro":"点相邻的岛，跳过浮标。到灯塔之前，先把信收齐。","site.example":"向右跳一步就是灯塔。要是现在就过去，下面的信会怎么样？","site.before":"有两封信等着收。","site.after":"向下跳一步，袋里多一封信。","site.altBefore":"四座岛排成一个方形。小燕鸥在左上岛等着，灯塔在右上岛，下排两座岛各有一封信。袋子是空的。","site.altAfter":"小燕鸥跳到了左下岛。上方沉下去的岛只剩水纹。两封信中已有一封装进袋里，另一封还在右下岛，灯塔位于右上岛。","ui.practice":"练习","ui.pair":"双图挑战","ui.custom":"自摆地图","ui.undo":"撤销","ui.restart":"重玩","ui.review":"逐跳回看","ui.exit":"回到游戏","ui.prev":"上一步","ui.next":"下一步","ui.sound":"声音","ui.help":"怎么玩","ui.newPair":"抽一组新地图","ui.first":"第一张地图","ui.second":"第二张地图","ui.old":"第一张图的首跳","ui.edit":"编辑地图","ui.start":"起点","ui.tower":"灯塔","ui.arrow":"单向通道","ui.none":"全部双向","ui.flip":"反转箭头","ui.preset":"试试从 A 到 I 的地图","ui.check":"从起点岛查路线","ui.yes":"从起点岛出发，有路线。","ui.no":"从起点岛出发，没有路线。","ui.stats":"双图结果","ui.clean":"首次尝试","ui.rescued":"撤销后通关","ui.replays":"重玩次数","ui.reviews":"回看次数","ui.rules":"向上、下、左或右跳。离开的岛会沉下去。单箭头只允许沿箭头方向跳，双箭头表示两个方向都能跳。","ui.keys":"用方向键把焦点移到岛上，按 Enter 或空格键跳，按退格键撤销。","ui.compare":"岛都一样，只有一个箭头反了。你能在两张地图上各收齐七封信吗？","ui.reset":"编辑后，这张地图会从头开始。有些地图没有解。","ui.error":"现在无法保存，你可以在这里继续玩。","ui.conflict":"另一个窗口改动了游戏，这里显示的是最新地图。","ui.memory":"游戏保留在这个框内，刷新后清空。","step.active":"点相邻的岛。最后再去灯塔！","step.win":"信都送到了！灯塔亮起来了。","step.stuck":"没路了！撤销一跳。","step.early":"来早了！撤销一跳，去收剩下的信。","step.diagonal":"不能斜着跳到 {to}。","step.notAdjacent":"{to} 太远了。","step.sunk":"岛 {to} 已经沉下去了。","step.reverse":"箭头从 {to} 指向 {from}。","step.here":"你已经在 {to} 岛上了。","step.at":"小燕鸥在 {at} 岛上。","step.direction":"只可以从 {from} 跳到 {to}。","step.legal":"可以跳到 {list}。","step.count":"已收集 {bag} 封，共 {total} 封。还剩 {left} 封。","step.letter":"信","step.water":"沉下去的岛","step.bird":"小燕鸥","step.available":"可以跳到这里。","step.review":"正在回看第 {step} 跳，共 {total} 跳。","step.mapStuck":"没路可走了！这趟停下了。可以撤销跳步。","step.mapEarly":"太早到灯塔了！这趟停下了。可以撤销跳步。"},"ru":{"site.title":"Прыжки по островам","site.category":"Логика и головоломки","site.type":"Настольные игры","site.age":"6–8 лет · Первые классы школы","site.play":"Головоломка с прыжками для одного игрока","site.start":"Начать игру","site.embed":"Встроить эту игру","site.copy":"Скопировать код","site.copied":"Скопировано!","site.manual":"Выдели и скопируй код.","site.language":"Язык","site.home":"Главная","site.open":"Открой этот файл в браузере, где включён JavaScript.","site.intro":"Нажми на соседний остров, чтобы перепрыгнуть через буй. Собери все письма до того, как доберёшься до маяка.","site.example":"Маяк в одном прыжке вправо. Что будет с письмами внизу, если прыгнуть туда сейчас?","site.before":"Тебя ждут два письма.","site.after":"Прыжок вниз, и одно письмо в сумке.","site.altBefore":"Четыре острова образуют квадрат. Маленькая крачка ждёт вверху слева. Маяк стоит вверху справа, а на каждом из двух нижних островов лежит письмо. Сумка пуста.","site.altAfter":"Крачка прыгнула на остров внизу слева. Круги на воде над ним отмечают затонувший остров. В сумке одно из двух писем. Другое лежит внизу справа, а маяк стоит вверху справа.","ui.practice":"Тренировка","ui.pair":"Две карты","ui.custom":"Создать карту","ui.undo":"Отменить","ui.restart":"Сыграть снова","ui.review":"Посмотреть прыжки","ui.exit":"Вернуться к игре","ui.prev":"Назад","ui.next":"Дальше","ui.sound":"Звук","ui.help":"Как играть","ui.newPair":"Вытянуть две новые карты","ui.first":"Первая карта","ui.second":"Вторая карта","ui.old":"Первый прыжок на первой карте","ui.edit":"Изменить карту","ui.start":"Старт","ui.tower":"Маяк","ui.arrow":"Переход в одну сторону","ui.none":"Все переходы в обе стороны","ui.flip":"Развернуть стрелку","ui.preset":"Попробуй карту от A до I","ui.check":"Проверить путь со стартового острова","ui.yes":"Со стартового острова есть путь.","ui.no":"Со стартового острова пути нет.","ui.stats":"Результаты двух карт","ui.clean":"С первой попытки","ui.rescued":"Решено после отмены хода","ui.replays":"Повторные игры","ui.reviews":"Просмотры прыжков","ui.rules":"Прыгай вверх, вниз, влево или вправо. Остров, с которого ты прыгнул, тонет. Одна стрелка разрешает прыгать только в её сторону. Две стрелки разрешают прыгать в обе стороны.","ui.keys":"Стрелками выдели остров. Enter или пробел — прыгнуть, Backspace — отменить прыжок.","ui.compare":"Острова те же, но одна стрелка смотрит в другую сторону. Сможешь собрать все семь писем на каждой карте?","ui.reset":"Если изменить карту, она начнётся заново. У некоторых карт нет решения.","ui.error":"Сохранить игру не получается. Можешь продолжить играть здесь.","ui.conflict":"Игра изменилась в другом окне. Новая версия карты уже здесь.","ui.memory":"Игра остаётся в этой рамке, пока ты не обновишь страницу.","step.active":"Нажми на соседний остров. Оставь маяк напоследок!","step.win":"Все письма доставлены! Маяк светит.","step.stuck":"Выхода нет! Отмени один прыжок.","step.early":"Слишком рано! Отмени прыжок и собери оставшиеся письма.","step.diagonal":"Нельзя прыгнуть по диагонали на {to}.","step.notAdjacent":"Остров {to} слишком далеко.","step.sunk":"Остров {to} затонул.","step.reverse":"Стрелка направлена от {to} к {from}.","step.here":"Ты уже на острове {to}.","step.at":"Крачка на острове {at}.","step.direction":"Можно прыгнуть только с {from} на {to}.","step.legal":"Можно прыгнуть на {list}.","step.count":"Писем собрано: {bag} из {total}. Осталось найти: {left}.","step.letter":"Письмо","step.water":"Затонувший остров","step.bird":"Маленькая крачка","step.available":"Сюда можно прыгнуть.","step.review":"Просмотр прыжка {step} из {total}.","step.mapStuck":"Выхода нет! Эта попытка закончилась. Можно отменить прыжки.","step.mapEarly":"Ты слишком рано у маяка! Эта попытка закончилась. Можно отменить прыжки."},"he":{"site.title":"קפיצות בין האיים","site.category":"חשיבה וחידות","site.type":"משחקי לוח","site.age":"גילאי 6–8 · כיתות יסודי ראשונות","site.play":"חידת קפיצות לשחקן אחד","site.start":"מתחילים לשחק","site.embed":"להטמיע את המשחק","site.copy":"להעתיק את הקוד","site.copied":"הקוד הועתק!","site.manual":"סמנו את הקוד והעתיקו אותו.","site.language":"שפה","site.home":"דף הבית","site.open":"פתחו את הקובץ בדפדפן שבו JavaScript מופעל.","site.intro":"הקישו על אי סמוך כדי לקפוץ מעל מצוף. אספו את כל המכתבים לפני שתגיעו למגדלור.","site.example":"המגדלור נמצא קפיצה אחת ימינה. מה יקרה למכתבים למטה אם תקפצו אליו עכשיו?","site.before":"שני מכתבים מחכים לכם.","site.after":"קפיצה אחת למטה, מכתב אחד בתיק.","site.altBefore":"ארבעה איים מסודרים בריבוע. שחפית קטנה מחכה למעלה משמאל. המגדלור למעלה מימין, ועל כל אחד משני האיים למטה יש מכתב. התיק ריק.","site.altAfter":"השחפית קפצה לאי שלמטה משמאל. אדוות מעליו מסמנות את האי ששקע. בתיק יש מכתב אחד מתוך שניים. המכתב השני נמצא למטה מימין, והמגדלור למעלה מימין.","ui.practice":"אימון","ui.pair":"שתי מפות","ui.custom":"ליצור מפה","ui.undo":"לבטל מהלך","ui.restart":"לשחק שוב","ui.review":"לצפות בקפיצות","ui.exit":"לחזור למשחק","ui.prev":"הקודם","ui.next":"הבא","ui.sound":"צליל","ui.help":"איך משחקים","ui.newPair":"להגריל שתי מפות חדשות","ui.first":"מפה ראשונה","ui.second":"מפה שנייה","ui.old":"הקפיצה הראשונה במפה הראשונה","ui.edit":"לערוך את המפה","ui.start":"התחלה","ui.tower":"מגדלור","ui.arrow":"מעבר בכיוון אחד","ui.none":"כל המעברים בשני הכיוונים","ui.flip":"להפוך את כיוון החץ","ui.preset":"נסו את המפה מ־A ל־I","ui.check":"לבדוק מסלול מאי ההתחלה","ui.yes":"יש מסלול מאי ההתחלה.","ui.no":"אין מסלול מאי ההתחלה.","ui.stats":"תוצאות שתי המפות","ui.clean":"בניסיון הראשון","ui.rescued":"נפתר אחרי ביטול מהלך","ui.replays":"משחקים חוזרים","ui.reviews":"צפיות חוזרות בקפיצות","ui.rules":"קפצו למעלה, למטה, שמאלה או ימינה. האי שעזבתם שוקע. חץ אחד מאפשר לעבור רק בכיוון שלו. שני חצים מאפשרים לעבור בשני הכיוונים.","ui.keys":"השתמשו במקשי החצים כדי לסמן אי, ב־Enter או ברווח כדי לקפוץ וב־Backspace כדי לבטל.","ui.compare":"אותם איים, וחץ אחד הפוך. תוכלו לאסוף את כל שבעת המכתבים בכל מפה?","ui.reset":"עריכה תחזיר את המפה הזאת להתחלה. לחלק מהמפות אין פתרון.","ui.error":"אי אפשר לשמור כרגע. אפשר להמשיך לשחק כאן.","ui.conflict":"המשחק השתנה בחלון אחר. המפה העדכנית כבר כאן.","ui.memory":"המשחק נשאר במסגרת הזו עד לרענון הדף.","step.active":"הקישו על אי סמוך. השאירו את המגדלור לסוף!","step.win":"כל המכתבים הגיעו! המגדלור מאיר.","step.stuck":"אין דרך לצאת! בטלו קפיצה אחת.","step.early":"הגעתם מוקדם מדי! בטלו קפיצה כדי לאסוף את המכתבים שנשארו.","step.diagonal":"אי אפשר לקפוץ באלכסון אל {to}.","step.notAdjacent":"האי {to} רחוק מדי.","step.sunk":"האי {to} שקע.","step.reverse":"החץ מצביע מ־{to} אל {from}.","step.here":"אתם כבר על האי {to}.","step.at":"השחפית על האי {at}.","step.direction":"אפשר לעבור רק מ־{from} אל {to}.","step.legal":"אפשר לקפוץ אל {list}.","step.count":"מכתבים שנאספו: {bag} מתוך {total}. נשאר למצוא: {left}.","step.letter":"מכתב","step.water":"אי ששקע","step.bird":"שחפית קטנה","step.available":"אפשר לקפוץ לכאן.","step.review":"צופים בקפיצה {step} מתוך {total}.","step.mapStuck":"אין מוצא! הניסיון הזה נעצר. אפשר לבטל את הקפיצות.","step.mapEarly":"הגעתם למגדלור מוקדם מדי! הניסיון הזה נעצר. אפשר לבטל את הקפיצות."}},pairs=[["A","C","BE"],["A","E","BC"],["A","E","CF"],["A","E","DG"],["A","E","FI"],["A","E","GH"],["A","E","HI"],["A","G","DE"],["C","A","BE"],["C","E","AB"],["C","E","AD"],["C","E","DG"],["C","E","FI"],["C","E","GH"],["C","E","HI"],["C","I","EF"],["E","A","BC"],["E","A","CF"],["E","A","DG"],["E","A","FI"],["E","A","GH"],["E","A","HI"],["E","C","AB"],["E","C","AD"],["E","C","DG"],["E","C","FI"],["E","C","GH"],["E","C","HI"],["E","G","AB"],["E","G","AD"],["E","G","BC"],["E","G","CF"],["E","G","FI"],["E","G","HI"],["E","I","AB"],["E","I","AD"],["E","I","BC"],["E","I","CF"],["E","I","DG"],["E","I","GH"],["G","A","DE"],["G","E","AB"],["G","E","AD"],["G","E","BC"],["G","E","CF"],["G","E","FI"],["G","E","HI"],["G","I","EH"],["I","C","EF"],["I","E","AB"],["I","E","AD"],["I","E","BC"],["I","E","CF"],["I","E","DG"],["I","E","GH"],["I","G","EH"]]
@@ -316,7 +466,9 @@ const Art=(()=>{
    }
    return badge(picture,'0 0 108 42')
  }
- return {tile,buoy,bag,inspect,reverseSign,result}
+ const ghost='<span class="ghost" aria-hidden="true">'+svg(land)+'</span>'
+ const pickup='<span class="pickup" aria-hidden="true">'+svg(letter)+'</span>'
+ return {tile,buoy,bag,inspect,reverseSign,result,pickup,ghost}
 })()
 
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
@@ -481,7 +633,7 @@ function board(b,f,stamp,from){
    btn.innerHTML=Art.tile(c,b,f,stamp===c)
  }
  for(const a of all('.buoy'))a.remove()
- const center=x=>'calc('+x+' * (var(--tile) + 24px) - 12px)'
+ const center=x=>'calc('+x+' * var(--pitch) - var(--gap)/2)'
  for(const edge of Rules.edges(n).filter(e=>e[0]<e[1])){
    const [i,j]=[...edge].map(c=>letters.indexOf(c))
    const deco=document.createElement('div'),rev=Rules.reverse(edge)===b.arrow
@@ -493,9 +645,17 @@ function board(b,f,stamp,from){
  }
  if(from){
    const a=$('#tile'+from),z=$('#tile'+f.at)
-   z.style.setProperty('--x',(a.offsetLeft-z.offsetLeft)+'px')
-   z.style.setProperty('--y',(a.offsetTop-z.offsetTop)+'px')
+   // SVG motion is expressed in its 100-unit viewBox, not screen pixels.
+   const src=a.getBoundingClientRect(),dst=z.getBoundingClientRect()
+   z.style.setProperty('--x',100*(src.x-dst.x)/dst.width+'px')
+   z.style.setProperty('--y',100*(src.y-dst.y)/dst.height+'px')
+   a.insertAdjacentHTML('beforeend',Art.ghost)
    z.classList.add('hop')
+   a.classList.add('sinking')
+   if(f.at!==b.tower){
+     z.insertAdjacentHTML('beforeend',Art.pickup)
+     z.classList.add('collected')
+   }else z.classList.add(f.status==='win'?'lit':'arrival')
  }
 }
 const button=k=>$('[data-k="'+k+'"]')
@@ -545,12 +705,19 @@ function render(from){
  for(const k of ['sound','help'])button(k).setAttribute('aria-label',t('ui.'+k))
  button('sound').textContent=state.sound?'🔊':'🔇'
  button('sound').setAttribute('aria-pressed',state.sound)
- button('help').setAttribute('aria-expanded',!$('#help').hidden)
- for(const btn of all('nav button,#pair button')){
+ $('#mode').value=state.mode
+ $('#mode').setAttribute('aria-label',t('ui.'+state.mode))
+ $('main').dataset.mode=state.mode
+ button('results').setAttribute('aria-label',t('ui.stats'))
+ for(const btn of all('[data-k=close]'))btn.setAttribute('aria-label',t('ui.exit'))
+ for(const btn of all('nav button,#pair [data-k=side]')){
    btn.setAttribute('aria-pressed',btn.dataset.v===String(state[btn.dataset.k]))
  }
  $('#pair').hidden=!pair
- $('#results').hidden=!pair||watch
+ for(const [id,hide] of [['editor',state.mode!=='custom'||watch],['results',!pair||watch]]){
+   const dlg=$('#'+id)
+   if(hide&&dlg.open)dlg.close()
+ }
  $('#custom').hidden=state.mode!=='custom'||watch
  for(const k of ['start','tower','arrow'])$('#'+k).value=state.custom[k]
  $('#arrow').options[0].textContent=t('ui.none')
@@ -572,6 +739,8 @@ function render(from){
  board(b,f,stamp,from)
  const total=number(b.size**2-2),bag=number(f.bag)
  $('#bag').innerHTML=Art.bag+bag+' / '+total
+ $('#mail').innerHTML=Array.from({length:b.size**2-2},(_,i)=>'<i class="'+(i<f.bag?'filled':'')+'"></i>').join('')
+ $('#bag').classList.toggle('pulse',!!from&&f.at!==b.tower)
  $('#flow').textContent=[...b.arrow].join(' → ')
  $('#mark').textContent=stamp?t('ui.old')+' · '+stamp:''
  const prefix=({win:'☀ ',stuck:'⊠ ',early:'↶ '})[f.status]||''
@@ -583,7 +752,8 @@ function render(from){
  $('#live').textContent=[msg,t('step.at',{at:f.at}),t('step.count',{total,bag,left:number(f.remaining.length)}),
    b.arrow&&t('step.direction',{from:b.arrow[0],to:b.arrow[1]}),
    f.legal&&t('step.legal',{list:[...f.legal].join(', ')})].filter(Boolean).join(' ')
- $('#notice').textContent=notice?t('ui.'+notice):''
+ $('#notice').textContent=notice&&!embedded?t('ui.'+notice):''
+ $('#storage').textContent=embedded?t('ui.memory'):''
 }
 function play(status){
  if(!state.sound)return
@@ -615,11 +785,16 @@ function paintEditor(paint){
  document.addEventListener('click',finish)
 }
 function run(k,v,pointer=false){
- if(!state||review!==null&&!['mode','side','sound','help','prev','next','exit'].includes(k))return
+ if(!state||review!==null&&!['mode','side','sound','help','prev','next','exit','close'].includes(k))return
  cancel()
  const b=Rules.current(state)
  const settle=pointer&&state.mode==='custom'
- if(k==='help')$('#help').hidden=!$('#help').hidden
+ if(['editor','results','help'].includes(k)){
+   if(k==='editor'&&state.mode!=='custom'||k==='results'&&state.mode!=='pair')return
+   $('#'+k).showModal()
+   return
+ }
+ else if(k==='close'){ $('dialog[open]')?.close();return }
  else if(k==='check'){
    if(!canCheck(b))return
    // The editor checks the whole map. Never solve from the current position.
@@ -641,6 +816,7 @@ function run(k,v,pointer=false){
    if(reason==='skip')return
    if(reason){bad={reason,to:v};render();return}
    if(notice==='conflict')notice=''
+   if(k==='newPair'||k==='preset')$('dialog[open]')?.close()
    const old=state
    state=next
    save(old)
@@ -658,6 +834,13 @@ function run(k,v,pointer=false){
 let press,held,epoch=0
 const contacts=new Set()
 function cancel(){press=held=null;epoch++}
+// Rotation invalidates coordinates, never the position or its history.
+addEventListener('resize',()=>{
+ cancel()
+ for(const tile of all('.hop,.sinking'))tile.classList.remove('hop','sinking','lit','arrival','collected')
+})
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('paused',document.hidden))
+for(const dlg of all('dialog'))dlg.addEventListener('close',cancel)
 // On a fast host scroll the compositor may deliver the tap to a sibling
 // that has already left the viewport. Never forward or synthesize a tap.
 function release(btn){
@@ -716,7 +899,7 @@ document.addEventListener('click',e=>{
  if(e.detail===0&&!e.pointerType)activate(btn)
 })
 document.addEventListener('keydown',e=>{
- if(!state||e.target.matches('select')||e.ctrlKey||e.altKey||e.metaKey)return
+ if(!state||e.target.matches('select')||($('dialog[open]')&&e.key==='Backspace')||e.ctrlKey||e.altKey||e.metaKey)return
  const btn=control(e.target),b=Rules.current(state),n=b.size
  const offsets={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n}
  if(btn?.dataset.k==='move'&&Object.hasOwn(offsets,e.key)){
