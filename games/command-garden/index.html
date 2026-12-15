@@ -1,0 +1,1378 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Command Garden</title><style>*{box-sizing:border-box}
+:root{color:#194e4a;font:650 16px/1.35 ui-rounded,"Avenir Next",system-ui,sans-serif;background:#eff7df}
+body{margin:0;min-height:100vh;background:radial-gradient(#a4cf912e 1.5px,transparent 2px) 0 0/19px 19px,linear-gradient(#fffce9,#d5edc6);overflow-wrap:anywhere}
+#app{max-width:1220px;margin:auto;padding:0 12px 18px}
+button,a,select{font:inherit;font-size:14px;color:inherit;min-width:44px;min-height:44px;max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;border-radius:14px;touch-action:manipulation;cursor:pointer;transition:background .14s;user-select:none;-webkit-user-select:none}
+button,select,.link{padding:4px 10px;background:#fffdf2;border:2px solid #acc9aa;box-shadow:0 3px #92b392}
+button:enabled:hover,a:hover{background:#fff0ae}
+button:enabled:active{transform:translateY(2px);box-shadow:none}
+:focus-visible{outline:4px solid #642dc5;outline-offset:1px;z-index:10}
+button:disabled{cursor:default}
+:is(#clear,#undo,#step,#run,#back,#forward):disabled,.palette :disabled{opacity:.55}
+button[aria-pressed=true],.buttons .go,.go{background:#146556;color:white;border-color:#115447;box-shadow:0 3px #0a4138}
+button[aria-pressed=true]:hover,.go:hover{background:#267361}
+svg{width:30px;display:block;flex:none;pointer-events:none}
+.action-art{width:34px;height:34px}
+.action-art+span{min-width:0;overflow-wrap:anywhere;pointer-events:none}
+h1,header,nav,.buttons,footer,.demo,.cond,.readout,.program,.palette{display:flex;align-items:center;justify-content:center;gap:6px}
+header,nav,.buttons,footer{flex-wrap:wrap}
+header{min-height:70px;gap:9px;padding:7px 0}
+h1{margin:0 auto 0 0;font-size:clamp(18px,3vw,31px);letter-spacing:-.025em}
+h1 svg{width:46px;transform:rotate(-9deg)}
+header select{max-width:125px}
+nav{padding:5px 0 16px;gap:8px}
+nav button{flex:1 1 auto}
+.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr);gap:15px;align-items:stretch}
+.world{position:relative;isolation:isolate;display:grid;align-items:center;border-radius:34px;overflow:hidden;background:linear-gradient(#8de1ec,#fff8cc 48%,#86cb74);box-shadow:0 5px #659862}
+.scenery{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.beds{padding:48px 9% 23px;display:grid;gap:15px;min-width:0}
+.bed{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:linear-gradient(transparent 25%,#ffedc1 25% 28%,#bf7d48 28% 32%,#fff7c987 32% 79%,#ffc770 79% 84%,#b8733c 84% 90%,#76432b 90% 94%,transparent 94%);border-radius:18px}
+.tile{position:relative;display:grid;align-items:center;justify-items:center;grid-template-rows:clamp(35px,5vw,54px) clamp(58px,7vw,86px) 26px;min-width:0;border:0;border-radius:15px;padding:0;gap:0;background:none;box-shadow:none;isolation:isolate}
+button.tile{background:#fff6c266;box-shadow:inset 0 0 0 2px #fff9dc}
+.tile.here{background:#fff494ab;box-shadow:inset 0 0 0 3px #fff8c1}
+.tile.error{box-shadow:inset 0 0 0 3px #bb3f30}
+.tile.puddle:after{content:"";position:absolute;bottom:19px;left:2%;width:96%;height:14%;background:#61d7ff;border:1px solid #187694;border-radius:100%;z-index:-1}
+.rail svg{width:clamp(34px,4.5vw,53px);filter:drop-shadow(0 3px 0 #5d3a3e33);animation:drive .32s ease-out}
+.plot{width:98%;max-width:69px;position:relative;align-self:end}
+.plot svg{width:100%}
+.flag,.water{position:absolute;top:21%;right:-3%;filter:drop-shadow(0 1px white)}
+.flag{left:-2%;right:auto;top:20%}
+.flag svg,.water svg{width:clamp(20px,2.7vw,30px)}
+.splash{animation:splash .4s ease-out}
+.num,.tile strong{background:#fff2cf;color:#6a3d25;min-width:23px;text-align:center;font-size:14px;font-weight:850;border-radius:50%;box-shadow:0 2px #693920}
+.tile strong{position:absolute;top:2px;background:#ffe071}
+.tile[aria-pressed=true]{background:#ffdf75;box-shadow:inset 0 0 0 3px #c27922}
+.scan{position:absolute;inset:-3% 0 48%;outline:3px solid #6b329e;border-radius:10px;animation:scan .35s ease-out}
+.scan.pot{inset:48% 0 0}
+.scan:before{content:"";position:absolute;top:-7px;left:34%;border-inline:7px solid transparent;border-top:8px solid #6b329e}
+.readout{background:#184f44;color:white;width:fit-content;max-width:100%;margin:5px auto 0;padding:2px 12px;min-height:25px;border-radius:18px;font-size:14px}
+.readout svg{width:20px}.bad{background:#932e25}
+.work,aside,article{background:#fffcf0;border:2px solid #d8c796;border-radius:26px;box-shadow:0 5px #c6ae74;padding:15px;min-width:0}
+.work{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.guide{text-align:center;display:grid;place-items:center;gap:5px;font-size:16px}
+.demo{color:#185349;gap:12px}
+.demo svg{width:26px;animation:tap 4s infinite}
+.demo svg:nth-child(2){animation-delay:.7s}.demo svg:nth-child(3){animation-delay:1.4s}.demo svg:last-child{animation-delay:2.2s}
+.desk{display:grid;gap:10px}
+.palette,.program{width:100%;gap:4px}
+.palette{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));max-width:410px;margin:auto}
+.palette button,.slot,.buttons button{padding:3px}
+.palette button,.slot,.rope{touch-action:none}
+.palette button{height:52px;background:#e4f2cc}
+.palette button:first-child,.palette button:nth-child(2){background:#d9f3f9}
+.palette button[aria-pressed=true],.slot[aria-pressed=true],.rope[aria-pressed=true],.slot.over{background:#ffe39e;box-shadow:0 0 0 3px #ca6c2a;color:#62381d}
+.cond{gap:0;width:100%}.cond svg{width:56%;max-width:38px}.cond svg:last-child{width:32%;max-width:26px}.cond b{font-size:12px}
+.cmd svg{width:34px;max-width:100%}.cmd .cond svg{width:60%}.cmd .cond svg:last-child{width:32%}
+.program{display:grid;grid-template-columns:repeat(4,1fr);background:#295952;border-radius:19px;padding:10px 7px;gap:4px}
+.slot{height:54px;border:2px dashed #9ed5bd;background:#194c44;color:#d8ecda;font-size:20px;box-shadow:none}
+.filled{background:#fff9e6;color:#194c44;border:2px solid #fff6ce;box-shadow:0 3px #bfb189}
+.wide{grid-column:span 2}
+.bound{border-radius:0;outline:4px solid #f9b33f;box-shadow:none}
+.left{border-radius:12px 0 0 12px}.right{border-radius:0 12px 12px 0}.left.right{border-radius:12px}
+.slot.now{background:#ffe077;box-shadow:inset 0 0 0 3px #994e15}
+.tie{display:grid;justify-items:center;color:#fff8d0;font-size:12px}.tie svg{background:#ffd78a;border-radius:50%;width:27px}
+.tie div{display:flex;gap:2px}.tie i{font-style:normal;border:1px solid #ecc371;border-radius:50%;width:14px;text-align:center}
+.tie .live{background:#ffe284;color:#633819;transform:scale(1.3)}
+.buttons:empty{display:none}.buttons button{min-width:46px}.buttons .rope{background:#ffdb97;border-color:#d29b4c}
+.result{width:100%;display:grid;gap:4px;text-align:center;font-size:15px}
+.result small{margin:0 0 3px;font-size:14px}
+.grade{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:6px;text-align:start;padding:4px 8px;border-radius:12px}
+.grade svg{width:23px}.grade bdi{background:#fff;padding:2px 7px;border-radius:12px;font-weight:850}
+.grade.hit{background:#d7f0cb}.grade.extra{background:#ffe2c3;color:#7c3820}.grade.missed{background:#d8effa;color:#12486e}
+.controls button,.extra #next{padding:6px 12px}
+.controls .go{min-width:36%;font-size:17px}
+.controls{margin-top:2px}
+footer{margin-top:20px;gap:10px}
+footer a{padding:4px 10px;text-decoration:underline}
+#brand{background:#184e48;color:white;font-weight:900;direction:ltr}
+small{display:block;text-align:center;margin-top:10px}
+aside{margin-bottom:15px}aside p{display:flex;align-items:center;gap:8px;margin:6px 0}
+#spoken{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@keyframes tap{0%,18%,100%{transform:none}8%{transform:translateY(-4px) scale(1.25);filter:drop-shadow(0 3px #ffba47)}}
+@keyframes splash{0%{transform:translateY(-14px) scale(.5)}60%{transform:scale(1.25)}}
+@keyframes drive{from{transform:translateX(-35%) rotate(-10deg)}}
+@keyframes scan{from{transform:translateY(-12px)}}
+.low *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:850px){
+ #app{max-width:620px}
+ .layout{grid-template-columns:100%;gap:13px}
+ .beds{padding:26px 6% 10px;gap:6px}
+ .work{padding:11px;gap:8px}
+ .readout{margin-top:2px;font-size:13px;min-height:22px}
+ .world{border-radius:20px}
+ .guide{font-size:14px}
+ .desk{gap:8px}
+ nav{padding:2px 0 10px;gap:6px}
+ header{min-height:58px}
+}
+@media(max-width:460px){
+ .world,.work{margin-inline:-12px}
+ .beds{padding:20px 12px 8px}
+ .work{padding:9px 10px}
+ header{gap:4px}header select{max-width:99px;padding:3px;font-size:12px}header h1{flex:1}header h1 svg{width:32px}
+ nav button{padding:3px 6px;font-size:13px}
+ .buttons{gap:4px}
+ .slot{height:48px}
+ .palette button{height:46px}
+ .tile{grid-template-rows:34px 56px 22px}
+ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav button{height:100%}
+ .plot{max-width:50px}
+ .tie div{gap:1px}
+ .cond b{font-size:10px}
+ .controls button{padding:5px 7px}
+}
+article{max-width:860px;margin:16px auto;text-align:center}article .go{padding:10px 24px;font-size:18px}article svg{display:inline-block;vertical-align:middle}
+figure{margin:22px 0}figure img{width:100%;border-radius:15px}figcaption{font-size:17px}textarea{width:100%;min-height:110px;direction:ltr}
+.stopped-result{font-weight:750;color:#553510;background:#ffedbc;border:1px solid #e1b353;border-radius:10px;padding:.35em}
+/* A short landscape viewport fits five rows of large targets. Keep the
+   two beds together and let the tray share rows with the transport. */
+@media (min-width:540px) and (max-height:480px) and (orientation:landscape){
+ #app[data-mode]{--unit:clamp(46px,19.7dvh,74px);max-width:940px;display:grid;padding:0;grid-template-columns:1fr 1fr;grid-template-rows:var(--unit) auto;align-content:start}
+ [data-mode] :is(header,footer,.layout,.work,.desk){display:contents}
+ [data-mode] :is(header h1,#details,#sound,#low,#notice,.demo){display:none}
+ [data-mode] nav{grid-area:1/1;gap:1px;padding:0 2px;flex-wrap:nowrap}
+ [data-mode] nav button{min-width:44px;height:44px;font-size:11px;line-height:1.12;padding:1px;box-shadow:none}
+ [data-mode] :is(#language,#help,#new,#brand){grid-area:1/2;align-self:center;justify-self:start;font-size:11px;line-height:1.05;padding:2px;box-shadow:none}
+ #language{width:24%}#help{margin-inline-start:24%;width:17%}#brand{margin-inline-start:41%;width:31%}#new{margin-inline-start:72%;width:28%;gap:0}
+ #new .action-art{width:26px}
+ #app[data-mode]{grid-template-rows:repeat(5,var(--unit))}
+ .world{grid-area:2/1/5/2;border-radius:12px;box-shadow:none;margin:1px}
+ .beds{padding:0 1px;gap:2px}
+ .bed{gap:0;background:linear-gradient(transparent 50%,#fff7c9 50% 92%,#b8733c 92%);border-radius:7px}
+ .tile{grid-template-rows:1fr;height:calc(var(--unit) * 1.5 - 23px);min-height:44px;background:none}
+ .plot,.rail{grid-area:1/1}.plot{width:min(72%,calc(var(--unit) - 14px));justify-self:end}
+ .rail{z-index:2;justify-self:start;align-self:start}.rail svg{width:22px}
+ .flag,.water{left:0;top:auto;bottom:1px;right:auto}.flag svg,.water svg{width:16px}
+ .num,.tile strong{position:absolute;top:0;right:0;font-size:10px;min-width:12px}
+ .tile strong{left:1px;right:auto;top:3px}
+ .readout{font-size:11px;min-height:17px;line-height:1.1;gap:2px;padding:1px 5px;margin:1px auto 0;text-align:center}
+ .readout svg{width:15px}
+ .guide{grid-area:5/1;font-size:11px;line-height:1.12;display:flex;justify-content:center;align-items:center;padding:0 4px;gap:2px}
+ .palette,.program,.desk>.buttons,.controls,.extra{align-self:center;gap:1px;padding:0;flex-wrap:nowrap;justify-content:center}
+ .palette{grid-area:2/2}.program{grid-area:3/2;grid-template-columns:repeat(4,1fr);border-radius:8px}
+ .program:has(.tie){grid-template-columns:repeat(3,1fr) 25%}
+ .tie{gap:1px}.tie svg{width:20px}.tie i{width:12px;height:12px;font-size:10px}
+ .desk>.buttons{grid-area:4/2}
+ .desk>.counts{grid-area:5/2;justify-self:start;width:50%}
+ .controls{grid-area:5/2}
+ .work:has(.counts) .controls{justify-self:end;width:50%}
+ .desk button,.controls button,.extra button,.buttons .rope,.buttons .go,.extra #next{box-shadow:none;height:44px;min-width:44px;padding:1px;border-radius:9px}
+ .controls button,.controls .go{font-size:0;gap:0}
+ .controls button svg{width:25px}
+ .slot.bound{outline-width:2px}
+ .extra{grid-area:5/1}
+ .extra:not(:empty)~.desk,.extra>.buttons{gap:1px}
+ .work:has(.extra:not(:empty)) .guide{display:none}
+ .prediction .palette,.prediction .desk>.buttons{display:none}
+ .prediction .program{grid-area:2/2}
+ .prediction .guide{display:flex!important}
+ .prediction .extra{grid-area:3/2/5/3;flex-wrap:wrap;align-content:center}
+ .prediction .extra button{font-size:11px}
+ .prediction:has(.result) .program{display:none}
+ .prediction:has(.result) .extra{grid-area:2/2/5/3}
+ .result,.result small{font-size:11px;line-height:1.1;gap:1px;margin:0}
+ .grade{grid-template-columns:17px 1fr auto;padding:0 4px}.grade svg{width:14px}.grade bdi{padding:0 3px}
+ .stopped-result{padding:2px}
+ [data-mode] aside{grid-area:2/1/6/3;z-index:12;overflow:auto;margin:0}
+ [data-mode]:has(aside) :is(#sound,#low,#details){display:flex;grid-row:6}
+ [data-mode] #notice:not(:empty){display:block;grid-column:1/3;margin:0;font-size:11px}
+}
+button#brand{direction:ltr;border:0;padding:4px 10px;text-decoration:underline;box-shadow:none}
+.proposed{outline:3px dashed #b14e16;outline-offset:-3px}
+#preview{position:fixed;inset-inline:0;margin:auto;z-index:25;width:min(806px,calc(100% - 8px));padding:8px 10px;border:2px solid #236556;border-radius:17px;background:#fffbe8;color:#164e40;box-shadow:0 4px 0 #206456,0 6px 16px #163c4160;font-size:14px;line-height:1.18;text-align:center;overflow:auto;overscroll-behavior:contain}
+#preview strong{font-size:15px}
+#preview strong,.change{display:block;max-width:406px;margin-inline:auto}
+.change{margin-block:4px;font-size:13px}
+.diff,.decide{display:flex;justify-content:center;gap:5px;align-items:center}
+.diff svg{width:23px}
+/* Keep the brand projection inside the inert part of the sheet.
+   Lanes are physical, independent of the language's reading direction. */
+.decide{margin-top:5px;display:grid;direction:ltr;align-items:stretch;grid-template-columns:128px 148px 1fr 100px;gap:14px}
+.decide button{grid-row:1;padding:3px;font-size:13px}
+.decide svg{width:21px}
+[dir=rtl] .decide button{direction:rtl}
+#preview span{pointer-events:none;min-width:0}
+#cancelEdit{grid-column:4}
+#openPage{grid-column:1}
+#applyEdit{grid-column:2}
+@media(max-width:850px){
+ button#brand{width:112px;margin-inline:calc(50% - 56px);padding:2px;font-size:13px}
+ #preview{width:min(600px,100%);padding-inline:0}
+ #preview strong,.change{padding-inline:8px}
+ .decide{grid-template-columns:min(21%,calc(25% - 35px)) min(24%,calc(25% - 35px)) 1fr min(22%,calc(25% - 26px));gap:4px}
+ #cancelEdit{grid-column:1}
+ #openPage{grid-column:4}
+ .decide button{font-size:12px;line-height:1.16;padding:2px 0;gap:2px}
+}
+@media(max-width:520px){
+ .decide svg{display:none}
+ .decide button{font-size:11px}
+}
+@media (orientation:landscape) and (max-height:480px) and (min-width:540px){
+ [data-mode] #brand{font-size:10px;padding:1px;text-align:center}
+ .prediction:not(:has(.result)) .controls #confirm{width:95%;font-size:14px;gap:5px}
+ .prediction:not(:has(.result)) .controls:has(#confirm){align-self:center;grid-row:3/5}
+ .prediction .controls #reload{font-size:12px}
+ [data-mode] button#brand{margin-inline:41% 0;width:31%}
+ #preview{width:min(48%,410px);margin-left:2px;font-size:12px;padding:6px}
+ #preview strong,.change{padding:0}
+ .decide{grid-template-columns:27% 38% 29%;justify-content:space-between;gap:0}
+ #cancelEdit{grid-column:1}
+ #openPage{grid-column:3}
+ .decide svg{display:none}
+ .decide button{font-size:12px;padding:1px}
+}
+@media (orientation:landscape) and (min-width:540px) and (max-height:480px){
+ .work:has(#return) .counts{display:none}
+ .work:has(#return) .controls{justify-self:center;width:100%}
+}
+@media (orientation:landscape) and (min-width:540px) and (max-height:480px){
+ .prediction .work:has(.controls) .controls{width:100%;justify-self:center}
+}
+</style></head><body><main id="app"></main><div id="spoken" role="status" aria-live="polite" aria-atomic="true"></div><script>
+'use strict'
+const page='index', words={"en":{"garden.title":"Command Garden","garden.details":"Game details","garden.coding":"Coding","garden.home":"Home","garden.age":"Ages 6–8 · One player · Build your own garden","garden.lead":"Loop the actions you want to repeat.","garden.leadB":"Run the same commands on both rows of plants.","garden.play":"Play","garden.copy":"Copy embed code","garden.copied":"Copied!","garden.lesson":"Round leaves","garden.before":"Ready to water the round leaves","garden.after":"Both carts are home","garden.altA":"Two carts wait at pot 1. Empty drops mark the round leaves at pots 1 and 3 above and 1 and 2 below. Each cart will check a plant and move forward, four times.","garden.altB":"Both carts have reached house 5. Filled drops mark pots 1 and 3 above and 1 and 2 below. The same loop watered different places.","garden.why":"In the top row, all the round leaves grow in dotted pots. Look below. Would watering dotted pots still work?","garden.practice":"Practice","garden.guess":"Guess the drops","garden.pair":"Two rows","garden.free":"Build","garden.example":"Round leaf example","garden.new":"New garden","garden.next":"Next","garden.again":"Try again","garden.start":"Start","garden.end":"Finish","garden.lang":"Language","garden.low":"Less motion","garden.sound":"Sound","garden.temporary":"Temporary garden. Reloading clears it.","garden.stale":"A newer garden is saved in another tab. Reload to open it. Changes here are temporary.","garden.help":"How to play","garden.move":"Move one space forward.","garden.water":"Water this plant.","garden.round":"If the leaves are round, water this plant.","garden.sharp":"If the leaves are pointed, water this plant.","garden.dots":"If the pot has dots, water this plant.","garden.stripes":"If the pot has stripes, water this plant.","garden.leafR":"Round leaves","garden.leafT":"Pointed leaves","garden.potD":"Dotted pot","garden.potP":"Striped pot","garden.cart":"Dew cart","garden.dry":"Needs water","garden.wet":"Watered","garden.upper":"Top row","garden.lower":"Bottom row","garden.skip":"Skipped","garden.ok":"Made it!","garden.missing":"Still dry","garden.finish":"Did not reach the finish","garden.outside":"Past the finish","garden.emptyCheck":"No plant to check","garden.emptyWater":"No plant to water","garden.run":"Run","garden.step":"One step","garden.stop":"Stop","garden.review":"Look back","garden.undo":"Undo","garden.clear":"Clear","garden.erase":"Remove a block","garden.slot":"Empty space","garden.code":"Your commands","garden.loop":"Loop","garden.untie":"Untie","garden.times":"Repeat {n} times","garden.cost":"Four spaces only. A loop needs one. A check and its drop stay together and need two.","garden.pick":"Pick a command, then tap a space or a block to put it there.","garden.choose":"Tap the first and last blocks to loop. Tap the same block twice to loop just one.","garden.last":"Now tap the last block.","garden.tip":"Tap the loop, then the drop and the arrow. Repeat twice and press play.","garden.tipB":"Only the first plant needs water now. Run the same loop and watch.","garden.tipC":"Can you replace the drop with a check for round leaves?","garden.goal":"Fill each empty drop once and finish at the flag.","garden.rules":"The cart checks the current plant every time. It cannot see the empty drops.","garden.predict":"Which plants will get water in the bottom row? Tap them, then check your guess.","garden.confirm":"Check my guess","garden.yours":"Your guess","garden.actual":"Watered pots","garden.shift":"Move the start back","garden.shiftTip":"Run the same commands from the empty space.","garden.fix":"Change the order and try again.","garden.build":"Choose a tool, then tap a pot. Some gardens may have no solution.","garden.swap":"Swap two pots","garden.changeLeaf":"Change the leaves","garden.changePot":"Change the pattern","garden.changeDrop":"Add or remove an empty drop","garden.size":"Garden size","garden.changeStart":"Change the starting space","garden.first":"First run","garden.rerun":"Run again","garden.exit":"Exit","garden.knot":"Loop turn","garden.none":"None","garden.pause":"Pause","garden.wrong":"This plant did not need water.","garden.hit":"Guessed right","garden.extra":"Extra guesses","garden.missed":"Missed guesses","garden.exact":"Your guess matches!","garden.differs":"Your guess was different.","garden.twice":"This plant has already been watered.","garden.arrived":"Reached the flag.","garden.guessAgain":"Guess again","garden.syncGuess":"Reload to sync your garden before checking a guess.","garden.reload":"Reload","garden.stopping":"Paused here. Checking whether this run can stop.","garden.settled":"This run already finished. Your first guess was saved.","garden.stopUnknown":"We couldn’t confirm the stop. Reload to check your garden.","garden.stopped":"This run has stopped.","garden.applyEdit":"Make this change","garden.cancelEdit":"Cancel","garden.previewSlot":"Block {n}","garden.previewPot":"Pot {n}","garden.previewBrand":"Open this game’s page on EduGameHQ in a new tab?","garden.openPage":"Open page","garden.previewChange":"Check this change","garden.stoppedReview":"You can view this result. Your first guess won’t count as right or wrong."},"es":{"garden.title":"Jardín de instrucciones","garden.details":"Sobre el juego","garden.coding":"Programación","garden.home":"Inicio","garden.age":"De 6 a 8 años · Un jugador · Crea tu jardín","garden.lead":"Rodea las acciones que quieras repetir.","garden.leadB":"Usa las mismas instrucciones en las dos filas de plantas.","garden.play":"Jugar","garden.copy":"Copiar código para insertar","garden.copied":"¡Copiado!","garden.lesson":"Hojas redondas","garden.before":"Todo listo para regar las plantas de hojas redondas","garden.after":"Los dos carritos llegaron a casa","garden.altA":"Dos carritos esperan junto a la maceta 1. Las gotas vacías marcan las plantas de hojas redondas en las macetas 1 y 3 de arriba y 1 y 2 de abajo. Cada carrito repetirá cuatro veces lo mismo: mirar la planta y avanzar.","garden.altB":"Los dos carritos llegaron a la casa 5. Las gotas llenas marcan las macetas 1 y 3 de arriba y 1 y 2 de abajo. El mismo bucle regó lugares distintos.","garden.why":"En la fila de arriba, todas las plantas de hojas redondas están en macetas con puntos. Mira abajo. ¿También funcionaría regar las macetas con puntos?","garden.practice":"Práctica","garden.guess":"Adivina dónde van las gotas","garden.pair":"Dos filas","garden.free":"Crear","garden.example":"Ejemplo con hojas redondas","garden.new":"Nuevo jardín","garden.next":"Siguiente","garden.again":"Inténtalo otra vez","garden.start":"Salida","garden.end":"Meta","garden.lang":"Idioma","garden.low":"Menos movimiento","garden.sound":"Sonido","garden.temporary":"Jardín temporal. Se borra al recargar la página.","garden.stale":"Hay un jardín más nuevo guardado en otra pestaña. Recarga la página para abrirlo. Los cambios de aquí son temporales.","garden.help":"Cómo jugar","garden.move":"Avanza una casilla.","garden.water":"Riega esta planta.","garden.round":"Si las hojas son redondas, riega esta planta.","garden.sharp":"Si las hojas son puntiagudas, riega esta planta.","garden.dots":"Si la maceta tiene puntos, riega esta planta.","garden.stripes":"Si la maceta tiene rayas, riega esta planta.","garden.leafR":"Hojas redondas","garden.leafT":"Hojas puntiagudas","garden.potD":"Maceta con puntos","garden.potP":"Maceta con rayas","garden.cart":"Carrito de rocío","garden.dry":"Necesita agua","garden.wet":"Con agua","garden.upper":"Fila de arriba","garden.lower":"Fila de abajo","garden.skip":"Se saltó","garden.ok":"¡Lo lograste!","garden.missing":"Aún falta agua","garden.finish":"No llegó a la meta","garden.outside":"Se pasó de la meta","garden.emptyCheck":"No hay planta que mirar","garden.emptyWater":"No hay planta que regar","garden.run":"Ejecutar","garden.step":"Un paso","garden.stop":"Detener","garden.review":"Revisar","garden.undo":"Deshacer","garden.clear":"Borrar todo","garden.erase":"Quitar un bloque","garden.slot":"Casilla vacía","garden.code":"Tus instrucciones","garden.loop":"Bucle","garden.untie":"Desatar","garden.times":"Repetir {n} veces","garden.cost":"Solo hay cuatro casillas. El bucle ocupa una. La comprobación y su gota van juntas y ocupan dos.","garden.pick":"Elige una instrucción y toca una casilla o un bloque para ponerla ahí.","garden.choose":"Toca el primer y el último bloque del bucle. Para repetir un solo bloque, tócalo dos veces.","garden.last":"Ahora toca el último bloque.","garden.tip":"Toca el bucle, luego la gota y la flecha. Pon dos repeticiones y toca Ejecutar.","garden.tipB":"Ahora solo la primera planta necesita agua. Ejecuta el mismo bucle y mira qué pasa.","garden.tipC":"¿Puedes cambiar la gota por una comprobación de hojas redondas?","garden.goal":"Llena cada gota vacía una vez y termina en la bandera.","garden.rules":"Cada vez, el carrito comprueba la planta que tiene delante. No ve las gotas vacías.","garden.predict":"¿Qué plantas de la fila de abajo recibirán agua? Tócalas y comprueba tu idea.","garden.confirm":"Comprobar mi idea","garden.yours":"Tu idea","garden.actual":"Macetas regadas","garden.shift":"Mueve la salida hacia atrás","garden.shiftTip":"Ejecuta las mismas instrucciones desde la casilla vacía.","garden.fix":"Cambia el orden y vuelve a intentarlo.","garden.build":"Elige una herramienta y toca una maceta. Puede que algunos jardines no tengan solución.","garden.swap":"Intercambiar dos macetas","garden.changeLeaf":"Cambiar las hojas","garden.changePot":"Cambiar el dibujo de la maceta","garden.changeDrop":"Añadir o quitar una gota vacía","garden.size":"Tamaño del jardín","garden.changeStart":"Cambiar la casilla de salida","garden.first":"Primera vez","garden.rerun":"Ejecutar otra vez","garden.exit":"Salir","garden.knot":"Vuelta del bucle","garden.none":"Ninguno","garden.pause":"Pausa","garden.wrong":"Esta planta no necesitaba agua.","garden.hit":"Macetas acertadas","garden.extra":"Macetas que marcaste y quedaron sin regar","garden.missed":"Macetas regadas que no marcaste","garden.exact":"¡Acertaste todo!","garden.differs":"Tu predicción fue distinta del resultado.","garden.twice":"Esta planta ya se regó.","garden.arrived":"El carrito llegó a la bandera.","garden.guessAgain":"Adivina otra vez","garden.syncGuess":"Recarga la página para actualizar tu jardín antes de comprobar tu predicción.","garden.reload":"Recargar página","garden.stopping":"Aquí está en pausa. Estamos comprobando si se puede detener esta ronda.","garden.settled":"Esta ronda ya terminó. Se guardó tu primera predicción.","garden.stopUnknown":"No pudimos confirmar que la ronda se haya detenido. Recarga la página para ver tu jardín.","garden.stopped":"Esta ronda se detuvo.","garden.applyEdit":"Hacer el cambio","garden.cancelEdit":"Cancelar","garden.previewSlot":"Bloque {n}","garden.previewPot":"Maceta {n}","garden.previewBrand":"¿Abrir la página de este juego en EduGameHQ en una pestaña nueva?","garden.openPage":"Abrir página","garden.previewChange":"Revisa el cambio","garden.stoppedReview":"Puedes ver el resultado. Tu primera respuesta no cuenta como acierto ni como error."},"pt-BR":{"garden.title":"Jardim de comandos","garden.details":"Sobre o jogo","garden.coding":"Programação","garden.home":"Início","garden.age":"De 6 a 8 anos · Um jogador · Monte seu jardim","garden.lead":"Faça um laço em volta das ações que quer repetir.","garden.leadB":"Use os mesmos comandos nas duas fileiras de plantas.","garden.play":"Jogar","garden.copy":"Copiar código de incorporação","garden.copied":"Copiado!","garden.lesson":"Folhas redondas","garden.before":"Tudo pronto para regar as plantas de folhas redondas","garden.after":"Os dois carrinhos chegaram em casa","garden.altA":"Dois carrinhos esperam no vaso 1. As gotas vazias marcam as folhas redondas nos vasos 1 e 3 de cima e 1 e 2 de baixo. Cada carrinho vai olhar uma planta e avançar, quatro vezes.","garden.altB":"Os dois carrinhos chegaram à casa 5. As gotas cheias marcam os vasos 1 e 3 de cima e 1 e 2 de baixo. O mesmo laço regou lugares diferentes.","garden.why":"Na fileira de cima, todas as plantas de folhas redondas estão em vasos com bolinhas. Olhe a fileira de baixo. Regar os vasos com bolinhas ainda funcionaria?","garden.practice":"Treino","garden.guess":"Adivinhe onde vai cair a água","garden.pair":"Duas fileiras","garden.free":"Construir","garden.example":"Exemplo com folhas redondas","garden.new":"Novo jardim","garden.next":"Próximo","garden.again":"Tente de novo","garden.start":"Largada","garden.end":"Chegada","garden.lang":"Idioma","garden.low":"Menos movimento","garden.sound":"Som","garden.temporary":"Jardim temporário. Ele some quando você recarrega a página.","garden.stale":"Um jardim mais novo foi salvo em outra aba. Recarregue a página para abri-lo. As mudanças aqui são temporárias.","garden.help":"Como jogar","garden.move":"Avance uma casa.","garden.water":"Regue esta planta.","garden.round":"Se as folhas forem redondas, regue esta planta.","garden.sharp":"Se as folhas forem pontudas, regue esta planta.","garden.dots":"Se o vaso tiver bolinhas, regue esta planta.","garden.stripes":"Se o vaso tiver listras, regue esta planta.","garden.leafR":"Folhas redondas","garden.leafT":"Folhas pontudas","garden.potD":"Vaso com bolinhas","garden.potP":"Vaso com listras","garden.cart":"Carrinho de orvalho","garden.dry":"Precisa de água","garden.wet":"Já recebeu água","garden.upper":"Fileira de cima","garden.lower":"Fileira de baixo","garden.skip":"Pulou","garden.ok":"Conseguiu!","garden.missing":"Ainda falta água","garden.finish":"Não chegou à chegada","garden.outside":"Passou da chegada","garden.emptyCheck":"Não há planta para olhar","garden.emptyWater":"Não há planta para regar","garden.run":"Executar","garden.step":"Um passo","garden.stop":"Parar","garden.review":"Rever","garden.undo":"Desfazer","garden.clear":"Limpar tudo","garden.erase":"Tirar um bloco","garden.slot":"Casa vazia","garden.code":"Seus comandos","garden.loop":"Laço","garden.untie":"Desamarrar","garden.times":"Repetir {n} vezes","garden.cost":"São só quatro casas. O laço ocupa uma. O teste e a gota ficam juntos e ocupam duas.","garden.pick":"Escolha um comando e toque numa casa ou num bloco para colocá-lo ali.","garden.choose":"Toque no primeiro e no último bloco do laço. Para repetir só um bloco, toque duas vezes nele.","garden.last":"Agora toque no último bloco.","garden.tip":"Toque no laço, depois na gota e na seta. Escolha duas repetições e toque em Executar.","garden.tipB":"Agora só a primeira planta precisa de água. Execute o mesmo laço e veja o que acontece.","garden.tipC":"Você consegue trocar a gota por um teste de folhas redondas?","garden.goal":"Encha cada gota vazia uma vez e termine na bandeira.","garden.rules":"A cada vez, o carrinho olha a planta que está na frente dele. Ele não vê as gotas vazias.","garden.predict":"Quais plantas da fileira de baixo vão receber água? Toque nelas e confira seu palpite.","garden.confirm":"Conferir meu palpite","garden.yours":"Seu palpite","garden.actual":"Vasos que receberam água","garden.shift":"Mova a largada para trás","garden.shiftTip":"Execute os mesmos comandos a partir da casa vazia.","garden.fix":"Mude a ordem e tente de novo.","garden.build":"Escolha uma ferramenta e toque num vaso. Alguns jardins podem não ter solução.","garden.swap":"Trocar dois vasos de lugar","garden.changeLeaf":"Mudar as folhas","garden.changePot":"Mudar a estampa do vaso","garden.changeDrop":"Pôr ou tirar uma gota vazia","garden.size":"Tamanho do jardim","garden.changeStart":"Mudar a casa de largada","garden.first":"Primeira execução","garden.rerun":"Executar de novo","garden.exit":"Sair","garden.knot":"Volta do laço","garden.none":"Nenhum","garden.pause":"Pausa","garden.wrong":"Esta planta não precisava de água.","garden.hit":"Vasos que você acertou","garden.extra":"Vasos que você marcou e ficaram sem água","garden.missed":"Vasos que receberam água e você não marcou","garden.exact":"Você acertou tudo!","garden.differs":"Seu palpite foi diferente do resultado.","garden.twice":"Esta planta já foi regada.","garden.arrived":"O carrinho chegou à bandeira.","garden.guessAgain":"Adivinhar de novo","garden.syncGuess":"Recarregue a página para atualizar seu jardim antes de conferir seu palpite.","garden.reload":"Recarregar página","garden.stopping":"Aqui está em pausa. Estamos vendo se dá para parar esta rodada.","garden.settled":"Esta rodada já terminou. Seu primeiro palpite foi salvo.","garden.stopUnknown":"Não deu para confirmar se a rodada parou. Recarregue a página para ver seu jardim.","garden.stopped":"Esta rodada parou.","garden.applyEdit":"Fazer a mudança","garden.cancelEdit":"Cancelar","garden.previewSlot":"Bloco {n}","garden.previewPot":"Vaso {n}","garden.previewBrand":"Abrir a página deste jogo no EduGameHQ em uma nova aba?","garden.openPage":"Abrir página","garden.previewChange":"Confira a mudança","garden.stoppedReview":"Você pode ver o resultado. Seu primeiro palpite não conta como acerto nem como erro."},"fr":{"garden.title":"Le jardin des commandes","garden.details":"À propos du jeu","garden.coding":"Programmation","garden.home":"Accueil","garden.age":"6 à 8 ans · En solo · Crée ton jardin","garden.lead":"Entoure les actions à répéter.","garden.leadB":"Lance les mêmes commandes sur les deux rangées de plantes.","garden.play":"Jouer","garden.copy":"Copier le code d’intégration","garden.copied":"Copié !","garden.lesson":"Feuilles rondes","garden.before":"Prêts à arroser les plantes aux feuilles rondes","garden.after":"Les deux chariots sont rentrés à la maison","garden.altA":"Deux chariots attendent au pot 1. Les gouttes vides indiquent les plantes aux feuilles rondes, aux pots 1 et 3 en haut et 1 et 2 en bas. Chaque chariot va regarder une plante puis avancer, quatre fois de suite.","garden.altB":"Les deux chariots sont arrivés à la maison 5. Les gouttes pleines marquent les pots 1 et 3 en haut et 1 et 2 en bas. La même boucle a arrosé des pots différents.","garden.why":"En haut, toutes les plantes aux feuilles rondes poussent dans des pots à pois. Regarde en bas. Est-ce que ça marcherait encore si tu arrosais les pots à pois ?","garden.practice":"Entraînement","garden.guess":"Devine où iront les gouttes","garden.pair":"Deux rangées","garden.free":"Créer","garden.example":"Exemple avec des feuilles rondes","garden.new":"Nouveau jardin","garden.next":"Suivant","garden.again":"Réessaie","garden.start":"Départ","garden.end":"Arrivée","garden.lang":"Langue","garden.low":"Moins de mouvement","garden.sound":"Son","garden.temporary":"Jardin temporaire. Il s’efface si tu recharges la page.","garden.stale":"Un jardin plus récent est enregistré dans un autre onglet. Recharge la page pour l’ouvrir. Les changements faits ici sont temporaires.","garden.help":"Comment jouer","garden.move":"Avance d’une case.","garden.water":"Arrose cette plante.","garden.round":"Si les feuilles sont rondes, arrose cette plante.","garden.sharp":"Si les feuilles sont pointues, arrose cette plante.","garden.dots":"Si le pot a des pois, arrose cette plante.","garden.stripes":"Si le pot a des rayures, arrose cette plante.","garden.leafR":"Feuilles rondes","garden.leafT":"Feuilles pointues","garden.potD":"Pot à pois","garden.potP":"Pot à rayures","garden.cart":"Chariot à rosée","garden.dry":"A besoin d’eau","garden.wet":"Arrosé","garden.upper":"Rangée du haut","garden.lower":"Rangée du bas","garden.skip":"Passé","garden.ok":"Tu as réussi !","garden.missing":"Il manque encore de l’eau","garden.finish":"Le chariot n’a pas atteint l’arrivée","garden.outside":"Le chariot a dépassé l’arrivée","garden.emptyCheck":"Aucune plante à vérifier","garden.emptyWater":"Aucune plante à arroser","garden.run":"Lancer","garden.step":"Un pas","garden.stop":"Arrêter","garden.review":"Revoir","garden.undo":"Annuler","garden.clear":"Tout effacer","garden.erase":"Enlever un bloc","garden.slot":"Case vide","garden.code":"Tes commandes","garden.loop":"Boucle","garden.untie":"Dénouer","garden.times":"Répéter {n} fois","garden.cost":"Il n’y a que quatre cases. La boucle en prend une. Le test et sa goutte restent ensemble et prennent deux cases.","garden.pick":"Choisis une commande, puis touche une case ou un bloc pour la placer là.","garden.choose":"Touche le premier et le dernier bloc de la boucle. Pour répéter un seul bloc, touche-le deux fois.","garden.last":"Touche maintenant le dernier bloc.","garden.tip":"Touche la boucle, puis la goutte et la flèche. Règle la boucle sur deux tours et touche « Lancer ».","garden.tipB":"Maintenant, seule la première plante a besoin d’eau. Lance la même boucle et regarde.","garden.tipC":"Peux-tu remplacer la goutte par un test qui vérifie si les feuilles sont rondes ?","garden.goal":"Remplis chaque goutte vide une seule fois et termine au drapeau.","garden.rules":"Chaque fois, le chariot regarde la plante devant lui. Il ne voit pas les gouttes vides.","garden.predict":"Quelles plantes du bas seront arrosées ? Touche-les, puis vérifie ta réponse.","garden.confirm":"Vérifier ma réponse","garden.yours":"Ta réponse","garden.actual":"Pots arrosés","garden.shift":"Recule le départ","garden.shiftTip":"Lance les mêmes commandes à partir de la case vide.","garden.fix":"Change l’ordre et réessaie.","garden.build":"Choisis un outil, puis touche un pot. Certains jardins peuvent être impossibles à résoudre.","garden.swap":"Échanger deux pots","garden.changeLeaf":"Changer les feuilles","garden.changePot":"Changer le motif du pot","garden.changeDrop":"Ajouter ou retirer une goutte vide","garden.size":"Taille du jardin","garden.changeStart":"Changer la case de départ","garden.first":"Premier essai","garden.rerun":"Relancer","garden.exit":"Quitter","garden.knot":"Tour de boucle","garden.none":"Aucun","garden.pause":"Pause","garden.wrong":"Cette plante n’avait pas besoin d’eau.","garden.hit":"Pots bien devinés","garden.extra":"Pots choisis qui n’ont pas été arrosés","garden.missed":"Pots arrosés que tu n’as pas choisis","garden.exact":"Tu as tout deviné !","garden.differs":"Ton idée était différente du résultat.","garden.twice":"Cette plante a déjà été arrosée.","garden.arrived":"Le chariot est arrivé au drapeau.","garden.guessAgain":"Devine encore","garden.syncGuess":"Recharge la page pour mettre ton jardin à jour avant de vérifier ta réponse.","garden.reload":"Recharger la page","garden.stopping":"C’est en pause ici. On vérifie si ce tour peut s’arrêter.","garden.settled":"Ce tour est déjà terminé. Ta première prédiction a été enregistrée.","garden.stopUnknown":"On n’a pas pu vérifier si le tour s’est arrêté. Recharge la page pour voir ton jardin.","garden.stopped":"Ce tour s’est arrêté.","garden.applyEdit":"Appliquer le changement","garden.cancelEdit":"Annuler","garden.previewSlot":"Bloc {n}","garden.previewPot":"Pot {n}","garden.previewBrand":"Ouvrir la page de ce jeu sur EduGameHQ dans un nouvel onglet ?","garden.openPage":"Ouvrir la page","garden.previewChange":"Regarde le changement","garden.stoppedReview":"Tu peux voir le résultat. Ton premier essai ne compte ni comme bonne ni comme mauvaise réponse."},"de":{"garden.title":"Der Befehls-Garten","garden.details":"Über das Spiel","garden.coding":"Programmieren","garden.home":"Startseite","garden.age":"6–8 Jahre · Für eine Person · Bau deinen eigenen Garten","garden.lead":"Kreise die Aktionen ein, die du wiederholen willst.","garden.leadB":"Führe dieselben Befehle in beiden Pflanzenreihen aus.","garden.play":"Spielen","garden.copy":"Einbettungscode kopieren","garden.copied":"Kopiert!","garden.lesson":"Runde Blätter","garden.before":"Bereit zum Gießen der Pflanzen mit runden Blättern","garden.after":"Beide Wagen sind zu Hause","garden.altA":"Zwei Wagen warten bei Topf 1. Leere Tropfen markieren die Pflanzen mit runden Blättern oben bei Topf 1 und 3 und unten bei Topf 1 und 2. Jeder Wagen prüft eine Pflanze und fährt weiter, viermal hintereinander.","garden.altB":"Beide Wagen sind bei Haus 5 angekommen. Volle Tropfen markieren oben Topf 1 und 3 und unten Topf 1 und 2. Dieselbe Schleife hat unterschiedliche Töpfe gegossen.","garden.why":"Oben wachsen alle Pflanzen mit runden Blättern in gepunkteten Töpfen. Schau nach unten. Klappt es da auch, wenn du die gepunkteten Töpfe gießt?","garden.practice":"Üben","garden.guess":"Rate, wohin die Tropfen kommen","garden.pair":"Zwei Reihen","garden.free":"Bauen","garden.example":"Beispiel mit runden Blättern","garden.new":"Neuer Garten","garden.next":"Weiter","garden.again":"Noch mal versuchen","garden.start":"Start","garden.end":"Ziel","garden.lang":"Sprache","garden.low":"Weniger Bewegung","garden.sound":"Ton","garden.temporary":"Vorübergehender Garten. Wenn du die Seite neu lädst, wird er gelöscht.","garden.stale":"In einem anderen Tab ist ein neuerer Garten gespeichert. Lade die Seite neu, um ihn zu öffnen. Änderungen hier sind nur vorübergehend.","garden.help":"So geht’s","garden.move":"Fahr ein Feld vor.","garden.water":"Gieß diese Pflanze.","garden.round":"Wenn die Blätter rund sind, gieß diese Pflanze.","garden.sharp":"Wenn die Blätter spitz sind, gieß diese Pflanze.","garden.dots":"Wenn der Topf Punkte hat, gieß diese Pflanze.","garden.stripes":"Wenn der Topf Streifen hat, gieß diese Pflanze.","garden.leafR":"Runde Blätter","garden.leafT":"Spitze Blätter","garden.potD":"Gepunkteter Topf","garden.potP":"Gestreifter Topf","garden.cart":"Tauwagen","garden.dry":"Braucht Wasser","garden.wet":"Gegossen","garden.upper":"Obere Reihe","garden.lower":"Untere Reihe","garden.skip":"Übersprungen","garden.ok":"Geschafft!","garden.missing":"Noch trocken","garden.finish":"Ziel nicht erreicht","garden.outside":"Über das Ziel hinaus","garden.emptyCheck":"Keine Pflanze zum Prüfen","garden.emptyWater":"Keine Pflanze zum Gießen","garden.run":"Starten","garden.step":"Ein Schritt","garden.stop":"Anhalten","garden.review":"Zurückschauen","garden.undo":"Rückgängig","garden.clear":"Alles löschen","garden.erase":"Einen Block entfernen","garden.slot":"Leeres Feld","garden.code":"Deine Befehle","garden.loop":"Schleife","garden.untie":"Schleife lösen","garden.times":"{n}-mal wiederholen","garden.cost":"Es gibt nur vier Felder. Eine Schleife braucht eins. Prüfung und Tropfen gehören zusammen und brauchen zwei Felder.","garden.pick":"Wähl einen Befehl und tipp auf ein Feld oder einen Block, um ihn dort einzusetzen.","garden.choose":"Tipp auf den ersten und den letzten Block der Schleife. Tipp zweimal auf denselben Block, wenn du nur ihn wiederholen willst.","garden.last":"Tipp jetzt auf den letzten Block.","garden.tip":"Tipp auf die Schleife, dann auf den Tropfen und den Pfeil. Stell zwei Wiederholungen ein und tipp auf „Starten“.","garden.tipB":"Jetzt braucht nur die erste Pflanze Wasser. Starte dieselbe Schleife und schau, was passiert.","garden.tipC":"Kannst du den Tropfen durch eine Prüfung auf runde Blätter ersetzen?","garden.goal":"Füll jeden leeren Tropfen einmal und halte an der Fahne.","garden.rules":"Der Wagen prüft jedes Mal die Pflanze direkt vor ihm. Die leeren Tropfen kann er nicht sehen.","garden.predict":"Welche Pflanzen in der unteren Reihe bekommen Wasser? Tipp sie an und prüf deinen Tipp.","garden.confirm":"Meinen Tipp prüfen","garden.yours":"Dein Tipp","garden.actual":"Gegossene Töpfe","garden.shift":"Setz den Start zurück","garden.shiftTip":"Starte dieselben Befehle vom leeren Feld aus.","garden.fix":"Ändere die Reihenfolge und versuch’s noch mal.","garden.build":"Wähl ein Werkzeug und tipp auf einen Topf. Manche Gärten haben vielleicht keine Lösung.","garden.swap":"Zwei Töpfe tauschen","garden.changeLeaf":"Blätter ändern","garden.changePot":"Topfmuster ändern","garden.changeDrop":"Einen leeren Tropfen hinzufügen oder entfernen","garden.size":"Gartengröße","garden.changeStart":"Startfeld ändern","garden.first":"Erster Lauf","garden.rerun":"Noch mal starten","garden.exit":"Verlassen","garden.knot":"Schleifenrunde","garden.none":"Keine","garden.pause":"Pause","garden.wrong":"Diese Pflanze brauchte kein Wasser.","garden.hit":"Richtig getippt","garden.extra":"Getippt und nicht gegossen","garden.missed":"Gegossen und nicht getippt","garden.exact":"Alles richtig getippt!","garden.differs":"Dein Tipp war anders als das Ergebnis.","garden.twice":"Diese Pflanze wurde schon gegossen.","garden.arrived":"Der Wagen ist an der Fahne angekommen.","garden.guessAgain":"Noch mal raten","garden.syncGuess":"Lade die Seite neu, um deinen Garten zu aktualisieren. Danach kannst du deinen Tipp prüfen.","garden.reload":"Seite neu laden","garden.stopping":"Hier ist das Spiel pausiert. Wir prüfen, ob dieser Durchlauf gestoppt werden kann.","garden.settled":"Dieser Durchlauf ist schon fertig. Dein erster Tipp wurde gespeichert.","garden.stopUnknown":"Wir konnten nicht prüfen, ob der Durchlauf gestoppt wurde. Lade die Seite neu, um deinen Garten zu sehen.","garden.stopped":"Dieser Durchlauf wurde gestoppt.","garden.applyEdit":"Änderung übernehmen","garden.cancelEdit":"Abbrechen","garden.previewSlot":"Block {n}","garden.previewPot":"Topf {n}","garden.previewBrand":"Die Seite zu diesem Spiel auf EduGameHQ in einem neuen Tab öffnen?","garden.openPage":"Seite öffnen","garden.previewChange":"Schau dir die Änderung an","garden.stoppedReview":"Du kannst das Ergebnis sehen. Dein erster Tipp zählt weder als richtig noch als falsch."},"ja":{"garden.title":"めいれいガーデン","garden.details":"ゲームについて","garden.coding":"プログラミング","garden.home":"ホーム","garden.age":"6～8歳 · ひとりで · 自分の庭をつくろう","garden.lead":"くり返したい動きを、わで囲もう。","garden.leadB":"同じめいれいを、植物の両方の列で動かそう。","garden.play":"あそぶ","garden.copy":"埋め込みコードをコピー","garden.copied":"コピーしたよ！","garden.lesson":"丸い葉っぱ","garden.before":"丸い葉っぱの植物に水をやる準備","garden.after":"2台ともおうちに着いた","garden.altA":"2台のカートが植木ばち1で待っています。空っぽのしずくは、上の列の1番と3番、下の列の1番と2番にある丸い葉っぱの目印です。カートはそれぞれ、植物を見て前に進む動きを4回くり返します。","garden.altB":"2台とも5番のおうちに着きました。水の入ったしずくは、上の列の1番と3番、下の列の1番と2番の植木ばちについています。同じくり返しで、水をやった場所がちがいました。","garden.why":"上の列では、丸い葉っぱの植物はみんな、水玉もようの植木ばちに入っているよ。下の列を見てみよう。水玉もようの植木ばちに水をやれば、下の列でもうまくいくかな？","garden.practice":"れんしゅう","garden.guess":"しずくの行き先を当てよう","garden.pair":"2列","garden.free":"つくる","garden.example":"丸い葉っぱの例","garden.new":"新しい庭","garden.next":"つぎへ","garden.again":"もう一度ためす","garden.start":"スタート","garden.end":"ゴール","garden.lang":"言語","garden.low":"動きを少なくする","garden.sound":"音","garden.temporary":"この庭は一時的なものだよ。ページを読みこみ直すと消えるよ。","garden.stale":"別のタブに新しい庭が保存されているよ。ページを読みこみ直すと、その庭が開くよ。ここでの変更は一時的だよ。","garden.help":"あそびかた","garden.move":"1マス前に進もう。","garden.water":"この植物に水をやろう。","garden.round":"葉っぱが丸かったら、この植物に水をやろう。","garden.sharp":"葉っぱがとがっていたら、この植物に水をやろう。","garden.dots":"植木ばちが水玉もようなら、この植物に水をやろう。","garden.stripes":"植木ばちがしまもようなら、この植物に水をやろう。","garden.leafR":"丸い葉っぱ","garden.leafT":"とがった葉っぱ","garden.potD":"水玉もようの植木ばち","garden.potP":"しまもようの植木ばち","garden.cart":"しずくカート","garden.dry":"水がほしい","garden.wet":"水やりずみ","garden.upper":"上の列","garden.lower":"下の列","garden.skip":"とばした","garden.ok":"できた！","garden.missing":"まだ水が足りない","garden.finish":"ゴールに着かなかった","garden.outside":"ゴールを通りすぎた","garden.emptyCheck":"たしかめる植物がない","garden.emptyWater":"水をやる植物がない","garden.run":"動かす","garden.step":"1ステップ","garden.stop":"止める","garden.review":"見直す","garden.undo":"元に戻す","garden.clear":"ぜんぶ消す","garden.erase":"ブロックを1つ消す","garden.slot":"空きマス","garden.code":"きみのめいれい","garden.loop":"くり返し","garden.untie":"わをほどく","garden.times":"{n}回くり返す","garden.cost":"使えるのは4マスだけ。くり返しには1マス使うよ。チェックとしずくはセットで2マス使うよ。","garden.pick":"めいれいをえらんで、置きたいマスやブロックをタップしよう。","garden.choose":"くり返すところの最初と最後のブロックをタップしよう。1つだけくり返すなら、同じブロックを2回タップしてね。","garden.last":"次に、最後のブロックをタップしよう。","garden.tip":"「くり返し」をタップして、しずく、矢印の順にタップしよう。2回にして「動かす」を押してね。","garden.tipB":"今、水がほしいのは最初の植物だけ。同じくり返しを動かして、どうなるか見よう。","garden.tipC":"しずくを、丸い葉っぱをチェックするめいれいに変えられるかな？","garden.goal":"空っぽのしずくを1つずつ1回だけ満たして、旗のところで止まろう。","garden.rules":"カートはそのたびに、今いるマスの植物をチェックするよ。空っぽのしずくはカートには見えないよ。","garden.predict":"下の列ではどの植物に水がとどくかな？ 予想した植物をタップして、たしかめよう。","garden.confirm":"予想をたしかめる","garden.yours":"きみの予想","garden.actual":"水やりした植木ばち","garden.shift":"スタートを後ろにずらす","garden.shiftTip":"空きマスから同じめいれいを動かそう。","garden.fix":"順番を変えて、もう一度ためそう。","garden.build":"道具をえらんで、植木ばちをタップしよう。うまくいくめいれいがない庭もあるよ。","garden.swap":"植木ばちを2つ入れかえる","garden.changeLeaf":"葉っぱを変える","garden.changePot":"植木ばちのもようを変える","garden.changeDrop":"空っぽのしずくをつける・はずす","garden.size":"庭の大きさ","garden.changeStart":"スタートのマスを変える","garden.first":"はじめての実行","garden.rerun":"もう一度動かす","garden.exit":"出る","garden.knot":"くり返しの何回目","garden.none":"なし","garden.pause":"一時停止","garden.wrong":"この植物には水はいらなかったよ。","garden.hit":"当たった植木ばち","garden.extra":"えらんだけど水がとどかなかった植木ばち","garden.missed":"えらばなかったけど水がとどいた植木ばち","garden.exact":"ぜんぶ当たった！","garden.differs":"予想と結果がちがったよ。","garden.twice":"この植物にはもう水をあげたよ。","garden.arrived":"カートが旗のところに着いたよ。","garden.guessAgain":"もう一度予想する","garden.syncGuess":"ページを読み込み直して庭を最新の状態にしてから、予想を確かめよう。","garden.reload":"ページを読み込み直す","garden.stopping":"このページでは一時停止中だよ。今回の実行を止められるか確認しているよ。","garden.settled":"今回の実行はもう終わったよ。最初の予想は保存されたよ。","garden.stopUnknown":"止まったかどうか確認できなかったよ。ページを読み込み直して、庭の様子を見てね。","garden.stopped":"今回の実行は止まったよ。","garden.applyEdit":"この変更を使う","garden.cancelEdit":"キャンセル","garden.previewSlot":"ブロック {n}","garden.previewPot":"{n}番の植木ばち","garden.previewBrand":"EduGameHQのこのゲームのページを新しいタブで開く？","garden.openPage":"ページを開く","garden.previewChange":"変わるところを見よう","garden.stoppedReview":"結果は見られるよ。最初の予想は、正解にも不正解にも数えないよ。"},"ko":{"garden.title":"명령 정원","garden.details":"게임 소개","garden.coding":"코딩","garden.home":"홈","garden.age":"6~8세 · 혼자서 · 나만의 정원 만들기","garden.lead":"반복하고 싶은 동작을 고리로 묶어 봐.","garden.leadB":"두 식물 줄에 같은 명령을 실행해 봐.","garden.play":"게임 시작","garden.copy":"삽입 코드 복사","garden.copied":"복사했어요!","garden.lesson":"둥근 잎","garden.before":"둥근 잎에 물 줄 준비","garden.after":"두 수레가 집에 도착했어요","garden.altA":"수레 두 대가 1번 화분에서 기다려요. 빈 물방울은 윗줄 1번과 3번, 아랫줄 1번과 2번 화분의 둥근 잎을 표시해요. 각 수레는 식물을 살피고 한 칸 앞으로 가는 일을 네 번 반복해요.","garden.altB":"두 수레가 5번 집에 도착했어요. 채워진 물방울은 윗줄 1번과 3번, 아랫줄 1번과 2번 화분을 표시해요. 같은 반복 명령으로 서로 다른 곳에 물을 줬어요.","garden.why":"윗줄에서 둥근 잎은 모두 점무늬 화분에 있어. 아랫줄을 봐. 점무늬 화분에 물을 주면 아랫줄에서도 잘될까?","garden.practice":"연습","garden.guess":"어디에 물을 줄지 맞혀 봐","garden.pair":"두 줄","garden.free":"만들기","garden.example":"둥근 잎 예시","garden.new":"새 정원","garden.next":"다음","garden.again":"다시 해 보기","garden.start":"출발","garden.end":"도착","garden.lang":"언어","garden.low":"움직임 줄이기","garden.sound":"소리","garden.temporary":"임시 정원이야. 새로고침하면 사라져.","garden.stale":"다른 탭에 더 새로운 정원이 저장돼 있어. 새로고침해서 열어 봐. 여기서 바꾼 내용은 잠깐만 남아.","garden.help":"게임 방법","garden.move":"한 칸 앞으로 가.","garden.water":"이 식물에 물을 줘.","garden.round":"잎이 둥글면 이 식물에 물을 줘.","garden.sharp":"잎이 뾰족하면 이 식물에 물을 줘.","garden.dots":"점무늬 화분이면 이 식물에 물을 줘.","garden.stripes":"줄무늬 화분이면 이 식물에 물을 줘.","garden.leafR":"둥근 잎","garden.leafT":"뾰족한 잎","garden.potD":"점무늬 화분","garden.potP":"줄무늬 화분","garden.cart":"이슬 수레","garden.dry":"물이 필요해","garden.wet":"물 줬어","garden.upper":"윗줄","garden.lower":"아랫줄","garden.skip":"건너뛰었어","garden.ok":"해냈어!","garden.missing":"아직 말라 있어","garden.finish":"도착점에 못 갔어","garden.outside":"도착점을 지나쳤어","garden.emptyCheck":"살펴볼 식물이 없어","garden.emptyWater":"물을 줄 식물이 없어","garden.run":"실행","garden.step":"한 단계","garden.stop":"멈추기","garden.review":"다시 보기","garden.undo":"되돌리기","garden.clear":"모두 지우기","garden.erase":"블록 하나 빼기","garden.slot":"빈칸","garden.code":"내 명령","garden.loop":"반복","garden.untie":"고리 풀기","garden.times":"{n}번 반복","garden.cost":"칸은 네 개뿐이야. 반복에는 한 칸이 필요해. 확인과 물방울은 붙어 있고 두 칸이 필요해.","garden.pick":"명령을 고른 다음, 놓을 칸이나 블록을 눌러 봐.","garden.choose":"반복할 첫 블록과 마지막 블록을 눌러. 한 블록만 반복하려면 같은 블록을 두 번 눌러.","garden.last":"이제 마지막 블록을 눌러.","garden.tip":"반복을 누르고 물방울, 화살표를 차례대로 눌러. 두 번 반복하게 하고 실행을 눌러.","garden.tipB":"이제 첫 번째 식물만 물이 필요해. 같은 반복 명령을 실행하고 지켜봐.","garden.tipC":"물방울을 둥근 잎을 확인하는 명령으로 바꿀 수 있을까?","garden.goal":"빈 물방울을 하나씩 한 번만 채우고 깃발에서 멈춰.","garden.rules":"수레는 매번 지금 있는 칸의 식물을 살펴봐. 빈 물방울은 볼 수 없어.","garden.predict":"아랫줄에서 어떤 식물이 물을 받을까? 그 식물들을 누르고 네 생각이 맞는지 확인해 봐.","garden.confirm":"내 생각 확인하기","garden.yours":"내 생각","garden.actual":"물을 준 화분","garden.shift":"출발 칸을 뒤로 옮기기","garden.shiftTip":"빈칸에서 같은 명령을 실행해 봐.","garden.fix":"순서를 바꿔서 다시 해 봐.","garden.build":"도구를 고른 다음 화분을 눌러. 풀 수 없는 정원도 있을 수 있어.","garden.swap":"화분 두 개 자리 바꾸기","garden.changeLeaf":"잎 바꾸기","garden.changePot":"화분 무늬 바꾸기","garden.changeDrop":"빈 물방울 넣기 또는 빼기","garden.size":"정원 크기","garden.changeStart":"출발 칸 바꾸기","garden.first":"첫 실행","garden.rerun":"다시 실행","garden.exit":"나가기","garden.knot":"반복 차례","garden.none":"없음","garden.pause":"일시 정지","garden.wrong":"이 식물에는 물이 필요 없었어.","garden.hit":"맞힌 화분","garden.extra":"골랐지만 물을 받지 못한 화분","garden.missed":"고르지 않았지만 물을 받은 화분","garden.exact":"전부 맞혔어!","garden.differs":"예상과 결과가 달랐어.","garden.twice":"이 식물에는 이미 물을 줬어.","garden.arrived":"수레가 깃발에 도착했어.","garden.guessAgain":"다시 맞혀 보기","garden.syncGuess":"페이지를 새로고침해서 정원을 최신 상태로 바꾼 다음, 네 예상이 맞는지 확인해 봐.","garden.reload":"페이지 새로고침","garden.stopping":"이 페이지에서는 잠깐 멈췄어. 이번 실행을 멈출 수 있는지 확인 중이야.","garden.settled":"이번 실행은 이미 끝났어. 네 첫 예상이 저장됐어.","garden.stopUnknown":"이번 실행이 멈췄는지 확인하지 못했어. 페이지를 새로고침해서 정원을 확인해 줘.","garden.stopped":"이번 실행이 멈췄어.","garden.applyEdit":"이대로 바꾸기","garden.cancelEdit":"취소","garden.previewSlot":"{n}번 블록","garden.previewPot":"{n}번 화분","garden.previewBrand":"EduGameHQ의 이 게임 페이지를 새 탭에서 열까?","garden.openPage":"페이지 열기","garden.previewChange":"바뀔 모습 보기","garden.stoppedReview":"결과를 볼 수 있어요. 첫 번째 추측은 정답이나 오답으로 세지 않아요."},"ar":{"garden.title":"حديقة الأوامر","garden.details":"عن اللعبة","garden.coding":"البرمجة","garden.home":"الرئيسية","garden.age":"من 6 إلى 8 سنوات · لاعب واحد · اصنع حديقتك","garden.lead":"أحِط الحركات التي تريد تكرارها بحلقة.","garden.leadB":"شغّل الأوامر نفسها في صفّي النباتات.","garden.play":"العب","garden.copy":"نسخ رمز التضمين","garden.copied":"تمّ النسخ!","garden.lesson":"أوراق مستديرة","garden.before":"الاستعداد لريّ النباتات ذات الأوراق المستديرة","garden.after":"وصلت العربتان إلى البيت","garden.altA":"تنتظر عربتان عند الأصيص 1. تشير القطرات الفارغة إلى النباتات ذات الأوراق المستديرة في الأصيصين 1 و3 أعلاه، و1 و2 أدناه. ستتفقّد كل عربة نبتة ثم تتقدّم، وتكرّر ذلك أربع مرات.","garden.altB":"وصلت العربتان إلى البيت 5. تظهر القطرات الممتلئة عند الأصيصين 1 و3 أعلاه، و1 و2 أدناه. روت حلقة التكرار نفسها نباتات في أماكن مختلفة.","garden.why":"في الصف العلوي، تنمو كل النباتات ذات الأوراق المستديرة في أصص منقّطة. انظر إلى الصف السفلي. هل ينجح ريّ الأصص المنقّطة هناك أيضًا؟","garden.practice":"تدرّب","garden.guess":"خمّن أين ستصل القطرات","garden.pair":"صفّان","garden.free":"ابنِ حديقة","garden.example":"مثال الأوراق المستديرة","garden.new":"حديقة جديدة","garden.next":"التالي","garden.again":"جرّب من جديد","garden.start":"البداية","garden.end":"خطّ النهاية","garden.lang":"اللغة","garden.low":"حركة أقلّ","garden.sound":"الصوت","garden.temporary":"هذه حديقة مؤقتة. ستختفي عند إعادة تحميل الصفحة.","garden.stale":"حُفظت نسخة أحدث من الحديقة في علامة تبويب أخرى. أعد تحميل الصفحة لتفتحها. التغييرات هنا مؤقتة.","garden.help":"طريقة اللعب","garden.move":"تقدّم خانة واحدة.","garden.water":"اسقِ هذه النبتة.","garden.round":"إذا كانت الأوراق مستديرة، فاسقِ هذه النبتة.","garden.sharp":"إذا كانت الأوراق مدبّبة، فاسقِ هذه النبتة.","garden.dots":"إذا كان الأصيص منقّطًا، فاسقِ هذه النبتة.","garden.stripes":"إذا كان الأصيص مخطّطًا، فاسقِ هذه النبتة.","garden.leafR":"أوراق مستديرة","garden.leafT":"أوراق مدبّبة","garden.potD":"أصيص منقّط","garden.potP":"أصيص مخطّط","garden.cart":"عربة الندى","garden.dry":"تحتاج إلى الماء","garden.wet":"تمّ الريّ","garden.upper":"الصف العلوي","garden.lower":"الصف السفلي","garden.skip":"تمّ التخطي","garden.ok":"نجحنا!","garden.missing":"ما زالت بحاجة إلى الماء","garden.finish":"لم تصل العربة إلى خطّ النهاية","garden.outside":"تجاوزت العربة خطّ النهاية","garden.emptyCheck":"لا توجد نبتة لتفقّدها","garden.emptyWater":"لا توجد نبتة لريّها","garden.run":"شغّل","garden.step":"خطوة واحدة","garden.stop":"أوقف","garden.review":"راجع","garden.undo":"تراجع","garden.clear":"امسح الكل","garden.erase":"أزل لبنة","garden.slot":"خانة فارغة","garden.code":"أوامرك","garden.loop":"حلقة التكرار","garden.untie":"فكّ الحلقة","garden.times":"كرّر {n} مرات","garden.cost":"هناك أربع خانات فقط. تحتاج حلقة التكرار إلى خانة. الفحص وقطرته يبقيان معًا ويحتاجان إلى خانتين.","garden.pick":"اختر أمرًا، ثم اضغط على خانة أو لبنة لتضعه هناك.","garden.choose":"اضغط على اللبنة الأولى والأخيرة في الحلقة. ولتكرار لبنة واحدة، اضغط عليها مرتين.","garden.last":"اضغط الآن على اللبنة الأخيرة.","garden.tip":"اضغط على حلقة التكرار، ثم القطرة والسهم. اضبط التكرار على مرتين، ثم اضغط على «شغّل».","garden.tipB":"الآن تحتاج النبتة الأولى فقط إلى الماء. شغّل حلقة التكرار نفسها وراقب.","garden.tipC":"هل يمكنك استبدال القطرة بفحص الأوراق المستديرة؟","garden.goal":"املأ كل قطرة فارغة مرة واحدة، وتوقّف عند العلم.","garden.rules":"تتفحّص العربة النبتة الموجودة أمامها في كل مرة. لا تستطيع رؤية القطرات الفارغة.","garden.predict":"أيّ نباتات في الصف السفلي ستحصل على الماء؟ اضغط عليها ثم تحقّق من تخمينك.","garden.confirm":"تحقّق من تخميني","garden.yours":"تخمينك","garden.actual":"أصص رُويت","garden.shift":"أرجع نقطة البداية","garden.shiftTip":"شغّل الأوامر نفسها بدءًا من الخانة الفارغة.","garden.fix":"غيّر الترتيب وجرّب من جديد.","garden.build":"اختر أداة، ثم اضغط على أصيص. قد لا يكون لبعض الحدائق حلّ.","garden.swap":"بدّل مكان أصيصين","garden.changeLeaf":"غيّر الأوراق","garden.changePot":"غيّر نقشة الأصيص","garden.changeDrop":"أضف قطرة فارغة أو أزلها","garden.size":"حجم الحديقة","garden.changeStart":"غيّر خانة البداية","garden.first":"التشغيل الأول","garden.rerun":"شغّل من جديد","garden.exit":"خروج","garden.knot":"دورة التكرار","garden.none":"لا شيء","garden.pause":"إيقاف مؤقت","garden.wrong":"لم تكن هذه النبتة بحاجة إلى الماء.","garden.hit":"أصص خُمّنت بشكل صحيح","garden.extra":"أصص اخترتها ولم تُروَ","garden.missed":"أصص رُويت ولم تخترها","garden.exact":"لقد خمنت كل شيء بشكل صحيح!","garden.differs":"كان تخمينك مختلفًا عن النتيجة.","garden.twice":"سُقيت هذه النبتة من قبل.","garden.arrived":"وصلت العربة إلى العلم.","garden.guessAgain":"خمّن مرة أخرى","garden.syncGuess":"أعد تحميل الصفحة لتحديث حديقتك، ثم تحقّق من تخمينك.","garden.reload":"إعادة تحميل الصفحة","garden.stopping":"توقفت اللعبة هنا مؤقتًا. نتحقق الآن إن كان بإمكاننا إيقاف هذه الجولة.","garden.settled":"انتهت هذه الجولة بالفعل. حُفظ تخمينك الأول.","garden.stopUnknown":"لم نتمكن من التأكد من توقف الجولة. أعد تحميل الصفحة لتفقد حديقتك.","garden.stopped":"توقفت هذه الجولة.","garden.applyEdit":"تطبيق التغيير","garden.cancelEdit":"إلغاء","garden.previewSlot":"اللبنة {n}","garden.previewPot":"الأصيص {n}","garden.previewBrand":"هل تريد فتح صفحة هذه اللعبة على EduGameHQ في علامة تبويب جديدة؟","garden.openPage":"فتح الصفحة","garden.previewChange":"انظر إلى هذا التغيير","garden.stoppedReview":"يمكنك رؤية النتيجة. لن يُحسب تخمينك الأول صوابًا أو خطأً."},"hi":{"garden.title":"आदेशों का बगीचा","garden.details":"खेल के बारे में","garden.coding":"कोडिंग","garden.home":"मुखपृष्ठ","garden.age":"6–8 साल · एक खिलाड़ी · अपना बगीचा बनाओ","garden.lead":"जिन कामों को दोहराना है, उन्हें घेरे में रखो।","garden.leadB":"दोनों कतारों के पौधों पर वही आदेश चलाओ।","garden.play":"खेलो","garden.copy":"वेबसाइट में जोड़ने का कोड कॉपी करो","garden.copied":"कॉपी हो गया!","garden.lesson":"गोल पत्तियाँ","garden.before":"गोल पत्तियों वाले पौधों को पानी देने की तैयारी","garden.after":"दोनों गाड़ियाँ घर पहुँच गईं","garden.altA":"दो गाड़ियाँ गमले 1 के पास खड़ी हैं। खाली बूँदें ऊपर के गमलों 1 और 3 और नीचे के गमलों 1 और 2 की गोल पत्तियाँ दिखाती हैं। हर गाड़ी एक पौधे को देखेगी और आगे बढ़ेगी, ऐसा चार बार होगा।","garden.altB":"दोनों गाड़ियाँ घर 5 पर पहुँच गई हैं। भरी बूँदें ऊपर के गमलों 1 और 3 और नीचे के गमलों 1 और 2 पर हैं। उसी दोहराव से अलग-अलग जगहों पर पानी पहुँचा।","garden.why":"ऊपर की कतार में गोल पत्तियों वाले सभी पौधे बिंदीदार गमलों में हैं। नीचे की कतार देखो। क्या वहाँ भी बिंदीदार गमलों में पानी देने से काम बनेगा?","garden.practice":"अभ्यास","garden.guess":"बताओ बूँदें कहाँ जाएँगी","garden.pair":"दो कतारें","garden.free":"बगीचा बनाओ","garden.example":"गोल पत्तियों का उदाहरण","garden.new":"नया बगीचा","garden.next":"आगे","garden.again":"फिर कोशिश करो","garden.start":"शुरुआत","garden.end":"मंज़िल","garden.lang":"भाषा","garden.low":"कम हलचल","garden.sound":"आवाज़","garden.temporary":"यह बगीचा थोड़ी देर के लिए है। पेज फिर से खोलने पर यह मिट जाएगा।","garden.stale":"दूसरे टैब में बगीचे का नया रूप सहेजा गया है। उसे खोलने के लिए पेज फिर से लोड करो। यहाँ किए गए बदलाव थोड़ी देर के लिए हैं।","garden.help":"कैसे खेलें","garden.move":"एक खाना आगे बढ़ो।","garden.water":"इस पौधे को पानी दो।","garden.round":"अगर पत्तियाँ गोल हैं, तो इस पौधे को पानी दो।","garden.sharp":"अगर पत्तियाँ नुकीली हैं, तो इस पौधे को पानी दो।","garden.dots":"अगर गमला बिंदीदार है, तो इस पौधे को पानी दो।","garden.stripes":"अगर गमला धारीदार है, तो इस पौधे को पानी दो।","garden.leafR":"गोल पत्तियाँ","garden.leafT":"नुकीली पत्तियाँ","garden.potD":"बिंदीदार गमला","garden.potP":"धारीदार गमला","garden.cart":"ओस की गाड़ी","garden.dry":"पानी चाहिए","garden.wet":"पानी मिल गया","garden.upper":"ऊपर की कतार","garden.lower":"नीचे की कतार","garden.skip":"छोड़ दिया","garden.ok":"हो गया!","garden.missing":"अभी भी सूखा है","garden.finish":"गाड़ी मंज़िल तक नहीं पहुँची","garden.outside":"गाड़ी मंज़िल से आगे निकल गई","garden.emptyCheck":"देखने के लिए पौधा नहीं है","garden.emptyWater":"पानी देने के लिए पौधा नहीं है","garden.run":"चलाओ","garden.step":"एक कदम","garden.stop":"रोको","garden.review":"फिर देखो","garden.undo":"पहले जैसा करो","garden.clear":"सब हटाओ","garden.erase":"एक ब्लॉक हटाओ","garden.slot":"खाली खाना","garden.code":"तुम्हारे आदेश","garden.loop":"दोहराव","garden.untie":"घेरा खोलो","garden.times":"{n} बार दोहराओ","garden.cost":"सिर्फ़ चार खाने हैं। दोहराव के लिए एक खाना चाहिए। जाँच और उसकी बूँद साथ रहती हैं और दो खाने लेती हैं।","garden.pick":"एक आदेश चुनो, फिर उसे रखने के लिए किसी खाने या ब्लॉक पर टैप करो।","garden.choose":"दोहराने के लिए पहला और आखिरी ब्लॉक टैप करो। एक ही ब्लॉक दोहराना है तो उसे दो बार टैप करो।","garden.last":"अब आखिरी ब्लॉक पर टैप करो।","garden.tip":"दोहराव पर टैप करो, फिर बूँद और तीर पर टैप करो। दो बार दोहराने के लिए सेट करो और «चलाओ» दबाओ।","garden.tipB":"अब सिर्फ़ पहले पौधे को पानी चाहिए। वही दोहराव चलाकर देखो।","garden.tipC":"क्या बूँद की जगह गोल पत्तियों की जाँच लगा सकते हो?","garden.goal":"हर खाली बूँद को एक बार भरो और झंडे पर रुको।","garden.rules":"गाड़ी हर बार अपने सामने का पौधा देखती है। उसे खाली बूँदें दिखाई नहीं देतीं।","garden.predict":"नीचे की कतार में किन पौधों को पानी मिलेगा? उन पर टैप करो, फिर अपना अंदाज़ा जाँचो।","garden.confirm":"मेरा अंदाज़ा जाँचो","garden.yours":"तुम्हारा अंदाज़ा","garden.actual":"पानी पाए गमले","garden.shift":"शुरुआत पीछे करो","garden.shiftTip":"खाली खाने से वही आदेश चलाओ।","garden.fix":"क्रम बदलो और फिर कोशिश करो।","garden.build":"एक औज़ार चुनो, फिर किसी गमले पर टैप करो। कुछ बगीचों का कोई हल नहीं भी हो सकता।","garden.swap":"दो गमलों की जगह बदलो","garden.changeLeaf":"पत्तियाँ बदलो","garden.changePot":"गमले का डिज़ाइन बदलो","garden.changeDrop":"खाली बूँद लगाओ या हटाओ","garden.size":"बगीचे का आकार","garden.changeStart":"शुरुआत का खाना बदलो","garden.first":"पहली बार चलाया","garden.rerun":"फिर चलाओ","garden.exit":"बाहर निकलो","garden.knot":"दोहराव का चक्कर","garden.none":"कोई नहीं","garden.pause":"थोड़ी देर रोको","garden.wrong":"इस पौधे को पानी की ज़रूरत नहीं थी।","garden.hit":"सही पहचाने गमले","garden.extra":"चुने गए गमले जिन्हें पानी नहीं मिला","garden.missed":"पानी पाए गमले जिन्हें नहीं चुना","garden.exact":"तुम्हारा पूरा अंदाज़ा सही निकला!","garden.differs":"तुम्हारा अंदाज़ा नतीजे से अलग था।","garden.twice":"इस पौधे को पहले ही पानी दिया जा चुका है।","garden.arrived":"गाड़ी झंडे तक पहुँच गई।","garden.guessAgain":"फिर से अंदाज़ा लगाओ","garden.syncGuess":"बगीचे की नई स्थिति देखने के लिए पेज फिर से लोड करो। फिर अपना अंदाज़ा जाँचो।","garden.reload":"पेज फिर से लोड करो","garden.stopping":"इस पेज पर खेल अभी रुका है। हम देख रहे हैं कि इस कोशिश को रोका जा सकता है या नहीं।","garden.settled":"यह कोशिश पहले ही पूरी हो चुकी है। तुम्हारा पहला अंदाज़ा सेव हो गया है।","garden.stopUnknown":"हम पक्का नहीं कर पाए कि यह कोशिश रुक गई। अपना बगीचा देखने के लिए पेज फिर से लोड करो।","garden.stopped":"यह कोशिश रुक गई है।","garden.applyEdit":"यह बदलाव करो","garden.cancelEdit":"रद्द करो","garden.previewSlot":"ब्लॉक {n}","garden.previewPot":"गमला {n}","garden.previewBrand":"क्या इस खेल का EduGameHQ पेज नए टैब में खोलना है?","garden.openPage":"पेज खोलो","garden.previewChange":"यह बदलाव देखो","garden.stoppedReview":"आप नतीजा देख सकते हैं। आपका पहला अनुमान सही या गलत नहीं गिना जाएगा।"},"zh":{"garden.title":"指令花园","garden.details":"游戏详情","garden.coding":"编程","garden.home":"首页","garden.age":"6–8 岁 · 单人 · 自己造花园","garden.lead":"圈起想重复的动作。","garden.leadB":"让两排植物跑同一套指令。","garden.play":"开始玩","garden.copy":"复制嵌入代码","garden.copied":"已复制！","garden.lesson":"圆叶","garden.before":"准备给圆叶植物浇水","garden.after":"两辆小车都到家了","garden.altA":"两辆小车在 1 号花盆旁等着。空水滴标出圆叶植物，上排是 1 号和 3 号，下排是 1 号和 2 号。每辆小车都会检查眼前的植物，再前进一步，一共重复四次。","garden.altB":"两辆小车都到了 5 号小屋。上排 1 号和 3 号花盆、下排 1 号和 2 号花盆旁的水滴填满了。同一个循环浇到了不同的位置。","garden.why":"上排的圆叶植物都长在点纹盆里。看看下排。只给点纹盆浇水，还能浇对吗？","garden.practice":"练习","garden.guess":"猜猜哪里会浇水","garden.pair":"两排植物","garden.free":"造花园","garden.example":"圆叶示例","garden.new":"新花园","garden.next":"下一个","garden.again":"再试一次","garden.start":"起点","garden.end":"终点","garden.lang":"语言","garden.low":"减少动效","garden.sound":"声音","garden.temporary":"这是临时花园，刷新页面就会清空。","garden.stale":"另一标签页保存了更新的花园。刷新页面就能打开它。这里的改动是临时的。","garden.help":"怎么玩","garden.move":"向前走一格。","garden.water":"给这株植物浇水。","garden.round":"如果是圆叶，就给这株植物浇水。","garden.sharp":"如果是尖叶，就给这株植物浇水。","garden.dots":"如果是点纹盆，就给这株植物浇水。","garden.stripes":"如果是条纹盆，就给这株植物浇水。","garden.leafR":"圆叶","garden.leafT":"尖叶","garden.potD":"点纹盆","garden.potP":"条纹盆","garden.cart":"露珠小车","garden.dry":"需要浇水","garden.wet":"已浇水","garden.upper":"上排","garden.lower":"下排","garden.skip":"已跳过","garden.ok":"成功啦！","garden.missing":"还有没浇到的","garden.finish":"没到终点","garden.outside":"越过终点了","garden.emptyCheck":"这里没有植物可检查","garden.emptyWater":"这里没有植物可浇水","garden.run":"运行","garden.step":"单步","garden.stop":"停止","garden.review":"回看","garden.undo":"撤销","garden.clear":"清空","garden.erase":"移除一个积木","garden.slot":"空格","garden.code":"你的指令","garden.loop":"循环","garden.untie":"解开循环","garden.times":"重复 {n} 次","garden.cost":"只有四格。一个循环占一格。检查和对应的水滴连在一起，占两格。","garden.pick":"选一条指令，再点一个空格或积木，把指令放在那里。","garden.choose":"点选循环的第一块和最后一块。只想循环一块，就点同一块两次。","garden.last":"现在点最后一块积木。","garden.tip":"先点「循环」，再点水滴和箭头。设为重复两次，再点「运行」。","garden.tipB":"现在只有第一株植物需要水。运行同一个循环，看看会怎样。","garden.tipC":"能把水滴换成检查圆叶的指令吗？","garden.goal":"每个空水滴只填满一次，最后停在旗子旁。","garden.rules":"小车每次都检查当前格的植物。它看不见空水滴。","garden.predict":"下排哪些植物会浇到水？点选它们，再验证你的猜想。","garden.confirm":"验证猜想","garden.yours":"你的猜想","garden.actual":"浇过水的花盆","garden.shift":"把起点往后移","garden.shiftTip":"从空格出发，运行同一套指令。","garden.fix":"换个顺序，再试一次。","garden.build":"选一个工具，再点一个花盆。有些花园可能没有解。","garden.swap":"交换两个花盆","garden.changeLeaf":"更换叶形","garden.changePot":"更换盆纹","garden.changeDrop":"添加或移除空水滴","garden.size":"花园大小","garden.changeStart":"更改起点格","garden.first":"首次运行","garden.rerun":"再次运行","garden.exit":"退出","garden.knot":"循环轮次","garden.none":"无","garden.pause":"暂停","garden.wrong":"这株植物不需要水。","garden.hit":"猜中","garden.extra":"多猜","garden.missed":"漏猜","garden.exact":"全猜对了！","garden.differs":"猜想和结果不同。","garden.twice":"这株植物已经浇过了。","garden.arrived":"已到旗子旁。","garden.guessAgain":"再猜一次","garden.syncGuess":"请刷新页面同步花园，再验证猜想。","garden.reload":"刷新页面","garden.stopping":"这里已暂停，正在确认能否停止这一轮。","garden.settled":"这一轮已结算，第一次猜想已保存。","garden.stopUnknown":"还没确认是否停止，请刷新页面查看花园。","garden.stopped":"这一轮已停止。","garden.applyEdit":"确认修改","garden.cancelEdit":"取消","garden.previewSlot":"积木 {n}","garden.previewPot":"{n} 号花盆","garden.previewBrand":"要在新标签页打开 EduGameHQ 上的本游戏页面吗？","garden.openPage":"打开页面","garden.previewChange":"看看这次修改","garden.stoppedReview":"本次结果可查看，不计作首次答对或答错。"},"ru":{"garden.title":"Сад команд","garden.details":"Об игре","garden.coding":"Программирование","garden.home":"Главная","garden.age":"6–8 лет · Один игрок · Создай свой сад","garden.lead":"Обведи действия, которые хочешь повторить.","garden.leadB":"Запусти одни и те же команды для обоих рядов растений.","garden.play":"Играть","garden.copy":"Скопировать код для вставки","garden.copied":"Скопировано!","garden.lesson":"Круглые листья","garden.before":"Всё готово к поливу растений с круглыми листьями","garden.after":"Обе тележки дома","garden.altA":"Две тележки ждут у горшка 1. Пустые капли отмечают круглые листья у горшков 1 и 3 в верхнем ряду и 1 и 2 в нижнем. Каждая тележка четыре раза подряд будет осматривать растение и ехать вперёд.","garden.altB":"Обе тележки добрались до домика 5. Полные капли отмечают горшки 1 и 3 в верхнем ряду и 1 и 2 в нижнем. Один и тот же цикл полил растения в разных местах.","garden.why":"В верхнем ряду все растения с круглыми листьями растут в горшках в горошек. Посмотри на нижний ряд. Там тоже получится, если поливать горшки в горошек?","garden.practice":"Тренировка","garden.guess":"Угадай, куда попадут капли","garden.pair":"Два ряда","garden.free":"Создать сад","garden.example":"Пример с круглыми листьями","garden.new":"Новый сад","garden.next":"Дальше","garden.again":"Попробовать снова","garden.start":"Старт","garden.end":"Финиш","garden.lang":"Язык","garden.low":"Меньше движения","garden.sound":"Звук","garden.temporary":"Это временный сад. Он исчезнет, если обновить страницу.","garden.stale":"В другой вкладке сохранён более новый сад. Обнови страницу, чтобы его открыть. Изменения здесь временные.","garden.help":"Как играть","garden.move":"Проедь на одну клетку вперёд.","garden.water":"Полей это растение.","garden.round":"Если листья круглые, полей это растение.","garden.sharp":"Если листья заострённые, полей это растение.","garden.dots":"Если горшок в горошек, полей это растение.","garden.stripes":"Если горшок в полоску, полей это растение.","garden.leafR":"Круглые листья","garden.leafT":"Заострённые листья","garden.potD":"Горшок в горошек","garden.potP":"Горшок в полоску","garden.cart":"Тележка с росой","garden.dry":"Нужна вода","garden.wet":"Полито","garden.upper":"Верхний ряд","garden.lower":"Нижний ряд","garden.skip":"Пропущено","garden.ok":"Получилось!","garden.missing":"Ещё не полито","garden.finish":"Тележка не доехала до финиша","garden.outside":"Тележка проехала мимо финиша","garden.emptyCheck":"Здесь нет растения для проверки","garden.emptyWater":"Здесь нечего поливать","garden.run":"Запустить","garden.step":"Один шаг","garden.stop":"Остановить","garden.review":"Пересмотреть","garden.undo":"Отменить","garden.clear":"Очистить","garden.erase":"Убрать блок","garden.slot":"Пустая клетка","garden.code":"Твои команды","garden.loop":"Цикл","garden.untie":"Развязать петлю","garden.times":"Повторить {n} раза","garden.cost":"Всего четыре клетки. Циклу нужна одна. Проверка и её капля идут вместе и занимают две клетки.","garden.pick":"Выбери команду, затем нажми на клетку или блок, чтобы поставить её туда.","garden.choose":"Нажми на первый и последний блок цикла. Чтобы повторять один блок, нажми на него дважды.","garden.last":"Теперь нажми на последний блок.","garden.tip":"Нажми на цикл, затем на каплю и стрелку. Выбери два повтора и нажми «Запустить».","garden.tipB":"Теперь вода нужна только первому растению. Запусти тот же цикл и посмотри, что будет.","garden.tipC":"Можешь заменить каплю проверкой на круглые листья?","garden.goal":"Наполни каждую пустую каплю один раз и остановись у флажка.","garden.rules":"Тележка каждый раз проверяет растение, у которого стоит. Пустых капель она не видит.","garden.predict":"Какие растения в нижнем ряду получат воду? Нажми на них, затем проверь свою догадку.","garden.confirm":"Проверить догадку","garden.yours":"Твоя догадка","garden.actual":"Политые горшки","garden.shift":"Сдвинь старт назад","garden.shiftTip":"Запусти те же команды с пустой клетки.","garden.fix":"Измени порядок и попробуй снова.","garden.build":"Выбери инструмент и нажми на горшок. У некоторых садов может не быть решения.","garden.swap":"Поменять два горшка местами","garden.changeLeaf":"Изменить листья","garden.changePot":"Изменить узор горшка","garden.changeDrop":"Добавить или убрать пустую каплю","garden.size":"Размер сада","garden.changeStart":"Изменить стартовую клетку","garden.first":"Первый запуск","garden.rerun":"Запустить снова","garden.exit":"Выйти","garden.knot":"Круг цикла","garden.none":"Нет","garden.pause":"Пауза","garden.wrong":"Этому растению не нужна была вода.","garden.hit":"Угаданные горшки","garden.extra":"Выбранные горшки без полива","garden.missed":"Политые горшки, которые ты не выбрал","garden.exact":"Всё угадано!","garden.differs":"Твоя догадка отличалась от результата.","garden.twice":"Это растение уже полили.","garden.arrived":"Тележка доехала до флажка.","garden.guessAgain":"Угадать ещё раз","garden.syncGuess":"Обнови страницу, чтобы загрузить последние изменения в саду, а потом проверь свою догадку.","garden.reload":"Обновить страницу","garden.stopping":"Здесь игра на паузе. Проверяем, можно ли остановить этот запуск.","garden.settled":"Этот запуск уже завершился. Твоя первая догадка сохранена.","garden.stopUnknown":"Не удалось подтвердить остановку. Обнови страницу, чтобы проверить свой сад.","garden.stopped":"Этот запуск остановлен.","garden.applyEdit":"Внести изменение","garden.cancelEdit":"Отмена","garden.previewSlot":"Блок {n}","garden.previewPot":"Горшок {n}","garden.previewBrand":"Открыть страницу этой игры на EduGameHQ в новой вкладке?","garden.openPage":"Открыть страницу","garden.previewChange":"Посмотри, что изменится","garden.stoppedReview":"Можно посмотреть результат. Первая догадка не засчитается как верная или неверная."},"he":{"garden.title":"גן הפקודות","garden.details":"על המשחק","garden.coding":"תכנות","garden.home":"דף הבית","garden.age":"גילאי 6–8 · משחק ליחיד · בונים גן משלכם","garden.lead":"הקיפו את הפעולות שתרצו לחזור עליהן.","garden.leadB":"הפעילו את אותן פקודות בשתי שורות הצמחים.","garden.play":"לשחק","garden.copy":"העתקת קוד הטמעה","garden.copied":"הקוד הועתק!","garden.lesson":"עלים עגולים","garden.before":"מוכנים להשקות את הצמחים עם העלים העגולים","garden.after":"שתי העגלות הגיעו הביתה","garden.altA":"שתי עגלות מחכות ליד עציץ 1. טיפות ריקות מסמנות את העלים העגולים בעציצים 1 ו־3 למעלה ובעציצים 1 ו־2 למטה. כל עגלה תבדוק צמח ותתקדם, ארבע פעמים.","garden.altB":"שתי העגלות הגיעו לבית 5. טיפות מלאות מסמנות את עציצים 1 ו־3 למעלה ואת עציצים 1 ו־2 למטה. אותה לולאה השקתה מקומות שונים.","garden.why":"בשורה העליונה כל הצמחים עם העלים העגולים גדלים בעציצים עם נקודות. הביטו למטה. האם השקיית העציצים עם הנקודות תעבוד גם שם?","garden.practice":"אימון","garden.guess":"נחשו לאן יגיעו הטיפות","garden.pair":"שתי שורות","garden.free":"לבנות","garden.example":"דוגמה עם עלים עגולים","garden.new":"גן חדש","garden.next":"הבא","garden.again":"לנסות שוב","garden.start":"התחלה","garden.end":"סיום","garden.lang":"שפה","garden.low":"פחות תנועה","garden.sound":"צליל","garden.temporary":"זה גן זמני. רענון הדף ימחק אותו.","garden.stale":"גרסה חדשה יותר של הגן נשמרה בכרטיסייה אחרת. רעננו את הדף כדי לפתוח אותה. השינויים כאן זמניים.","garden.help":"איך משחקים","garden.move":"התקדמו משבצת אחת.","garden.water":"השקו את הצמח הזה.","garden.round":"אם העלים עגולים, השקו את הצמח הזה.","garden.sharp":"אם העלים מחודדים, השקו את הצמח הזה.","garden.dots":"אם יש נקודות על העציץ, השקו את הצמח הזה.","garden.stripes":"אם יש פסים על העציץ, השקו את הצמח הזה.","garden.leafR":"עלים עגולים","garden.leafT":"עלים מחודדים","garden.potD":"עציץ עם נקודות","garden.potP":"עציץ עם פסים","garden.cart":"עגלת הטל","garden.dry":"צריך מים","garden.wet":"הושקה","garden.upper":"השורה העליונה","garden.lower":"השורה התחתונה","garden.skip":"דולג","garden.ok":"הצלחנו!","garden.missing":"עדיין יבש","garden.finish":"העגלה לא הגיעה לסיום","garden.outside":"העגלה עברה את קו הסיום","garden.emptyCheck":"אין כאן צמח לבדוק","garden.emptyWater":"אין כאן צמח להשקות","garden.run":"להפעיל","garden.step":"צעד אחד","garden.stop":"לעצור","garden.review":"לצפות שוב","garden.undo":"לבטל פעולה","garden.clear":"לנקות הכול","garden.erase":"להסיר לבנה","garden.slot":"משבצת ריקה","garden.code":"הפקודות שלך","garden.loop":"לולאה","garden.untie":"להתיר את הלולאה","garden.times":"לחזור {n} פעמים","garden.cost":"יש רק ארבע משבצות. לולאה תופסת אחת. הבדיקה והטיפה שלה נשארות יחד ותופסות שתיים.","garden.pick":"בחרו פקודה, ואז הקישו על משבצת או על לבנה כדי לשים אותה שם.","garden.choose":"הקישו על הלבנה הראשונה והאחרונה בלולאה. כדי לחזור על לבנה אחת, הקישו עליה פעמיים.","garden.last":"עכשיו הקישו על הלבנה האחרונה.","garden.tip":"הקישו על הלולאה, ואז על הטיפה והחץ. בחרו שתי חזרות ולחצו על ״להפעיל״.","garden.tipB":"עכשיו רק הצמח הראשון צריך מים. הפעילו את אותה לולאה והסתכלו.","garden.tipC":"האם אפשר להחליף את הטיפה בבדיקה אם העלים עגולים?","garden.goal":"מלאו כל טיפה ריקה פעם אחת וסיימו ליד הדגל.","garden.rules":"העגלה בודקת כל פעם את הצמח שלידה. היא לא רואה את הטיפות הריקות.","garden.predict":"אילו צמחים יקבלו מים בשורה התחתונה? הקישו עליהם ובדקו את הניחוש שלכם.","garden.confirm":"לבדוק את הניחוש שלי","garden.yours":"הניחוש שלך","garden.actual":"עציצים שקיבלו מים","garden.shift":"להזיז את נקודת ההתחלה לאחור","garden.shiftTip":"הפעילו את אותן פקודות מהמשבצת הריקה.","garden.fix":"שנו את הסדר ונסו שוב.","garden.build":"בחרו כלי ואז הקישו על עציץ. יכול להיות שלחלק מהגנים אין פתרון.","garden.swap":"להחליף מקום בין שני עציצים","garden.changeLeaf":"לשנות את העלים","garden.changePot":"לשנות את הדוגמה על העציץ","garden.changeDrop":"להוסיף או להסיר טיפה ריקה","garden.size":"גודל הגן","garden.changeStart":"לשנות את משבצת ההתחלה","garden.first":"הפעלה ראשונה","garden.rerun":"להפעיל שוב","garden.exit":"לצאת","garden.knot":"סיבוב בלולאה","garden.none":"אין","garden.pause":"השהיה","garden.wrong":"הצמח הזה לא היה צריך מים.","garden.hit":"עציצים שניחשתם נכון","garden.extra":"עציצים שבחרתם ולא קיבלו מים","garden.missed":"עציצים שקיבלו מים ולא בחרתם","garden.exact":"ניחשתם הכול נכון!","garden.differs":"הניחוש שלכם היה שונה מהתוצאה.","garden.twice":"הצמח הזה כבר קיבל מים.","garden.arrived":"העגלה הגיעה לדגל.","garden.guessAgain":"לנחש שוב","garden.syncGuess":"רעננו את הדף כדי לעדכן את הגינה, ואז בדקו את הניחוש.","garden.reload":"רענון הדף","garden.stopping":"כאן המשחק בהשהיה. בודקים אם אפשר לעצור את ההפעלה הזאת.","garden.settled":"ההפעלה הזאת כבר הסתיימה. הניחוש הראשון שלך נשמר.","garden.stopUnknown":"לא הצלחנו לוודא שההפעלה נעצרה. רעננו את הדף כדי לבדוק מה קורה בגינה.","garden.stopped":"ההפעלה הזאת נעצרה.","garden.applyEdit":"לבצע את השינוי","garden.cancelEdit":"ביטול","garden.previewSlot":"לבנה {n}","garden.previewPot":"עציץ {n}","garden.previewBrand":"לפתוח את הדף של המשחק הזה ב־EduGameHQ בכרטיסייה חדשה?","garden.openPage":"לפתוח את הדף","garden.previewChange":"הצצה לשינוי","garden.stoppedReview":"אפשר לראות את התוצאה. הניחוש הראשון לא ייחשב נכון או שגוי."}}
+const locales={en:'English',es:'Español','pt-BR':'Português (Brasil)',fr:'Français',de:'Deutsch',ja:'日本語',ko:'한국어',ar:'العربية',hi:'हिन्दी',zh:'中文',ru:'Русский',he:'עברית'}
+function locale(s){
+ return Object.keys(locales).find(l=>l.split('-')[0]===s?.toLowerCase().split('-')[0])
+}
+let lang=locale(new URL(location.href).searchParams.get('lang'))||locale(navigator.language)||'en'
+const t=k=>words[lang]['garden.'+k]
+const prefix=()=>lang==='en'?'':lang.toLowerCase()+'/'
+const detail=()=>`https://www.edugamehq.com/${prefix()}games/command-garden/`
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const $=id=>document.getElementById(id)
+function language(){
+ document.documentElement.lang=lang
+ document.documentElement.dir=['ar','he'].includes(lang)?'rtl':'ltr'
+ document.title=t('title')
+ return `<select id="language" aria-label="${t('lang')}">${Object.entries(locales).map(([v,name])=>`<option value="${v}" ${v===lang?'selected':''}>${name}</option>`).join('')}</select>`
+}
+function local(file,params={}){
+ const u=new URL(file,location.href)
+ u.search=location.search
+ u.hash=location.hash
+ u.searchParams.set('lang',lang)
+ for(const [k,v] of Object.entries(params))u.searchParams.set(k,v)
+ return esc(u.href)
+}
+document.addEventListener('change',e=>{
+ if(e.target.id!=='language')return
+ lang=e.target.value
+ try{const u=new URL(location.href); u.searchParams.set('lang',lang); history.replaceState(history.state,'',u)}catch{}
+ render()
+ $('language').focus({preventScroll:true})
+ if(typeof save==='function')save()
+})
+
+;
+const svg=(body,box='0 0 48 48',cls='')=>`<svg aria-hidden="true" class="${cls}" viewBox="${box}" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
+const path=(d,fill='none',stroke='#184c48',w=2)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`
+const circle=(x,y,r,fill,stroke='none',w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`
+const ink='#184c48',cream='#fff9dc'
+const drop=(full=true)=>svg(path('M24 4C20 12 9 21 9 30a15 15 0 0030 0C39 21 28 12 24 4Z',full?'#2bbcf3':'#f6feff','#11547f',3.6)+path('M16 29q0 5 5 7','none',full?'white':'#9cdbee',4))
+const cart=svg(path('M12 27L3 21l2-5 12 2M36 23Q49 13 45 29Q44 36 38 33','#ffbf48')+
+path('M25 2Q41 15 39 25Q39 37 25 37Q10 37 11 25Q10 16 25 2Z','#55d9fc')+path('M16 19L21 12','none','white',3)+
+path('M9 29Q21 34 41 29L39 39H12Z','#ffb83d')+[16,34].map(x=>circle(x,40,6,ink)+circle(x,40,2.5,cream)).join('')+
+circle(23,21,2,ink)+circle(33,21,2,ink)+path('M26 24q2 3 5 0')+circle(19,25,2,'#ff9e78'))
+function leaves(shape){
+  return path('M24 32V20','none',ink,3)+
+  [0,1].map(i=>`<g transform="${i?'translate(48 -4) scale(-1 1)':''}">${shape==='R'?circle(14,16,10,i?'#8ddf54':'#4aca86',ink,2.3):path('M2 4Q24 6 22 25Q5 26 2 4Z',i?'#8ddf54':'#4aca86',ink,2.3)}${path('M24 26L13 16')}</g>`).join('')
+}
+function pot(pattern){
+ return path('M6 29L10 49Q24 54 38 49L42 29Z','#e97952')+path('M6 26H42Q46 26 44 32H4Q2 26 6 26Z','#ffbb70')+
+ (pattern==='D'?[15,24,33].map(x=>circle(x,41,3.5,cream)).join(''):path('M11 38H37M12 45H36','none',cream,3.6))
+}
+const plant=p=>svg(leaves(p[0])+pot(p[1]),'0 0 48 54')
+const house=svg(path('M6 22V44H42V22','#ffefbc')+path('M2 22L24 3L46 22L42 26L24 11L6 26Z','#ef7853')+path('M17 44V32a7 7 0 0114 0V44','#34968a')+circle(24,20,3,cream,ink))
+const flag=svg(path('M9 43V5','none',ink,4)+path('M10 6H42L34 16L42 26H10Z','#ffbc36'))
+const arrow=svg(path('M4 17H25V7L45 24L25 41V31H4Z','#ffb537','currentColor',3))
+const loopIcon=svg(path('M36 12a17 17 0 10-1 25Q44 29 36 24Q30 21 29 28Q28 35 43 42M24 13L37 13L36 2','none','#ab5725',5))
+const icon={
+ run:'M13 6L41 24L13 42Z',step:'M8 9L30 24L8 39ZM39 9V39',pause:'M15 10V38M33 10V38',stop:'M10 10H38V38H10Z',
+ undo:'M6 20L17 9M6 20L17 31M6 20H29Q44 20 40 34L37 39',clear:'M7 12H41M19 5H29M12 12L15 42H33L36 12M21 21V34M27 21V34',
+ erase:'M8 33L30 8L43 21L24 42H17ZM18 23L31 36M20 42H41',review:'M24 11L6 24L24 37ZM41 11L24 24L41 37Z',
+ next:'M16 8L32 24L16 40',prev:'M32 8L16 24L32 40',swap:'M6 15H42L33 6M42 33H6L15 42',untie:'M10 10L38 38M38 10L10 38',
+ ok:'M6 24L19 37L42 10',help:'M15 15a10 10 0 1120 0c0 9-11 8-11 15M24 40v1'
+}
+const mark=k=>svg(path(icon[k],['run','step','stop','review'].includes(k)?'currentColor':'none','currentColor',4))
+// Two distinct silhouettes even without their labels or colour.
+const actionArt=body=>svg(body,'0 0 48 48','action-art').replace('<svg ','<svg focusable="false" ')
+const guessAgainArt=actionArt(
+ path('M19 7C9 7 5 14 5 23v2M1 19l4 7 7-6','none','white',4)+
+ path('M21 12a8 8 0 1 1 13 6q-5 3-5 6','none','#ffe594',4.5)+circle(29,29,2.2,'white')+
+ path('M15 32H44V36H15ZM18 39H41L39 46H20Z','white','none'))
+const reloadArt=actionArt(
+ path('M29 43H7V4H26L37 15V20M25 5V16H36M13 22H21M13 29H18','none','white',3.7)+
+ path('M23 34a10 10 0 0 1 18-6l2 3M43 23V31H35M43 36a10 10 0 0 1-18 5l-2-3M23 45V37H31','none','#ffe594',3.5))
+const keys={M:'move',W:'water',R:'round',T:'sharp',D:'dots',P:'stripes'}
+function symbol(a){
+ if(a==='M')return arrow
+ if(a==='W')return drop()
+ return svg('RT'.includes(a)?leaves(a):pot(a),'RT'.includes(a)?'0 -3 48 36':'1 16 46 44')
+}
+const block=a=>weight(a)===1?symbol(a):`<span class="cond">${symbol(a)}<b>›</b>${drop()}</span>`
+function scenery(){
+ const hills=path('M0 110Q90 5 260 106T630 62T900 60V440H0','#9adb9d','none')+
+ path('M0 98Q80 120 220 86T550 112T900 72V440H0','#70c798','none')
+ const framing=[0,1].map(i=>`<g transform="${i?'translate(900 0) scale(-1 1)':''}">${path('M0 0L30 440H63L32 0','#896347','none')}${Array.from({length:30},(_,j)=>circle(j*47%96-20,j*79%445,20+j%20,['#207c61','#308f65','#50ac6a','#73c369'][j%4])).join('')}${[0,1,2,3,4,5,6].map(j=>`<g transform="translate(${(j*37)%80+15} ${j*61+20})">${[0,1,2,3,4].map(a=>circle(7*Math.cos(a*1.257),7*Math.sin(a*1.257),5,j%2?'#ffe7e3':'#fff9cf')).join('')}${circle(0,0,5,'#ffb632')}</g>`).join('')}</g>`).join('')
+ return svg(circle(720,58,38,'#fff3b1')+path('M160 45q4-20 29-15q18-34 50 1q25-3 28 14Z M480 29q10-15 25-13q15-21 30 1q20 0 23 12Z','white','none')+hills+framing,'0 0 900 440','scenery').replace('<svg','<svg preserveAspectRatio="none"')
+}
+const hourglass=actionArt(path('M10 6H38V12Q38 17 27 24Q38 31 38 36V42H10V36Q10 31 21 24Q10 17 10 12Z','#e1f7f6',ink,3)+
+ path('M14 14H34L24 22ZM14 38L24 31L34 38Z','#ee9227','none')+path('M7 4H41M7 44H41','none',ink,4)+circle(24,27,2,'#c66310'))
+const retryCart=actionArt(path('M9 4V42M10 5H26L22 11L26 16H10','#ffcb58',ink,3)+path('M44 17Q43 8 31 8M36 3L30 8L36 13','none',ink,3.4)+
+ path('M31 16Q47 32 32 35Q15 33 31 16Z','#63ddfd')+path('M17 30L24 33H44L42 40H23Z','#ffbf48')+
+ circle(26,42,4,ink)+circle(39,42,4,ink)+circle(29,27,1.5,ink)+circle(35,27,1.5,ink))
+
+;
+'use strict'
+const base=[['RD','TP','RD','TP'],['RP','RD','TD','TP']]
+const weight=a=>'MW'.includes(a)?1:2
+function cost(code,rope){
+  return [...code].reduce((total,a)=>total+weight(a),Number(!!rope))
+}
+function expand(code,rope){
+  const tape=[]
+  for(let i=0;i<code.length;i++){
+    if(rope&&rope.a===i){
+      for(let k=1;k<=rope.count;k++)
+        for(let j=i;j<=rope.b;j++) tape.push({i:j,k,op:code[j]})
+      i=rope.b
+    }else tape.push({i,k:0,op:code[i]})
+  }
+  return tape
+}
+// Only the plant is observable to a conditional. Goals belong to the judge.
+function act(op,pos,end,plant){
+  if(op==='M') return pos===end?'outside':'move'
+  if(!plant) return op==='W'?'emptyWater':'emptyCheck'
+  return op==='W'||plant.includes(op)?'water':'skip'
+}
+function trace(bed,start,goal,tape){
+  let pos=start+1,end=bed.length+pos
+  const drops=[],steps=[],feedback=[]
+  for(const {op} of tape){
+    let result=act(op,pos,end,bed[pos-1])
+    if(result==='move')pos++
+    if(result==='water'){
+      if(drops.includes(pos))result='twice'
+      else{
+        drops.push(pos)
+        if(!goal.includes(pos))result='wrong'
+      }
+    }
+    steps.push([op,pos,result,[...drops]])
+    if(!['move','water','skip'].includes(result)){
+      feedback.push(result)
+      break
+    }
+  }
+  if(!feedback.length){
+    if(goal.some(p=>!drops.includes(p)))feedback.push('missing')
+    if(pos!==end)feedback.push('finish')
+    if(!feedback.length)feedback.push('ok')
+  }
+  return {end,steps,stop:feedback[0],feedback}
+}
+function trial({beds,start,goals,code,rope}){
+  const tape=expand(code,rope)
+  const rows=beds.map((bed,i)=>trace(bed,start,goals[i],tape))
+  return {rows,tape,length:Math.max(...rows.map(r=>r.steps.length))}
+}
+function formal(random=Math.random){
+  const type=Math.floor(random()*16),n=3+(type>>3),rule='RTDP'[(type>>1)%4],start=type%2-1
+  const perm=Array.from({length:n},(_,i)=>i)
+  for(let i=n-1;i;i--){
+    const j=Math.floor(random()*(i+1))
+    ;[perm[i],perm[j]]=[perm[j],perm[i]]
+  }
+  const beds=base.map(row=>perm.map(i=>row[i]))
+  const goals=beds.map(row=>row.flatMap((p,i)=>p.includes(rule)?[i+1]:[]))
+  return {beds,start,goals,type}
+}
+if(typeof module!=='undefined')module.exports={expand,trace,formal,cost}
+
+;
+let db,rev=null,storage='temporary',queue=Promise.resolve()
+const embedded=self!==top
+// This tab can reload before an IndexedDB write starts. Record the latest
+// snapshot and the only predecessor revisions this tab is allowed to replace.
+const journal='ehq-command-garden-r1.pending'
+const writes=[],sealing=new WeakSet()
+const interruptedKey=journal+'.stopped'
+let durable=false
+const needsSync=()=>durable&&!!storage
+const isGuess=s=>s.mode==='guess'&&!s.stage
+const unique=()=>crypto.getRandomValues(new Uint32Array(4)).join('-')
+const stopKey=run=>interruptedKey+'.'+run
+let predictionDue=null,stopNotice=''
+function stopped(run){
+ if(!durable||!run)return false
+ try{return localStorage.getItem(stopKey(run))!==null}catch{return false}
+}
+// A stop and the final decision serialize on the same store. Enqueue the
+// request now, but expose its outcome only after this transaction commits.
+function publishStop(run,base=rev){
+ const key=stopKey(run),marker={run,base}
+ return new Promise((resolve,reject)=>{
+   const tx=db.transaction('gardens','readwrite')
+   const store=tx.objectStore('gardens')
+   const timer=setTimeout(()=>{try{tx.abort()}catch{}},5000)
+   let record,settled=false
+   store.add(marker,key).onerror=e=>{
+     if(e.target.error.name==='ConstraintError')e.preventDefault()
+   }
+   const read=store.get('current')
+   read.onsuccess=()=>{
+     record=read.result
+     const saved=record?.game.sessions.guess
+     settled=saved?.run===run&&!!record.game.stats['guess-0']?.firstPrediction
+     if(settled)store.delete(key)
+   }
+   tx.onabort=()=>{clearTimeout(timer);reject()}
+   tx.oncomplete=()=>{
+     clearTimeout(timer)
+     if(!settled)try{localStorage.setItem(key,JSON.stringify(marker))}catch{}
+     resolve({record,settled})
+   }
+ })
+}
+function interrupt(g,run){
+ const s=g.sessions.guess
+ if(!s||!isGuess(s)||s.run!==run||s.attempts!==1)return
+ s.interrupted=true
+ s.stoppedRun=run
+ if(['auto','paused'].includes(s.status))resetTrace(s)
+}
+// A queued writer cannot see a stop queued behind it. Its first transaction
+// may store a candidate, but only a subsequent transaction can decide it.
+function reconcile(store,record,current,done,decide=false){
+ const g=record?.game,s=g?.sessions.guess,proposal=record?.proposal
+ const committed=current?.game.stats['guess-0']?.firstPrediction
+ if(committed&&g?.stats['guess-0']){
+   g.stats['guess-0'].firstPrediction=committed
+   delete record.proposal
+   done(false)
+   return
+ }
+ const run=proposal?.run||(s?.attempts===1&&isGuess(s)&&s.run)
+ if(!run){done(false);return}
+ const q=store.count(stopKey(run))
+ q.onsuccess=()=>{
+   const cancelled=!!q.result
+   const counters=g.stats['guess-0']
+   if(cancelled){
+     interrupt(g,run)
+     delete record.proposal
+   }else if(proposal&&decide){
+     counters.firstPrediction=proposal.value
+     delete record.proposal
+   }
+   done(cancelled,run)
+ }
+}
+// Called only after the terminal snapshot (or its journal recovery) commits.
+// Keep its revision: this fills in the decision for that exact snapshot.
+// A second reader can finish it after a crash. A different revision wins.
+function settleCandidate(record){
+ if(!record?.proposal)return record
+ return new Promise((resolve,reject)=>{
+   const tx=db.transaction('gardens','readwrite')
+   const store=tx.objectStore('gardens'),read=store.get('current')
+   let latest
+   const timeout=setTimeout(()=>{try{tx.abort()}catch{}},5000)
+   read.onsuccess=()=>{
+     latest=read.result
+     if(latest?.rev!==record.rev||!latest.proposal)return
+     if(latest.proposal.run!==record.proposal.run){tx.abort();return}
+     reconcile(store,latest,latest,()=>store.put(latest,'current'),true)
+   }
+   tx.onabort=()=>{clearTimeout(timeout);reject()}
+   tx.oncomplete=()=>{clearTimeout(timeout);resolve(latest)}
+ })
+}
+function requestStop(s){
+ s.status='paused'
+ stopNotice='stopping'
+ try{sessionStorage.setItem(interruptedKey,JSON.stringify({base:rev,run:s.run}))}
+ catch{}
+ const decision=publishStop(s.run).catch(()=>null)
+ render()
+ return queue=Promise.all([queue,decision]).then(([,outcome])=>{
+   try{sessionStorage.removeItem(interruptedKey)}catch{}
+   if(!outcome){
+     stopNotice='stopUnknown'
+   }else if(outcome.settled){
+     // Read the winner, including its statistics and settings. Never
+     // replace it with the old page's paused snapshot.
+     game=outcome.record.game
+     game.current='guess'
+     rev=outcome.record.rev
+     stopNotice='settled'
+   }else if(outcome.record?.game.sessions.guess?.run!==s.run){
+     temporary('stale')
+     stopNotice='syncGuess'
+   }else{
+     interrupt(game,s.run)
+     if(rev!==outcome.record.rev)temporary('stale')
+     stopNotice='stopped'
+   }
+   render()
+   focusPlayback()
+ })
+}
+function restoreGuess(){
+ const s=game.sessions.guess
+ // An immediate reload may recover the sealed choice before its first step.
+ if(s&&isGuess(s)&&s.run&&!s.log&&['auto','paused'].includes(s.status)){
+   s.log=trial(s.board)
+   s.status='paused'
+ }
+}
+function checkpoint(){
+ if(writes.length)sessionStorage.setItem(journal,JSON.stringify({
+   bases:[rev,...writes.map(r=>r.rev)],snapshot:writes.at(-1)
+ }))
+ else sessionStorage.removeItem(journal)
+}
+function temporary(reason='temporary'){
+ storage=reason
+ try{sessionStorage.removeItem(journal)}catch{}
+ notice()
+ if(isGuess(session()))queueMicrotask(render)
+}
+const clone=structuredClone
+function fresh(mode){
+ let board={beds:clone(base),goals:[[1,3],[1,2]],start:0,code:'',rope:null}
+ if(mode==='pair')Object.assign(board,formal())
+ if(mode==='practice')Object.assign(board,{beds:[['RD','TP']],goals:[[1,2]],code:'WM'})
+ if(mode==='guess'){
+   board.beds[1][1]='TD'
+   board.goals[1]=[1]
+ }
+ if(mode==='guess'||mode==='example')Object.assign(board,{code:'RM',rope:{a:0,b:1,count:4}})
+ return {mode,board,stage:0,attempts:0,picks:[],past:[],at:0,status:'edit',tool:'changeLeaf'}
+}
+let game={current:'practice',sessions:{practice:fresh('practice')},stats:{},low:matchMedia('(prefers-reduced-motion:reduce)').matches,sound:false}
+const session=()=>game.sessions[game.current]
+async function load(){
+ if(!embedded)try{
+   const pending=JSON.parse(sessionStorage.getItem(journal))
+   const stop=JSON.parse(sessionStorage.getItem(interruptedKey))
+   let replay
+   let record=await new Promise((resolve,reject)=>{
+     let late=false
+     let tx
+     const req=indexedDB.open('ehq-command-garden-r1',1)
+     const timeout=setTimeout(()=>{late=true;durable=true;reject();try{tx?.abort()}catch{}},5000)
+     req.onupgradeneeded=()=>req.result.createObjectStore('gardens')
+     req.onerror=()=>{clearTimeout(timeout);reject()}
+     req.onsuccess=()=>{
+       if(late){req.result.close();return}
+       db=req.result
+       durable=true
+       db.onversionchange=()=>{db.close();temporary()}
+       try{
+         // Navigation may have torn down the first connection while the
+         // stop was still queued. Replay only its immutable run marker.
+         if(stop?.run)replay=publishStop(stop.run,stop.base).catch(()=>null)
+         tx=db.transaction('gardens',pending?'readwrite':'readonly')
+         const store=tx.objectStore('gardens'),read=store.get('current')
+         let latest
+         read.onsuccess=()=>{
+           const prior=read.result
+           const recover=pending&&pending.bases.includes(prior?.rev??null)
+           latest=recover?pending.snapshot:prior
+           if(!recover&&prior?.proposal)return
+           reconcile(store,latest,prior,()=>{
+             if(recover)store.put(latest,'current')
+           })
+         }
+         tx.oncomplete=()=>{clearTimeout(timeout);resolve(latest)}
+         tx.onabort=()=>{clearTimeout(timeout);reject()}
+       }catch(err){clearTimeout(timeout);reject(err)}
+     }
+   })
+   while(record?.proposal)record=await settleCandidate(record)
+   if(replay){
+     const outcome=await replay
+     if(record?.game.sessions.guess?.run===stop.run)
+       stopNotice=!outcome?'stopUnknown':outcome.settled?'settled':'stopped'
+     sessionStorage.removeItem(interruptedKey)
+   }
+   if(record){
+     game=record.game
+     rev=record.rev
+     if(!new URL(location.href).searchParams.has('lang'))lang=record.lang
+     if(session().status==='auto')session().status='paused'
+   }
+   restoreGuess()
+   checkpoint()
+   storage=''
+ }catch{storage='temporary'}
+ const param=new URL(location.href).searchParams.get('lesson')
+ if(param==='round'&&performance.getEntriesByType('navigation')[0]?.type!=='reload'){
+   game.sessions.example=fresh('example')
+   game.current='example'
+ }
+ render()
+}
+function save(confirmRun){
+ if(storage||stopNotice==='stopping'||stopNotice==='stopUnknown')return
+ const snapshot={game:clone(game),lang,rev:unique()}
+ const proposed=predictionDue
+ if(proposed)snapshot.proposal=proposed
+ writes.push(snapshot)
+ try{checkpoint()}catch{temporary();return}
+ return queue=queue.then(()=>new Promise((resolve,reject)=>{
+   if(storage)return resolve()
+   const tx=db.transaction('gardens','readwrite'),store=tx.objectStore('gardens')
+   const read=store.get('current')
+   let stored=false,cancelledRun
+   const timeout=setTimeout(()=>{try{tx.abort()}catch{}},5000)
+   tx.oncomplete=async()=>{
+     clearTimeout(timeout)
+     if(stored&&!storage&&snapshot.proposal){
+       let decided
+       try{decided=await settleCandidate(snapshot)}catch{reject();return}
+       if(decided?.rev!==snapshot.rev){temporary('stale');resolve(null);return}
+       if(!decided.game.stats['guess-0'].firstPrediction)cancelledRun=proposed.run
+     }
+     if(stored&&!storage){
+       rev=snapshot.rev
+       if(cancelledRun){
+         interrupt(game,cancelledRun)
+         if(session().run===cancelledRun&&session().interrupted){
+           clearTimeout(timer)
+           render()
+         }
+       }
+       if(proposed&&predictionDue===proposed){
+         if(!cancelledRun)game.stats['guess-0'].firstPrediction??=proposed.value
+         predictionDue=null
+       }
+       writes.shift()
+       try{checkpoint()}catch{temporary()}
+     }else if(!storage)temporary()
+     resolve(stored&&!storage&&confirmRun===snapshot.game.sessions.guess?.run?confirmRun:null)
+   }
+   tx.onabort=()=>{clearTimeout(timeout);reject()}
+   read.onsuccess=()=>{
+     if(storage)return
+     if((read.result?.rev??null)!==rev){temporary('stale');return}
+     const prior=read.result
+     reconcile(store,snapshot,prior,(cancelled,run)=>{
+       if(cancelled)cancelledRun=run
+       store.put(snapshot,'current').onsuccess=()=>{stored=true}
+     })
+   }
+ })).catch(()=>temporary())
+}
+function notice(){
+ if($('notice'))$('notice').textContent=storage?t(storage):''
+}
+function stats(){
+ const {mode,stage}=session(),id=mode+'-'+stage
+ return game.stats[id]??={first:0,rerun:0,reviews:0,completed:0}
+}
+let timer,audio
+function tone(success=false){
+ if(!game.sound)return
+ try{
+   audio??=new AudioContext()
+   audio.resume()
+   const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
+   osc.frequency.value=success?784:392
+   gain.gain.setValueAtTime(.08,now)
+   gain.gain.exponentialRampToValueAtTime(.0001,now+.23)
+   osc.connect(gain).connect(audio.destination)
+   osc.start();osc.stop(now+.24)
+ }catch{}
+}
+function tick(){
+ const s=session()
+ if(isGuess(s)&&s.attempts===1&&stopped(s.run)){
+   interrupt(game,s.run)
+   render()
+   return
+ }
+ s.at++
+ if(s.at>=s.log.length){
+   s.status='done'
+   s.observed=true
+   // Completed counts terminal executions, including cart errors. Only the
+   // original uninterrupted attempt can complete an existing firstGuess.
+   const counters=stats()
+   counters.completed++
+   if(s.mode==='guess'&&!s.stage&&!s.interrupted&&!counters.firstPrediction&&
+      s.attempts===1&&counters.first===1&&counters.predictions===1&&
+      JSON.stringify(counters.firstGuess)===JSON.stringify(s.picks)){
+     const value={picks:[...counters.firstGuess],actual:[...s.log.rows[1].steps.at(-1)[3]]}
+     if(durable&&s.run)predictionDue={run:s.run,value}
+     else counters.firstPrediction=value
+   }
+ }
+ tone(won()&&!(s.mode==='guess'&&!s.stage))
+ render();save()
+ if(s.status==='auto')timer=setTimeout(tick,800)
+}
+function won(){return session().status==='done'&&session().log.rows.every(r=>r.stop==='ok')}
+function resetTrace(s){
+ Object.assign(s,{log:null,status:'edit',at:0,swap:null})
+}
+function edit(change){
+ const s=session()
+ const next=clone(s.board)
+ change(next)
+ if(cost(next.code,next.rope)>4){hint='cost';return}
+ if(JSON.stringify(next)!==JSON.stringify(s.board)){
+   if(embedded)return propose(next)
+   return commitBoard(s,next)
+ }
+ cancel()
+}
+function commitBoard(s,next){
+ s.past.push(s.board)
+ if(s.past.length>48)s.past.shift()
+ s.board=next
+ resetTrace(s)
+ cancel()
+}
+let pick='',anchor=null,hint=''
+function cancel(){pick='';anchor=null;hint='';session().swap=null}
+function slot(i){
+ const s=session(),{code}=s.board
+ if(pick==='loop'){
+   if(!code[i])return
+   if(anchor===null){anchor=i;return}
+   edit(b=>b.rope={a:Math.min(anchor,i),b:Math.max(anchor,i),count:b.rope?.count||2})
+ }else if(pick==='erase'){
+   if(code[i])edit(b=>{b.code=code.slice(0,i)+code.slice(i+1);b.rope=null})
+ }else if(keys[pick]){
+   edit(b=>b.code=code.slice(0,i)+pick+code.slice(i+1))
+ }else if(code[i]){hint=keys[code[i]]}
+ else hint='pick'
+}
+function onPot(r,i){
+ const s=session()
+ if(s.mode==='guess'){
+   const n=i+1
+   s.picks=s.picks.includes(n)?s.picks.filter(v=>v!==n):[...s.picks,n].sort()
+   return
+ }
+ if(s.tool==='swap'&&!s.swap){s.swap=[r,i];return}
+ edit(b=>{
+   let p=b.beds[r][i],g=b.goals[r],j=i+1
+   if(s.tool==='changeLeaf')b.beds[r][i]=(p[0]==='R'?'T':'R')+p[1]
+   if(s.tool==='changePot')b.beds[r][i]=p[0]+(p[1]==='P'?'D':'P')
+   if(s.tool==='changeDrop')b.goals[r]=g.includes(j)?g.filter(v=>v!==j):[...g,j].sort()
+   if(s.tool==='swap'){
+     const [a,z]=s.swap
+     b.beds[r][i]=b.beds[a][z];b.beds[a][z]=p
+     if(g.includes(j)!==b.goals[a].includes(z+1))
+       for(const [row,n] of [[r,j],[a,z+1]])b.goals[row]=b.goals[row].includes(n)?b.goals[row].filter(v=>v!==n):[...b.goals[row],n].sort()
+   }
+ })
+}
+function active(){return ['auto','paused'].includes(session().status)}
+function predicting(){const s=session();return isGuess(s)&&(!s.attempts||s.revising)}
+function locked(){const s=session();return active()||(s.mode==='guess'&&(!s.stage||!s.attempts))||(s.mode==='practice'&&s.stage&&!s.observed)}
+function focusPlayback(){
+ const target=document.querySelector('#run:enabled, #reload:enabled')||document.querySelector('.slot:enabled')
+ target?.focus()
+}
+function dispatch(id){
+ const s=session(),b=s.board,[action,arg,num]=id.split('-')
+ hint=''
+ if(action==='reload'){location.reload();return}
+ if(stopNotice==='stopping'||stopNotice==='stopUnknown')return
+ stopNotice=''
+ if(isGuess(s)&&needsSync()&&['confirm','run','step','review','forward','return'].includes(action))return
+ if(['low','sound'].includes(action)){game[action]=!game[action];if(action==='sound')tone()}
+ else if(action==='help'){game.help=!game.help}
+ else if(action==='mode'||action==='exit'){
+   clearTimeout(timer)
+   if(s.status==='auto')s.status='paused'
+   cancel()
+   game.help=false
+   game.current=arg||'practice'
+   game.sessions[game.current]??=fresh(game.current)
+ }else if(action==='stop'){
+   clearTimeout(timer);cancel()
+   if(durable&&isGuess(s)&&s.attempts===1&&stats().predictions===1)return requestStop(s)
+   resetTrace(s)
+ }else if(action==='pause'){
+   clearTimeout(timer);s.status='paused'
+ }else if(action==='run'||action==='step'||action==='confirm'){
+   if(!b.code||s.status==='auto'||sealing.has(s))return
+   if(action==='confirm'&&!predicting())return
+   cancel()
+   const confirmation=action==='confirm'&&durable
+   const prior=confirmation&&{session:clone(s),stats:clone(game.stats['guess-0'])}
+   if(isGuess(s)&&s.attempts===1&&active()&&stopped(s.run))interrupt(game,s.run)
+   if(!active()){
+     if(predicting()&&action!=='confirm')return
+     const repeat=s.attempts||(s.mode==='guess'&&stats().first)
+     stats()[repeat?'rerun':'first']++
+     if(predicting()){
+       stats().firstGuess??=[...s.picks]
+       stats().predictions=(stats().predictions||0)+1
+       s.revising=false
+     }
+     if(isGuess(s))s.run=unique()
+     s.attempts++
+     s.log=confirmation?null:trial(b)
+     s.at=0
+   }
+   s.status=action==='step'?'paused':'auto'
+   if(confirmation){
+     // No answer trace exists until this exact choice commits.
+     sealing.add(s)
+     const run=s.run
+     render()
+     return Promise.resolve(save(run)).then(committed=>{
+       sealing.delete(s)
+       if(game.sessions.guess!==s||s.run!==run)return
+       if(committed!==run){
+         game.sessions.guess=prior.session
+         if(prior.stats)game.stats['guess-0']=prior.stats
+         else delete game.stats['guess-0']
+         render()
+         return
+       }
+       if(['auto','paused'].includes(s.status))s.log=trial(b)
+       if(s!==session())return
+       if(s.status==='auto')tick()
+       else render()
+     })
+   }
+   return tick()
+ }else if(active())return
+ else if(action==='guessAgain'){
+   const score=comparison(s)
+   if(s.status!=='done'||!score||!(score.groups.extra.length||score.groups.missed.length))return
+   cancel();resetTrace(s);s.revising=true
+ }else if(action==='new'&&s.mode==='free'){
+   // A built garden is the player's work. Retry only clears playback.
+   if(s.log)resetTrace(s)
+ }else if(action==='new'){
+   const next=fresh(s.mode)
+   // Starting over on this same prediction board clears the selections,
+   // but only the first submitted answer is a first attempt.
+   if(s.mode==='guess'){
+     const seen=game.stats['guess-0']
+     if(seen?.first){next.attempts=seen.first+seen.rerun;next.revising=true}
+   }
+   if(s.mode==='pair'){next.board.code=b.code;next.board.rope=b.rope}
+   if(embedded)propose(next.board,next)
+   else{cancel();game.sessions[s.mode]=next}
+ }else if(action==='next'){
+   const next=fresh(s.mode)
+   next.stage=1
+   if(s.mode==='practice'){
+     next.board.goals=[[1]]
+     next.board.rope={a:0,b:1,count:2}
+   }else next.board.start=-1
+   if(embedded)propose(next.board,next)
+   else{cancel();game.sessions[s.mode]=next}
+ }else if(action==='review'){
+   stats().reviews++
+   s.status='review'
+   s.at=Math.min(...s.log.rows.filter(r=>r.stop!=='ok').map(r=>r.steps.length),s.log.length)
+ }else if(action==='back'||action==='forward')s.at+=action==='back'?-1:1
+ else if(action==='return'){s.status='done';s.at=s.log.length}
+ else if(action==='pot')onPot(+arg,+num)
+ else if(!locked()){
+   if(action==='pick'){const repeat=pick===arg;cancel();if(!repeat)pick=arg}
+   if(action==='slot')slot(+arg)
+   if(action==='undo'&&s.past.length){
+     if(embedded)propose(s.past.at(-1))
+     else{s.board=s.past.pop();resetTrace(s);cancel()}
+   }
+   if(action==='clear')edit(x=>{x.code='';x.rope=null})
+   if(action==='untie')edit(x=>x.rope=null)
+   if(action==='count')edit(x=>x.rope.count=+arg)
+   if(action==='tool'){cancel();s.tool=arg}
+   if(action==='changeStart')edit(x=>x.start=-1-x.start)
+   if(action==='size')edit(x=>{
+     const grow=x.beds[0].length===3
+     x.beds.forEach(row=>grow?row.push('TP'):row.pop())
+     x.goals=x.goals.map(g=>g.filter(i=>i<=x.beds[0].length))
+   })
+ }
+ if(draft){showDraft();return}
+ render();save()
+ if(action==='stop'||(action==='new'&&s.mode==='free'))focusPlayback()
+ if(action==='guessAgain')$('pot-1-0')?.focus()
+}
+
+;
+// Embedded games never infer a destination in an ancestor. A pointer can
+// propose an edit, but only a new activation of its own sheet can apply it.
+let draft=null,epoch=0,originId='',clip=null
+function dropDraft(){
+ if(!draft)return
+ draft.observer?.disconnect()
+ draft=null
+ $('preview')?.remove()
+ document.querySelectorAll('.proposed').forEach(n=>n.classList.remove('proposed'))
+}
+function invalidatePending(){
+ epoch++
+ for(const tap of taps)clearTimeout(tap.timer)
+ taps.length=0
+}
+function invalidate(){
+ invalidatePending()
+ abortPress()
+ dropDraft()
+}
+function positionSheet(rect){
+ const sheet=$('preview')
+ if(!sheet||!draft)return
+ const r=$(draft.id)?.getBoundingClientRect()
+ const low=Math.max(0,rect?.top??0),high=Math.min(innerHeight,rect?.bottom??innerHeight)
+ const available=Math.max(0,high-low)
+ if(!available)return
+ sheet.style.maxHeight=available+'px'
+ const h=sheet.offsetHeight
+ const palette=document.querySelector('.palette').getBoundingClientRect()
+ const above=Math.min(r?.top??low,palette.height?palette.top:Infinity)-h-7,below=(r?.bottom??low)+6
+ const transport=document.querySelector('.controls').getBoundingClientRect()
+ const safeTop=low+h+4<transport.top
+ const y=active()&&safeTop?low:above>=low?above:below+h<=high?below:
+   (r?.top??0)-h-6>=low?r.top-h-6:low+(available-h)/2
+ sheet.style.top=Math.round(y)+'px'
+}
+function describe(d){
+ const {id,board:b,after:a}=d
+ if(id==='brand')return [t('previewBrand').replace('EduGameHQ',isolate(['EduGameHQ'])),isolate([detail()])]
+ const [kind,arg]=id.split('-')
+ const op=x=>x?t(keys[x]):t('slot')
+ const index=i=>t('previewSlot').replace('{n}',isolate([i+1]))
+ const row=i=>t(i?'lower':'upper')
+ const pot=(b,r,i)=>{
+   const p=b.beds[r][i]
+   return [t('leaf'+p[0]),t('pot'+p[1]),b.goals[r].includes(i+1)?t('dry'):''].filter(Boolean).join(' · ')
+ }
+ const times=r=>r?t('times').replace('{n}',r.count)+' ('+(r.a+1)+'–'+(r.b+1)+')':t('none')
+ const swap=(x,y)=>isolate([x])+(document.documentElement.dir==='rtl'?' ← ':' → ')+isolate([y])
+ const changes=[]
+ if(kind==='next')changes.push(swap(t(session().stage?'shift':session().mode),t(session().mode==='guess'?'shift':'tipB')))
+ if(kind==='new'&&session().mode==='pair')changes.push(t('pair')+' · '+t('new'))
+ if(b.code!==a.code){
+   const i=Math.min(+arg||0,b.code.length)
+   if(kind==='slot')changes.push(index(i)+' · '+swap(op(b.code[i]),op(a.code[i])))
+   else if(kind==='undo'){
+     const j=[...(b.code+a.code)].findIndex((_,n)=>b.code[n]!==a.code[n])
+     changes.push(index(j)+' · '+swap(op(b.code[j]),op(a.code[j])))
+   }else changes.push(swap(b.code.length||t('none'),a.code.length||t('none')))
+ }
+ if(JSON.stringify(b.rope)!==JSON.stringify(a.rope))changes.push(t('loop')+' · '+swap(times(b.rope),times(a.rope)))
+ if(b.start!==a.start)changes.push(t('start')+' · '+swap(b.start+1,a.start+1))
+ if(b.beds[0].length!==a.beds[0].length)changes.push(t('size')+' · '+swap(b.beds[0].length,a.beds[0].length))
+ if(!d.next)for(const [r,bed] of b.beds.entries())for(const [i,p] of bed.entries()){
+   if(!a.beds[r][i]||pot(b,r,i)===pot(a,r,i))continue
+   changes.push(row(r)+' · '+t('previewPot').replace('{n}',isolate([i+1]))+' · '+swap(pot(b,r,i),pot(a,r,i)))
+ }
+ return [kind==='slot'||kind==='pot'?t('previewChange'):$(id)?.getAttribute('aria-label')||t('previewChange'),changes.join(' / ')]
+}
+// Never retarget an event by looking up the current sheet after release.
+const isDecision=id=>id==='openPage'||id==='applyEdit'||id==='cancelEdit'
+function ownsDecision(d,node){
+ if(!d||d!==draft||!node?.isConnected||node.disabled)return false
+ if(node.id==='cancelEdit')return node===d.cancel
+ return node===d.accept&&node.id===(d.id==='brand'?'openPage':'applyEdit')
+}
+function showDraft(){
+ const d=draft
+ if(!d)return
+ const link=d.id==='brand'
+ const [title,change]=describe(d)
+ const apply=link?'openPage':'applyEdit'
+ const code=b=>[...b.code].map(x=>symbol(x)).join('')||'∅'
+ const diff=!link&&d.board.code!==d.after.code?`<div class="diff" dir="ltr" aria-hidden="true">${code(d.board)}${arrow}${code(d.after)}</div>`:''
+ const sheet=document.createElement('section')
+ sheet.id='preview'
+ sheet.lang=lang
+ sheet.dir=document.documentElement.dir
+ sheet.setAttribute('role','group')
+ sheet.setAttribute('aria-labelledby','previewLabel')
+ sheet.innerHTML=`<strong id="previewLabel">${esc(title)}</strong><div class="change" dir="${link?'ltr':'auto'}">${esc(change)}</div>${diff}<div class="decide">${button('cancelEdit',mark('untie')+'<span>'+t('cancelEdit')+'</span>',t('cancelEdit'))}${button(apply,mark(link?'next':'ok')+'<span>'+t(apply)+'</span>',t(apply),'go')}</div>`
+ d.accept=sheet.querySelector('#'+apply)
+ d.cancel=sheet.querySelector('#cancelEdit')
+ document.body.append(sheet)
+ $(d.id)?.classList.add('proposed')
+ positionSheet(d.rect)
+ // A page can keep visibilityState=visible while its frame leaves the
+ // viewport. Never carry a hidden confirmation into another scroll.
+ if(window.IntersectionObserver){
+   d.observer=new IntersectionObserver(([entry])=>{
+     if(draft!==d)return
+     if(!entry.isIntersecting||entry.intersectionRatio===0){invalidate();return}
+     if(d.keyboard&&!d.rect){d.rect=entry.intersectionRect;positionSheet(d.rect)}
+   })
+   d.observer.observe(document.documentElement)
+ }
+ if(d.keyboard)$('cancelEdit').focus({preventScroll:true})
+ $('spoken').textContent=[title,change].filter(Boolean).join(' · ')
+}
+function propose(after,next=null){
+ const s=session()
+ draft={id:originId,owner:s,board:s.board,after,next,language:lang,rect:clip,keyboard:!clip,run:s.run}
+}
+function resolveDraft(d,apply,node){
+ if(!ownsDecision(d,node)||apply!==(node===d.accept)||d.owner!==session()||d.language!==lang||document.hidden||
+    d.owner.board!==d.board||d.owner.run!==d.run)return
+ dropDraft()
+ const s=session()
+ if(apply){
+   if(d.id==='brand'){
+     window.open(detail(),'_blank','noopener,noreferrer')
+   }else if(!active()){
+     if(d.next){cancel();game.sessions[s.mode]=d.next}
+     else if(d.id==='undo'&&s.past.at(-1)===d.after){s.board=s.past.pop();resetTrace(s);cancel()}
+     else commitBoard(s,d.after)
+   }
+ }
+ render()
+ if(d.keyboard)($(d.id)||$('run')||$('slot-0'))?.focus({preventScroll:true})
+}
+function activate(id,bound,rect,node){
+ if(!embedded)return dispatch(id)
+ if(!rect||id.startsWith('mode-'))invalidatePending()
+ if(isDecision(id))return resolveDraft(bound,id!=='cancelEdit',node)
+ dropDraft()
+ originId=id
+ clip=rect
+ if(id==='brand'){propose(session().board);showDraft();return}
+ dispatch(id)
+}
+
+;
+const button=(id,body,label=t(id),cls='',off=false,sel=null)=>`<button id="${id}" class="${cls}" title="${esc(label)}" aria-label="${esc(label)}" ${sel===null?'':`aria-pressed="${sel}"`} ${off?'disabled':''}>${body}</button>`
+const list=nums=>nums.join(' · ')||t('none')
+const isolate=nums=>nums.length?'\u2066'+list(nums)+'\u2069':t('none')
+function bedView(bed,row,s,spoken){
+ const {start,goals}=s.board,goal=goals[row],end=bed.length+start+1
+ const log=s.log?.rows[row],at=Math.min(s.at,log?.steps.length||0)
+ const [op,pos,result,drops]=log?.steps[at-1]||['',start+1,'',[]]
+ const finished=log&&at===log.steps.length
+ const feedback=finished?log.feedback:[]
+ const error=finished&&log.stop!=='ok',name=t(row?'lower':'upper')
+ const arrival=finished&&!error&&s.mode==='guess'&&!s.stage
+ const feedbackText=feedback.map(k=>t(arrival?'arrived':k)+(k==='missing'?' '+isolate(goal.filter(n=>!drops.includes(n))):k==='finish'?' '+end:'')).join(' · ')
+ const action=op?keys[op]:''
+ const state=[action?t(action):'',pos,result&&result!==action&&!feedback.includes(result)?t(result):'',feedbackText].filter(x=>x!=='').join(' · ')
+ spoken.push(name+' '+state)
+ const tiles=Array.from({length:end+1},(_,n)=>{
+   const hide=s.mode==='guess'&&!s.stage&&!comparison(s)
+   const p=bed[n-1],here=n===pos,target=!hide&&goal.includes(n),wet=drops.includes(n)
+   const clickable=p&&!active()&&(s.mode==='free'||predicting()&&row)
+   const sel=predicting()?row===1&&s.picks.includes(n):s.swap?.join('-')===row+'-'+(n-1)
+   const desc=[name,n,here?t('cart'):'',n===end?t('end'):'',p?t('leaf'+p[0]):'',p?t('pot'+p[1]):'',wet?t('wet'):target?t('dry'):''].filter(v=>v!=='').join(' · ')
+   let cls='tile'+(here?' here':'')+(here&&error?' error':'')+(wet&&!goal.includes(n)?' puddle':'')
+   const read=here&&p&&op&&!'MW'.includes(op)
+   const body=`<span class="rail">${here?cart:''}</span><span class="plot">${p?plant(p):n===end?house:''}${read?`<i class="scan ${'DP'.includes(op)?'pot':''}"></i>`:''}</span>${n===end?`<span class="flag">${flag}</span>`:''}<span class="num">${n}</span>${wet||target?`<span class="water ${wet&&here&&result==='water'?'splash':''}">${drop(wet)}</span>`:''}${sel?'<strong>?</strong>':''}`
+   return clickable?button('pot-'+row+'-'+(n-1),body,desc,cls,false,sel):`<div class="${cls}" role="img" aria-label="${esc(desc)}">${body}</div>`
+ }).join('')
+ return `<section aria-label="${name}"><div class="bed" dir="ltr">${tiles}</div><div class="readout ${error?'bad':''}">${arrival?flag:finished?mark(error?'untie':'ok'):''}${finished?feedbackText:op?pos+' · '+t(result):name}</div></section>`
+}
+function instructions(s){
+ if(stopNotice)return t(stopNotice)
+ if(isGuess(s)&&needsSync())return t('syncGuess')
+ if(hint)return t(hint)
+ if(pick==='loop')return t(anchor===null?'choose':'last')
+ if(pick)return t(keys[pick]||pick)+' '+t('pick')
+ if(predicting())return t('predict')
+ if(s.mode==='guess'&&s.stage)return t(won()?'ok':s.status==='done'?'fix':s.attempts?'goal':'shiftTip')
+ if(s.mode==='practice')return t(won()||s.status==='review'&&s.at===s.log.length&&s.log.rows[0].stop==='ok'?'ok':s.stage?(s.observed?'tipC':'tipB'):'tip')
+ if(s.mode==='free')return t('build')
+ return t('goal')
+}
+function editor(s,current){
+ const {code,rope}=s.board
+ const used=cost(code,rope)
+ const slots=[...code,...Array(4-used).fill('')].map((a,i)=>{
+   const inside=rope&&i>=rope.a&&i<=rope.b
+   const name=(i+1)+' · '+(a?t(keys[a]):t('slot'))+(inside?' · '+t('times').replace('{n}',rope.count):'')
+   const cls='slot '+(a?'filled ':'')+(weight(a)===2?'wide ':'')+(current?.i===i?'now ':'')+(inside?'bound '+(i===rope.a?'left ':'')+(i===rope.b?'right ':''):'')
+   return button('slot-'+i,a?block(a):'+',name,cls,locked(),anchor===i)
+ }).join('')
+ const tie=rope?`<div class="tie" aria-label="${t('times').replace('{n}',rope.count)}">${loopIcon}<div>${Array.from({length:rope.count},(_,i)=>`<i class="${i+1===current?.k?'live':''}">${i+1}</i>`).join('')}</div></div>`:''
+ let palette=Object.keys(keys).map(a=>button('pick-'+a,block(a),t(keys[a]),'cmd',locked(),pick===a)).join('')
+ return `<section class="desk"><div class="palette" dir="ltr">${palette}</div>
+ <div class="program" dir="ltr" aria-label="${t('code')}">${slots}${tie}</div>
+ <div class="buttons" dir="ltr">${button('pick-loop',loopIcon,t('loop'),'rope',locked(),pick==='loop')}${rope?button('untie',mark('untie'),t('untie'),'',locked()):''}
+ ${button('pick-erase',mark('erase'),t('erase'),'',locked(),pick==='erase')}${button('undo',mark('undo'),t('undo'),'',locked()||!s.past.length)}${button('clear',mark('clear'),t('clear'),'',locked()||!code)}</div>
+ ${rope?`<div class="buttons counts" dir="ltr">${[2,3,4].map(n=>button('count-'+n,'×'+n,t('times').replace('{n}',n),'',locked(),rope.count===n)).join('')}</div>`:''}
+ </section>`
+}
+function playback(s){
+ if(stopNotice==='stopping')return ''
+ if(stopNotice==='stopUnknown')return button('reload',reloadArt+'<span>'+t('reload')+'</span>',t('reload'),'go')
+ if(isGuess(s)&&needsSync())return button('reload',reloadArt+'<span>'+t('reload')+'</span>',t('reload'),'go')+(active()?button('stop',mark('stop')):'')
+ if(predicting())return button('confirm',mark('run')+t('confirm'),t('confirm'),'go')
+ if(s.status==='review')return button('back',mark('prev'),t('review'),'',!s.at)+' '+s.at+' / '+s.log.length+button('forward',mark('next'),t('step'),'',s.at===s.log.length)+button('return',mark('untie'),t('exit'))
+ const go=s.status==='auto'?button('pause',mark('pause')+t('pause')):button('run',mark('run')+t('run'),t('run'),'go',!s.board.code)
+ return go+button('step',mark('step')+t('step'),t('step'),'',!s.board.code||s.status==='auto')+
+ (active()?button('stop',mark('stop')):s.log?button('review',mark('review')):'')
+}
+function comparison(s){
+ if(s.mode!=='guess'||s.stage||!s.log||s.at!==s.log.length||
+    !['done','review'].includes(s.status))return null
+ const actual=s.log.rows[1].steps.at(-1)[3]
+ const groups={
+   hit:s.picks.filter(i=>actual.includes(i)),
+   extra:s.picks.filter(i=>!actual.includes(i)),
+   missed:actual.filter(i=>!s.picks.includes(i))
+ }
+ const verdict=t(groups.extra.length||groups.missed.length?'differs':'exact')
+ return {groups,verdict,actual}
+}
+// An interrupted first trace can reach the flag before the stop commits.
+// A later try reuses this board, so require the exact interrupted run.
+function stoppedReview(s){
+ const record=game.stats['guess-0']
+ return !!(comparison(s)&&s.interrupted&&s.run&&s.run===s.stoppedRun&&
+   s.attempts===1&&record?.first===1&&record.predictions===1&&
+   !record.firstPrediction&&Array.isArray(record.firstGuess)&&
+   JSON.stringify(record.firstGuess)===JSON.stringify(s.picks)&&
+   !['stopping','stopUnknown','settled','syncGuess'].includes(stopNotice))
+}
+function extras(s,spoken){
+ let next=''
+ if(won()&&!s.stage){
+   if(s.mode==='practice')next=button('next',t('next')+mark('next'))
+   if(s.mode==='guess')next=button('next',t('shift')+mark('next'),t('shift'))
+ }
+ const score=comparison(s)
+ if(score){
+   const summary=`${t('yours')} · ${isolate(s.picks)} / ${t('actual')} · ${isolate(score.actual)}`
+   spoken.push(summary,score.verdict)
+   const rows=Object.entries(score.groups).map(([k,nums])=>{
+     const label=t(k)+' · '+isolate(nums)
+     spoken.push(label)
+     const art=k==='hit'?mark('ok'):k==='extra'?mark('untie'):drop(false)
+     return `<div class="grade ${k}">${art}<span>${t(k)}</span><bdi dir="ltr">${list(nums)}</bdi></div>`
+   }).join('')
+   if(s.status==='done'&&(score.groups.extra.length||score.groups.missed.length)){
+     next=button('guessAgain',guessAgainArt+'<span>'+t('guessAgain')+'</span>',t('guessAgain'),'go')+next
+   }
+   next=`<section class="result">${stoppedReview(s)?'<div class="stopped-result">'+t('stoppedReview')+'</div>':''}<strong>${score.verdict}</strong><small>${summary}</small>${rows}</section>`+next
+ }
+ if(s.mode==='free')next+=`<div class="buttons" dir="ltr">${['changeLeaf','changePot','changeDrop','swap'].map((k,i)=>button('tool-'+k,[symbol('R'),symbol('D'),drop(false),mark('swap')][i],t(k),'',active(),s.tool===k)).join('')}${button('changeStart',cart,t('changeStart'),'',active())}${button('size',s.board.beds[0].length===3?'4+':'3−',t('size'),'',active())}</div>`
+ return next
+}
+function render(){
+ abortPress()
+ const focus=document.activeElement?.id,s=session(),spoken=[]
+ const current=s.log?.tape[s.at-1]
+ document.body.classList.toggle('low',game.low)
+ $('app').dataset.mode=s.mode
+ $('app').classList.toggle('prediction',isGuess(s))
+ const select=language()
+ const nav=['practice','guess','pair','free'].map(k=>button('mode-'+k,t(k),t(k),'',false,s.mode===k)).join('')
+ const beds=s.board.beds.map((bed,i)=>bedView(bed,i,s,spoken)).join('')
+ const guide=s.mode==='practice'&&!s.stage&&!s.board.rope?`<div class="demo" dir="ltr" aria-hidden="true">${loopIcon} ${drop()} ${arrow} ×2 ${mark('run')}</div>`:''
+ const lesson=s.mode==='example'?t('example')+' · ':''
+ $('app').innerHTML=`<header><h1>${cart}${t('title')}</h1>${select}${button('help',mark('help'),t('help'),'',false,!!game.help)}</header>
+ <nav>${nav}</nav>
+ ${game.help?`<aside>${t('goal')} ${t('rules')} ${t('pick')} ${t('cost')} ${t('choose')}<div>${Object.keys(keys).map(a=>`<p>${symbol(a)} ${t(keys[a])}</p>`).join('')}</div>${button('mode-example',t('example'),t('example'))}</aside>`:''}
+ <div class="layout"><div class="world">${scenery()}<div class="beds">${beds}</div></div>
+ <div class="work"><div class="guide">${stopNotice==='stopping'?hourglass:''}${guide}<span>${lesson}${instructions(s)}</span></div>
+ <div class="buttons extra">${extras(s,spoken)}</div>
+ ${editor(s,current)}
+ <div class="buttons controls" dir="ltr">${playback(s)}</div></div></div>
+ <footer>${button('new',s.mode==='free'?retryCart+'<span>'+t('again')+'</span>':t(s.mode==='pair'?'new':'again'),t(s.mode==='pair'?'new':'again'),'',active())}${button('sound',t('sound'),t('sound'),'',false,game.sound)}${button('low',t('low'),t('low'),'',false,game.low)}
+ ${embedded?button('brand','EduGameHQ ↗','EduGameHQ'):`<a id="brand" dir="ltr" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="${detail()}">EduGameHQ ↗</a>`}
+ ${!embedded?`<a id="details" href="${local('detail.html')}">${t('details')}</a>`:''}</footer><small id="notice"></small>`
+ notice()
+ if(stopNotice==='stopping'||stopNotice==='stopUnknown')
+   for(const el of document.querySelectorAll('button:not(#reload)'))el.disabled=true
+ const msg=stoppedReview(s)?[stopNotice?t(stopNotice):'',t('stoppedReview')].filter(Boolean).join(' · '):stopNotice?t(stopNotice):current?[s.at,current.k?t('knot')+' '+current.k:'',...spoken].join(' · '):instructions(s)
+ if($('spoken').textContent!==msg)$('spoken').textContent=msg
+ if(focus)$(focus)?.focus({preventScroll:true})
+}
+
+;
+// Keep native links and keyboard clicks. A physical press belongs to one control.
+const control=e=>e.target.closest?.('button,a')
+const keysDown=new Set()
+let press=null
+function under(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('button,a')}
+function unpaint(){
+ document.querySelectorAll('.over').forEach(el=>el.classList.remove('over'))
+}
+function abortPress(){
+ if(press)press.invalid=true
+ unpaint()
+}
+// Only the browser sees clipping through every cross-origin ancestor. Ask
+// on down. Never infer a replacement target from another document's scroll.
+function clipProbe(confirm=false){
+ if(!window.IntersectionObserver)return null
+ const sample={}
+ function watch(){
+   const observer=new IntersectionObserver(([entry])=>{
+     observer.disconnect()
+     const rect=entry.intersectionRect
+     if(confirm&&!sample.first){
+       sample.first=rect
+       // Require a fresh rendering update for the independent confirmation.
+       // A stale initial intersection can describe the previous visible frame.
+       requestAnimationFrame(watch)
+       return
+     }
+     sample.rect=rect
+     drainTaps()
+   })
+   observer.observe(document.documentElement)
+ }
+ watch()
+ return sample
+}
+const taps=[]
+function decline(tap,reason){
+ if(tap.bound&&tap.bound===draft&&isDecision(tap.id)&&tap.id!=='cancelEdit')dropDraft()
+}
+const containsPoint=(r,x,y)=>r&&x>=r.left&&y>=r.top&&x<r.right&&y<r.bottom
+function drainTaps(){
+ while(taps.length){
+   const tap=taps[0],{probe,x,y,id,owner,language,bound}=tap
+   if(!tap.expired&&(probe&&!probe.rect||press&&!press.invalid&&(!press.released||press.waiting)))return
+   taps.shift()
+   clearTimeout(tap.timer)
+   const r=probe?.rect
+   if(tap.expired||performance.now()>tap.deadline){decline(tap,'deadline');continue}
+   if(!containsPoint(r,x,y)||probe.first&&!containsPoint(probe.first,x,y)){decline(tap,'clipped');continue}
+   if(document.hidden||tap.epoch!==epoch||owner!==session()||language!==lang||!$(id)||$(id).disabled){decline(tap,'stale');continue}
+   if(isDecision(id)&&(!ownsDecision(bound,tap.node)||tap.node!==$(id)||
+     document.elementFromPoint(x,y)?.closest('button')!==tap.node)){
+     decline(tap,'changed');continue
+   }
+   activate(id,bound,r,tap.node)
+ }
+}
+function enqueue(node,p,x,y){
+ const tap={node,id:node.id,probe:p.probe,x,y,bound:p.bound,epoch:p.epoch,owner:p.owner,language:p.language,deadline:performance.now()+500}
+ tap.timer=setTimeout(()=>{tap.expired=true;drainTaps()},500)
+ taps.push(tap)
+ drainTaps()
+}
+document.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary){abortPress();return}
+ abortPress()
+ const node=control(e)
+ press={node,pointer:e.pointerId,x:e.clientX,y:e.clientY,invalid:false,type:e.pointerType,bound:draft,owner:session(),epoch,language:lang}
+ if(embedded&&node){press.waiting=e.pointerType==='touch';press.probe=clipProbe(isDecision(node.id)&&node.id!=='cancelEdit')}
+})
+document.addEventListener('pointercancel',e=>{if(press?.pointer===e.pointerId)abortPress()})
+document.addEventListener('pointerout',e=>{
+ if(!e.relatedTarget&&press?.pointer===e.pointerId&&!press.released)abortPress()
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidate()})
+window.addEventListener('pagehide',invalidate)
+if(embedded)for(const name of ['pointerup','pointercancel']){
+ document.addEventListener(name,()=>queueMicrotask(drainTaps))
+}
+document.addEventListener('pointermove',e=>{
+ if(!press||press.invalid||press.released||press.pointer!==e.pointerId)return
+ const id=press.node?.id||''
+ if(!/^(pick-|slot-)/.test(id)||locked())return
+ if(!press.drag&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<9)return
+ press.drag=true
+ unpaint()
+ if(e.clientX<0||e.clientY<0||e.clientX>=innerWidth||e.clientY>=innerHeight){abortPress();return}
+ const el=under(e)
+ if(el?.id.startsWith('slot-')){
+   press.first??=+(id.startsWith('slot-')?id:el.id).split('-')[1]
+   el.classList.add('over')
+ }
+})
+document.addEventListener('pointerup',e=>{
+ if(!press||press.pointer!==e.pointerId||press.released)return
+ press.released=true
+ unpaint()
+ // A cancelled sequence cannot be rescued by a valid destination.
+ if(press.invalid||!press.node?.isConnected||press.node.disabled){abortPress();return}
+ const end=under(e)
+ if(!press.drag){
+   press.invalid=end!==press.node
+   return
+ }
+ press.invalid=true
+ if(end?.id.startsWith('slot-')&&!end.disabled&&!locked()){
+   const from=press.node.id,idx=+end.id.split('-')[1]
+   const saved=[pick,anchor]
+   if(from.startsWith('pick-'))pick=from.slice(5)
+   else pick='loop'
+   anchor=pick==='loop'?press.first??idx:null
+   activate(end.id,null,press.probe?.rect||new DOMRect(0,0,innerWidth,innerHeight))
+   if(embedded&&draft)[pick,anchor]=saved
+ }
+})
+// In a scrolled cross-site frame the browser's compatibility mouse click
+// can land in another document. Resolve the original touch in its own frame.
+if(embedded)document.addEventListener('touchend',e=>{
+ if(press)press.waiting=false
+ queueMicrotask(drainTaps)
+ if(press?.type!=='touch'||!press.node||!e.cancelable)return
+ e.preventDefault()
+ const node=press.node
+ if(press.invalid||!press.released||!node.isConnected||node.disabled||e.touches.length||
+    under(e.changedTouches[0])!==node)return
+ press.invalid=true
+ if(node.id==='brand'||node.tagName==='BUTTON'){
+   enqueue(node,press,press.x,press.y)
+ }
+},{passive:false})
+document.addEventListener('click',e=>{
+ const node=control(e)
+ if(!node)return
+ if(e.detail&&(!press?.released||press.invalid||press.node!==node||
+    (e.pointerId>0&&e.pointerId!==press.pointer))){e.preventDefault();return}
+ if(e.detail)press.invalid=true
+ if(node.tagName!=='BUTTON'||node.disabled)return
+ if(embedded&&e.detail){
+   e.preventDefault()
+   if(press.type!=='touch')enqueue(node,press,press.x,press.y)
+   return
+ }
+ activate(node.id,draft,null,node)
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){invalidate();cancel();game.help=false;render();return}
+ if(![' ','Enter'].includes(e.key)||!control(e))return
+ if(e.repeat||keysDown.has(e.key)){e.preventDefault();return}
+ keysDown.add(e.key)
+ if(e.key===' '){e.preventDefault();keysDown.space={node:control(e),bound:draft}}
+ if(embedded&&e.key==='Enter'&&isDecision(control(e).id)){
+   e.preventDefault()
+   keysDown.confirm={node:control(e),bound:draft}
+ }
+})
+document.addEventListener('keyup',e=>{
+ keysDown.delete(e.key)
+ if(e.key==='Enter'&&keysDown.confirm){
+   const {node,bound}=keysDown.confirm
+   keysDown.confirm=null
+   e.preventDefault()
+   if(node===control(e)&&node===document.activeElement&&node.isConnected)activate(node.id,bound,null,node)
+ }
+ if(e.key===' '&&keysDown.space){
+   const {node,bound}=keysDown.space
+   keysDown.space=null
+   e.preventDefault()
+   if(node===control(e)&&node.isConnected&&node===document.activeElement&&!node.disabled){
+     if(embedded&&isDecision(node.id))activate(node.id,bound,null,node)
+     else node.click()
+   }
+ }
+})
+window.addEventListener('blur',()=>{keysDown.clear();keysDown.space=keysDown.confirm=null;invalidate()})
+load()
+
+</script></body></html>
