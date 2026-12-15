@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Birdwatching Binoculars</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eaf1dd;color:#163e39;font:700 15px/1.3 ui-rounded,'Trebuchet MS',system-ui,sans-serif;display:grid;min-height:100svh;align-items:center}
+main{width:min(100vw,620px);margin:auto;background:#fffae8;border-radius:24px;box-shadow:0 12px 60px #224e3d24;overflow:hidden;user-select:none;-webkit-user-select:none;container-type:inline-size}
+header,nav,.bar,.clues,.shot{display:flex;align-items:center;justify-content:center;gap:6px}
+header{padding:3px 8px;direction:ltr}
+a,button,select{color:inherit;cursor:pointer;font:inherit;min-height:44px;border:none;background:none;border-radius:14px;touch-action:manipulation;text-align:center;-webkit-tap-highlight-color:transparent}
+button{min-width:44px;padding:0;display:grid;place-items:center}
+button svg{width:25px}
+a{display:flex;align-items:center;text-decoration:none;font-weight:900;margin-right:auto;font-size:clamp(13px,4cqw,17px)}
+select{font-size:13px;width:clamp(80px,26cqw,120px)}
+button[aria-pressed=true]:not(.perch),button:active:not(:disabled,.perch){background:#dce9d1}
+:focus-visible{outline:3px solid #9f3573;outline-offset:-3px}
+button:disabled{cursor:default}
+svg,.field>*:not(.row),button>*{display:block;pointer-events:none}
+.bar{background:#143e3b;color:white;padding:10px 8px;gap:clamp(6px,2.6cqw,16px);direction:ltr}
+#lens{width:44%;aspect-ratio:1.38;border:4px solid #83aba0;box-shadow:0 0 0 3px #0a2b2c,inset 0 0 0 2px #143e3b;border-radius:35% 35% 35% 35%/50%;display:grid;place-items:center;background:radial-gradient(ellipse at 60% 35%,#fff6c6,#c6e7ba 60%,#75b6a2);color:#28554c;position:relative}
+#lens svg{width:94%;position:absolute}
+#lens.empty svg{width:48%;animation:zoom 1s ease-out both}
+@keyframes zoom{from{transform:translateY(12%) scale(.7)}}
+#lens.done{border-color:white;box-shadow:0 0 0 3px #f8c758;border-radius:8px}
+.done .wing{transform-origin:48px 39px;animation:flap .35s ease-in-out 2}
+@keyframes flap{50%{transform:rotate(34deg)}}
+#notes{width:52%;display:grid;gap:5px;min-height:calc(min(21cqw,110px) + 30px);align-content:center}
+.clues,.shot{gap:5px}
+.clues div,.shot div{flex:1;border-radius:9px;position:relative}
+.clues div{background:#fff7d9;box-shadow:0 3px #d4bf83}
+.shot div{background:white}
+.shot{position:relative}
+.shot>.stamp{position:absolute;background:#143e3b;color:white;border-radius:50%;padding:2px;width:17px;left:calc(50% - 8.5px);top:calc(50% - 8.5px)}
+#four,#six{display:flex;flex-direction:column;justify-content:center;gap:2px}
+.flock{display:grid;grid-template-columns:repeat(2,5px);gap:3px}
+#six .flock{grid-template-columns:repeat(3,5px)}
+.flock i{height:5px;background:currentColor;border-radius:50%}
+.shape{width:100%;height:clamp(31px,10.5cqw,55px)}
+.verdict{position:absolute;bottom:-3px;right:-2px;width:clamp(18px,5cqw,27px);border-radius:50%;padding:2px;background:#066745;color:white}
+.miss{background:#a23321}
+.tag{font-size:clamp(11px,3.3cqw,16px);color:#ffdd7b}
+#info{font-size:clamp(13px,3.85cqw,17px);padding:4px 9px;display:grid;place-content:center;min-height:46px;text-align:center}
+#info b{color:#9b401e}
+.field{position:relative;display:grid;gap:6cqw;padding:5cqw 8px 10cqw;direction:ltr;isolation:isolate}
+.field>svg{position:absolute;inset:0;z-index:-2}
+.row{display:flex;justify-content:space-evenly;position:relative;gap:8px;pointer-events:none}
+.row:before{content:'';position:absolute;bottom:-2.1cqw;left:-9px;right:-9px;height:3.7cqw;border-radius:20% 12% 45% 20%;background:linear-gradient(#e9a965 28%,#97552d 30% 74%,#643524 75%);z-index:-1}
+.row:after{content:'';position:absolute;bottom:0;left:0;right:0;height:1.5cqw;background:repeating-linear-gradient(-25deg,transparent 0 22px,#743920 23px 26px,transparent 28px 39px);z-index:-1}
+.perch{width:calc((100cqw - 32px)/3);aspect-ratio:4/3;position:relative;pointer-events:auto}
+.perch svg{width:100%;height:100%}
+.perch[aria-pressed=true]{outline:3px solid #123f3f;outline-offset:0;background:#fffde4b0;box-shadow:0 0 0 5px #fffbd5}
+.perch:focus-visible{box-shadow:inset 0 0 0 3px #9f3573}
+nav{padding:8px 6px 10px;direction:ltr;justify-content:space-evenly}
+nav button{font-size:19px;background:#efeace}
+nav #snap{border-radius:50%;background:#ffbb43;color:#372b22;box-shadow:0 3px #a55723,0 0 0 3px #fff8d4,0 0 0 5px #234942;width:clamp(54px,16cqw,80px);aspect-ratio:1;margin:5px}
+#snap svg{width:60%}
+#next{background:#135648;color:#fff;width:24%;padding:4px;line-height:1.08;font-size:clamp(11px,3.2cqw,15px);overflow-wrap:anywhere}
+#next:disabled,#snap:disabled,#cancel:disabled{opacity:.43}
+#next:disabled span{display:none}
+footer{text-align:center;font-size:12px;padding:0 6px 6px}
+#status{color:#943713}
+.gray{filter:grayscale(1)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* Compact layouts use the game's viewport, including after rotation. */
+@media(max-height:620px) and (max-width:479px){
+ main{width:min(100vw,max(298px,63svh));border-radius:14px}
+ header{padding-block:0;gap:3px}
+ .bar{padding:5px 7px}
+ #notes{min-height:0;gap:4px}
+ .field{padding-block:4cqw 7cqw;gap:5cqw}
+ #info{min-height:38px;font-size:13px;line-height:1.18;padding:3px 6px}
+ nav{padding:3px 5px 5px;gap:4px}
+ nav #snap{width:48px}
+ footer{font-size:11px;line-height:1.18;padding-bottom:3px}
+}
+@media(min-width:480px) and (max-height:600px) and (orientation:landscape){
+ main{position:relative;display:grid;grid-template-columns:40% 60%;grid-template-rows:44px minmax(0,1fr) 42px 56px;width:min(100vw,890px,max(568px,215svh));height:min(100svh,410px);border-radius:15px;direction:ltr}
+ header{grid-area:1/1;padding:0 6px;gap:1px}
+ header a{font-size:clamp(12px,2.45cqw,17px)}
+ header select{width:42%;font-size:13px}
+ #sound,#gray{position:absolute;bottom:6px;left:3px}
+ #gray{left:48px}
+ .bar{grid-area:2/1;padding:6px;gap:6px}
+ #notes{width:45%;min-height:0;gap:4px}
+ .tag{font-size:12px}
+ .shape{height:clamp(29px,13svh,53px)}
+ .verdict{width:16px;right:-2px;bottom:-2px}
+ .shot>.stamp{width:14px;left:calc(50% - 7px);top:calc(50% - 7px)}
+ #lens{width:52%;max-height:100%;max-width:calc((100svh - 158px) * 1.38)}
+ #info{grid-area:3/1;min-height:0;font-size:clamp(12px,2.3cqw,15px);line-height:1.15;padding:2px 4px}
+ footer{grid-area:4/1;padding:0 5px 0 94px;align-self:center;font-size:11px;line-height:1.15}
+ #mode{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .field{grid-area:1/2/4/3;gap:6svh;padding:5svh 8px 9svh;grid-template-rows:repeat(2,minmax(0,1fr))}
+ .row{align-items:end}
+ .row:before{height:5svh;bottom:-3svh}
+ .row:after{height:2svh}
+ .perch{width:min(calc((60cqw - 32px)/3),calc((80svh - 56px)*2/3));height:auto;min-height:56px;min-width:56px}
+ nav{grid-area:4/2;padding:0 5px;gap:4px}
+ nav #snap{width:44px;margin:5px}
+ #next{font-size:11px;padding:1px 4px}
+ #next svg{width:20px}
+}
+@media(min-width:760px) and (min-height:601px){
+ main{width:min(100vw,1280px);height:min(100svh,920px);display:grid;grid-template-columns:33% 67%;grid-template-rows:64px 1fr 80px 120px 64px;direction:ltr}
+ header{padding:4px;gap:1px}
+ header select{width:27%}
+ header a{font-size:clamp(13px,1.6vw,17px)}
+ .bar{flex-direction:column;gap:18px}
+ #notes{width:96%;min-height:154px}
+ #lens{width:min(92%,calc((100svh - 535px)*1.38),355px)}
+ #info{font-size:clamp(16px,1.8vw,22px)}
+ .field{grid-area:1/2/6/3;grid-template-rows:repeat(2,minmax(0,1fr));padding:7% 12px 12%;gap:6svh}
+ .row{align-items:end}
+ .perch{width:min(calc((67cqw - 48px)/3),36svh)}
+ nav{gap:4px;padding:4px}
+ nav #snap{width:clamp(52px,6vw,76px)}
+ footer{font-size:14px}
+}
+@media(min-width:480px) and (max-height:220px) and (orientation:landscape){
+ main{grid-template-columns:43% 57%;grid-template-rows:36px minmax(0,1fr) 30px 40px}
+ header a,header select,#sound,#gray{min-height:36px}
+ #sound,#gray{bottom:2px}
+ .bar{padding:2px 6px;gap:7px}
+ #notes{gap:3px;width:51%}
+ #lens{width:44%;max-width:calc((100svh - 111px)*1.38)}
+ .shape{height:clamp(19px,calc(50svh - 65px),29px)}
+ .tag{font-size:10px;line-height:11px}
+ .verdict{width:13px}
+ #info{font-size:11px;line-height:1.1;padding:1px 4px}
+ .field{grid-area:1/2/5/3;margin-bottom:52px;gap:4svh;padding:4svh 6px 7svh}
+ .perch{min-height:44px;width:calc((85svh - 52px)*.64)}
+ nav{height:52px;align-self:end;gap:2px}
+ nav #snap{margin:4px}
+}
+.field:after{content:"";position:absolute;pointer-events:none;inset:0;z-index:-1;background:radial-gradient(circle at 12% 42%,#ffffcd 1px,transparent 3px),radial-gradient(circle at 62% 14%,#fffbd2 1px,transparent 3px),radial-gradient(circle at 85% 48%,#fffcd5 1px,transparent 3px);opacity:.7}
+#lens:not(.empty){border-color:#ffdc80}
+@media(prefers-reduced-motion:no-preference){
+ .field:after{animation:drift 7s ease-in-out alternate infinite}
+ @keyframes drift{to{transform:translate(3%,-5%);opacity:.25}}
+ #lens:not(.empty) svg{animation:observe .22s ease-out}
+ @keyframes observe{from{transform:scale(.87);opacity:.72}}
+ .shot{animation:printShot .24s ease-out}
+ @keyframes printShot{from{transform:translateY(-4px);opacity:.45}}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+html.paused *,html.paused *:after{animation-play-state:paused!important}
+@media(min-width:760px) and (min-height:601px) and (max-height:680px){
+ main{grid-template-rows:52px 1fr 62px 88px 52px}
+ #lens{max-width:calc((100svh - 468px)*1.38)}
+}
+@media(min-width:480px) and (max-height:220px) and (orientation:landscape){
+ .field{padding-top:5svh}
+ .perch{width:calc((84svh - 52px)*.64)}
+}
+</style></head>
+<body><main>
+<header><a id="brand" target="_blank" rel="noopener noreferrer">EduGameHQ ↗</a><button id="sound"></button><button id="gray"></button><select id="language"></select></header>
+<div class="bar"><div id="notes"></div><div id="lens"></div></div>
+<div id="info" role="status" aria-atomic="true"></div>
+<div class="field" id="field"></div>
+<nav><button id="four">4<span class="flock" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button id="six">6<span class="flock" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button><button id="snap"></button><button id="cancel"></button><button id="next"></button></nav>
+<footer><div id="status" role="alert"></div><span id="mode"></span></footer>
+</main>
+<script>
+(()=>{
+'use strict';
+const words={"en":{"game.title":"Birdwatching Binoculars","guide.frame":"Tap a bird to see it up close.","guide.photo":"Check its beak and tail, then take a photo.","guide.retry":"Compare the shapes and try another bird.","guide.win":"Both match!","guide.tail":"Now look for a rounded tail.","game.practice":"Practice","game.next":"Next photo","beak.long":"Long straight beak","beak.short":"Short beak","beak.curved":"Curved beak","tail.round":"Rounded tail","tail.forked":"Forked tail","tail.flat":"Flat-ended tail","photo.beakMatch":"The beak matches.","photo.beakMiss":"The beak is different.","photo.tailMatch":"The tail matches.","photo.tailMiss":"The tail is different.","pos.topLeft":"Top left","pos.topMiddle":"Top middle","pos.topRight":"Top right","pos.bottomLeft":"Bottom left","pos.bottomMiddle":"Bottom middle","pos.bottomRight":"Bottom right","game.snap":"Take a photo","game.cancel":"Deselect","game.clue":"Look for","game.photo":"Your photo","game.gray":"Grayscale","game.sound":"Sound","game.lang":"Language","game.count":"{n} birds","game.local":"Progress is temporary.","game.old":"This page is out of date. Reload to continue.","detail.first":"First photo","detail.second":"Try another bird","alt.first":"Look for a long straight beak and a forked tail. The bird at the top left has the right beak but a rounded tail.","alt.second":"The bird at the bottom left has both a long straight beak and a forked tail.","detail.age":"Ages 5–7 · Kindergarten and early primary","detail.category":"Thinking and puzzles · Observation and reaction","detail.type":"Solo adventure","detail.keys":"Use the arrow keys to move, Enter to take a photo and Esc to deselect.","detail.touch":"Tap another bird to switch or tap an empty spot to deselect.","detail.play":"Play","detail.embed":"Copy embed code","detail.copied":"Copied!","detail.skip":"Skip","detail.preview":"Intro preview","detail.failed":"The intro could not play. Starting the game.","detail.example":"Practice round"},"es":{"game.title":"Busca aves con prismáticos","guide.frame":"Toca un ave para verla de cerca.","guide.photo":"Mira su pico y su cola. Luego haz una foto.","guide.retry":"Compara las formas y prueba con otra ave.","guide.win":"¡Coinciden las dos formas!","guide.tail":"Ahora busca una cola redondeada.","game.practice":"Práctica","game.next":"Siguiente foto","beak.long":"Pico largo y recto","beak.short":"Pico corto","beak.curved":"Pico curvo","tail.round":"Cola redondeada","tail.forked":"Cola en forma de V","tail.flat":"Cola de punta recta","photo.beakMatch":"El pico coincide.","photo.beakMiss":"El pico es distinto.","photo.tailMatch":"La cola coincide.","photo.tailMiss":"La cola es distinta.","pos.topLeft":"Arriba a la izquierda","pos.topMiddle":"Arriba en el centro","pos.topRight":"Arriba a la derecha","pos.bottomLeft":"Abajo a la izquierda","pos.bottomMiddle":"Abajo en el centro","pos.bottomRight":"Abajo a la derecha","game.snap":"Hacer una foto","game.cancel":"Quitar selección","game.clue":"Busca","game.photo":"Tu foto","game.gray":"Sin color","game.sound":"Sonido","game.lang":"Idioma","game.count":"{n} aves","game.local":"Tu avance no se guarda.","game.old":"Esta página quedó desactualizada. Recárgala para seguir jugando.","detail.first":"Primera foto","detail.second":"Prueba con otra ave","alt.first":"Busca un pico largo y recto y una cola en forma de V. El ave de arriba a la izquierda tiene el pico correcto, pero su cola es redondeada.","alt.second":"El ave de abajo a la izquierda tiene un pico largo y recto y una cola en forma de V.","detail.age":"De 5 a 7 años · Infantil y primeros cursos de primaria","detail.category":"Lógica y puzles · Observación y reacción","detail.type":"Aventura para un jugador","detail.keys":"Usa las flechas para moverte, Enter para hacer una foto y Esc para quitar la selección.","detail.touch":"Toca otra ave para cambiar tu elección o un sitio vacío para quitarla.","detail.play":"Jugar","detail.embed":"Copiar código para insertar","detail.copied":"¡Copiado!","detail.skip":"Saltar","detail.preview":"Vista previa de la introducción","detail.failed":"No se pudo mostrar la introducción. El juego va a empezar.","detail.example":"Ronda de práctica"},"pt-BR":{"game.title":"Binóculos para observar aves","guide.frame":"Toque em uma ave para ver de perto.","guide.photo":"Confira o bico e a cauda. Depois tire uma foto.","guide.retry":"Compare as formas e tente com outra ave.","guide.win":"As duas formas combinam!","guide.tail":"Agora procure uma cauda arredondada.","game.practice":"Treino","game.next":"Próxima foto","beak.long":"Bico longo e reto","beak.short":"Bico curto","beak.curved":"Bico curvo","tail.round":"Cauda arredondada","tail.forked":"Cauda em forma de V","tail.flat":"Cauda com ponta reta","photo.beakMatch":"O bico é igual.","photo.beakMiss":"O bico é diferente.","photo.tailMatch":"A cauda é igual.","photo.tailMiss":"A cauda é diferente.","pos.topLeft":"Em cima à esquerda","pos.topMiddle":"Em cima no meio","pos.topRight":"Em cima à direita","pos.bottomLeft":"Embaixo à esquerda","pos.bottomMiddle":"Embaixo no meio","pos.bottomRight":"Embaixo à direita","game.snap":"Tirar foto","game.cancel":"Cancelar seleção","game.clue":"Procure","game.photo":"Sua foto","game.gray":"Sem cor","game.sound":"Som","game.lang":"Idioma","game.count":"{n} aves","game.local":"Seu progresso é temporário.","game.old":"Esta página está desatualizada. Recarregue para continuar.","detail.first":"Primeira foto","detail.second":"Tente com outra ave","alt.first":"Procure um bico longo e reto e uma cauda em forma de V. A ave de cima à esquerda tem o bico certo, mas a cauda é arredondada.","alt.second":"A ave de baixo à esquerda tem um bico longo e reto e uma cauda em forma de V.","detail.age":"De 5 a 7 anos · Pré-escola e início do ensino fundamental","detail.category":"Raciocínio e quebra-cabeças · Observação e reação","detail.type":"Aventura para uma pessoa","detail.keys":"Use as setas para se mover, Enter para tirar uma foto e Esc para cancelar a seleção.","detail.touch":"Toque em outra ave para trocar ou num lugar vazio para cancelar a seleção.","detail.play":"Jogar","detail.embed":"Copiar código de incorporação","detail.copied":"Copiado!","detail.skip":"Pular","detail.preview":"Prévia da abertura","detail.failed":"Não deu para mostrar a abertura. O jogo vai começar.","detail.example":"Rodada de treino"},"fr":{"game.title":"Jumelles à oiseaux","guide.frame":"Touche un oiseau pour le voir de près.","guide.photo":"Regarde son bec et sa queue, puis prends une photo.","guide.retry":"Compare les formes et essaie avec un autre oiseau.","guide.win":"Les deux formes correspondent !","guide.tail":"Cherche maintenant une queue arrondie.","game.practice":"Entraînement","game.next":"Photo suivante","beak.long":"Bec long et droit","beak.short":"Bec court","beak.curved":"Bec courbé","tail.round":"Queue arrondie","tail.forked":"Queue en V","tail.flat":"Queue au bout droit","photo.beakMatch":"Le bec correspond.","photo.beakMiss":"Le bec est différent.","photo.tailMatch":"La queue correspond.","photo.tailMiss":"La queue est différente.","pos.topLeft":"En haut à gauche","pos.topMiddle":"En haut au milieu","pos.topRight":"En haut à droite","pos.bottomLeft":"En bas à gauche","pos.bottomMiddle":"En bas au milieu","pos.bottomRight":"En bas à droite","game.snap":"Prendre une photo","game.cancel":"Annuler le choix","game.clue":"À trouver","game.photo":"Ta photo","game.gray":"Sans couleurs","game.sound":"Son","game.lang":"Langue","game.count":"{n} oiseaux","game.local":"Ta progression est temporaire.","game.old":"Cette page n’est plus à jour. Recharge-la pour continuer.","detail.first":"Première photo","detail.second":"Essaie avec un autre oiseau","alt.first":"Cherche un bec long et droit et une queue en V. L’oiseau en haut à gauche a le bon bec, mais sa queue est arrondie.","alt.second":"L’oiseau en bas à gauche a un bec long et droit et une queue en V.","detail.age":"5–7 ans · Maternelle et début du primaire","detail.category":"Réflexion et puzzles · Observation et réaction","detail.type":"Aventure en solo","detail.keys":"Utilise les flèches pour te déplacer, Entrée pour prendre une photo et Échap pour annuler ton choix.","detail.touch":"Touche un autre oiseau pour changer de choix, ou un endroit vide pour l’annuler.","detail.play":"Jouer","detail.embed":"Copier le code d’intégration","detail.copied":"Copié !","detail.skip":"Passer","detail.preview":"Aperçu de l’intro","detail.failed":"L’intro n’a pas pu se lancer. Le jeu va commencer.","detail.example":"Tour d’entraînement"},"de":{"game.title":"Vögel im Fernglas","guide.frame":"Tippe auf einen Vogel, um ihn aus der Nähe zu sehen.","guide.photo":"Schau dir Schnabel und Schwanz an. Mach dann ein Foto.","guide.retry":"Vergleiche die Formen und probier einen anderen Vogel.","guide.win":"Beide Formen passen!","guide.tail":"Such jetzt einen runden Schwanz.","game.practice":"Üben","game.next":"Nächstes Foto","beak.long":"Langer, gerader Schnabel","beak.short":"Kurzer Schnabel","beak.curved":"Gebogener Schnabel","tail.round":"Runder Schwanz","tail.forked":"Gegabelter Schwanz","tail.flat":"Schwanz mit geradem Ende","photo.beakMatch":"Der Schnabel passt.","photo.beakMiss":"Der Schnabel sieht anders aus.","photo.tailMatch":"Der Schwanz passt.","photo.tailMiss":"Der Schwanz sieht anders aus.","pos.topLeft":"Oben links","pos.topMiddle":"Oben in der Mitte","pos.topRight":"Oben rechts","pos.bottomLeft":"Unten links","pos.bottomMiddle":"Unten in der Mitte","pos.bottomRight":"Unten rechts","game.snap":"Foto machen","game.cancel":"Auswahl aufheben","game.clue":"Gesucht","game.photo":"Dein Foto","game.gray":"Ohne Farbe","game.sound":"Ton","game.lang":"Sprache","game.count":"{n} Vögel","game.local":"Dein Spielstand wird nicht gespeichert.","game.old":"Diese Seite ist nicht mehr aktuell. Lade sie neu, um weiterzuspielen.","detail.first":"Erstes Foto","detail.second":"Probier einen anderen Vogel","alt.first":"Gesucht sind ein langer, gerader Schnabel und ein gegabelter Schwanz. Beim Vogel oben links passt der Schnabel, aber der Schwanz ist rund.","alt.second":"Der Vogel unten links hat einen langen, geraden Schnabel und einen gegabelten Schwanz.","detail.age":"5–7 Jahre · Kindergarten und Grundschulanfang","detail.category":"Denken und Rätseln · Beobachtung und Reaktion","detail.type":"Solo-Abenteuer","detail.keys":"Bewege dich mit den Pfeiltasten. Mach mit Enter ein Foto. Hebe mit Esc die Auswahl auf.","detail.touch":"Tippe auf einen anderen Vogel, um zu wechseln, oder auf eine leere Stelle, um die Auswahl aufzuheben.","detail.play":"Spielen","detail.embed":"Einbettungscode kopieren","detail.copied":"Kopiert!","detail.skip":"Überspringen","detail.preview":"Vorschau zur Einleitung","detail.failed":"Die Einleitung konnte nicht abgespielt werden. Das Spiel startet.","detail.example":"Übungsrunde"},"ja":{"game.title":"ことりをさがす双眼鏡","guide.frame":"とりをタップして、近くで見てみよう。","guide.photo":"くちばしと尾を見てから、写真をとろう。","guide.retry":"形をくらべて、別のとりを見てみよう。","guide.win":"どっちも同じ形だよ！","guide.tail":"こんどは丸い尾をさがそう。","game.practice":"れんしゅう","game.next":"つぎの写真","beak.long":"長くてまっすぐなくちばし","beak.short":"短いくちばし","beak.curved":"曲がったくちばし","tail.round":"丸い尾","tail.forked":"先が二つに分かれた尾","tail.flat":"先がまっすぐな尾","photo.beakMatch":"くちばしは同じ形だよ。","photo.beakMiss":"くちばしはちがう形だよ。","photo.tailMatch":"尾は同じ形だよ。","photo.tailMiss":"尾はちがう形だよ。","pos.topLeft":"左上","pos.topMiddle":"上の真ん中","pos.topRight":"右上","pos.bottomLeft":"左下","pos.bottomMiddle":"下の真ん中","pos.bottomRight":"右下","game.snap":"写真をとる","game.cancel":"選択を取り消す","game.clue":"さがす形","game.photo":"きみの写真","game.gray":"色なし","game.sound":"音","game.lang":"言語","game.count":"とり {n} 羽","game.local":"進みぐあいは保存されないよ。","game.old":"ページが古くなったよ。もう一度読み込んで続けよう。","detail.first":"最初の写真","detail.second":"別のとりをさがそう","alt.first":"長くてまっすぐなくちばしと、先が二つに分かれた尾をさがそう。左上のとりはくちばしの形が合っているけれど、尾は丸いよ。","alt.second":"左下のとりは、長くてまっすぐなくちばしと、先が二つに分かれた尾をしているよ。","detail.age":"5〜7歳・年長と小学校低学年","detail.category":"思考とパズル・観察と反応","detail.type":"ひとりで冒険","detail.keys":"矢印キーで移動、Enterキーで写真をとり、Escキーで選択を取り消せるよ。","detail.touch":"別のとりをタップすると選び直せるよ。何もない場所をタップすると選択を取り消せるよ。","detail.play":"あそぶ","detail.embed":"埋め込みコードをコピー","detail.copied":"コピーしたよ！","detail.skip":"スキップ","detail.preview":"はじまりのプレビュー","detail.failed":"はじまりの映像を再生できなかったよ。ゲームを始めるね。","detail.example":"れんしゅうラウンド"},"ko":{"game.title":"쌍안경으로 새 찾기","guide.frame":"새를 눌러 가까이 봐요.","guide.photo":"부리와 꼬리를 살펴본 뒤 사진을 찍어요.","guide.retry":"모양을 비교하고 다른 새를 골라 봐요.","guide.win":"두 모양이 다 맞아요!","guide.tail":"이번엔 둥근 꼬리를 찾아요.","game.practice":"연습","game.next":"다음 사진","beak.long":"길고 곧은 부리","beak.short":"짧은 부리","beak.curved":"굽은 부리","tail.round":"둥근 꼬리","tail.forked":"끝이 두 갈래인 꼬리","tail.flat":"끝이 반듯한 꼬리","photo.beakMatch":"부리 모양이 맞아요.","photo.beakMiss":"부리 모양이 달라요.","photo.tailMatch":"꼬리 모양이 맞아요.","photo.tailMiss":"꼬리 모양이 달라요.","pos.topLeft":"왼쪽 위","pos.topMiddle":"위쪽 가운데","pos.topRight":"오른쪽 위","pos.bottomLeft":"왼쪽 아래","pos.bottomMiddle":"아래쪽 가운데","pos.bottomRight":"오른쪽 아래","game.snap":"사진 찍기","game.cancel":"선택 해제","game.clue":"찾을 모양","game.photo":"내 사진","game.gray":"흑백","game.sound":"소리","game.lang":"언어","game.count":"새 {n}마리","game.local":"진행 내용은 저장되지 않아요.","game.old":"이 페이지는 이전 상태예요. 새로고침해서 계속해요.","detail.first":"첫 사진","detail.second":"다른 새 골라 보기","alt.first":"길고 곧은 부리와 끝이 두 갈래인 꼬리를 찾아요. 왼쪽 위 새는 부리 모양이 맞지만 꼬리는 둥글어요.","alt.second":"왼쪽 아래 새는 길고 곧은 부리와 끝이 두 갈래인 꼬리가 있어요.","detail.age":"5~7세 · 유치원과 초등 저학년","detail.category":"사고력과 퍼즐 · 관찰과 반응","detail.type":"혼자 하는 모험","detail.keys":"방향키로 이동하고, Enter로 사진을 찍고, Esc로 선택을 취소해요.","detail.touch":"다른 새를 누르면 선택이 바뀌고, 빈 곳을 누르면 선택이 취소돼요.","detail.play":"놀이 시작","detail.embed":"삽입 코드 복사","detail.copied":"복사했어요!","detail.skip":"건너뛰기","detail.preview":"시작 장면 미리 보기","detail.failed":"시작 장면을 재생하지 못했어요. 게임을 시작해요.","detail.example":"연습 라운드"},"ar":{"game.title":"منظار البحث عن الطيور","guide.frame":"المس طائرًا لترى شكله عن قرب.","guide.photo":"انظر إلى منقار الطائر وذيله ثم التقط صورة.","guide.retry":"قارن الأشكال وجرّب طائرًا آخر.","guide.win":"كلا الشكلين مطابقان!","guide.tail":"ابحث الآن عن ذيل مستدير.","game.practice":"تدرّب","game.next":"الصورة التالية","beak.long":"منقار طويل مستقيم","beak.short":"منقار قصير","beak.curved":"منقار منحنٍ","tail.round":"ذيل مستدير","tail.forked":"ذيل مشقوق الطرف","tail.flat":"ذيل بطرف مستقيم","photo.beakMatch":"المنقار مطابق.","photo.beakMiss":"المنقار مختلف.","photo.tailMatch":"الذيل مطابق.","photo.tailMiss":"الذيل مختلف.","pos.topLeft":"أعلى اليسار","pos.topMiddle":"الوسط في الأعلى","pos.topRight":"أعلى اليمين","pos.bottomLeft":"أسفل اليسار","pos.bottomMiddle":"الوسط في الأسفل","pos.bottomRight":"أسفل اليمين","game.snap":"التقط صورة","game.cancel":"ألغِ الاختيار","game.clue":"ابحث عن","game.photo":"صورتك","game.gray":"بلا ألوان","game.sound":"الصوت","game.lang":"اللغة","game.count":"{n} طيور","game.local":"تقدّمك مؤقت.","game.old":"هذه الصفحة قديمة. أعد تحميلها لتتابع.","detail.first":"الصورة الأولى","detail.second":"جرّب طائرًا آخر","alt.first":"ابحث عن منقار طويل مستقيم وذيل مشقوق الطرف. منقار الطائر أعلى اليسار مطابق، لكن ذيله مستدير.","alt.second":"للطائر أسفل اليسار منقار طويل مستقيم وذيل مشقوق الطرف.","detail.age":"للأعمار من ٥ إلى ٧ سنوات · الروضة وبداية المرحلة الابتدائية","detail.category":"تفكير وألغاز · ملاحظة وردّ فعل","detail.type":"مغامرة فردية","detail.keys":"استخدم مفاتيح الأسهم للتنقّل، وEnter لالتقاط صورة، وEsc لإلغاء الاختيار.","detail.touch":"المس طائرًا آخر لتغيير اختيارك أو مكانًا فارغًا لإلغائه.","detail.play":"العب","detail.embed":"نسخ رمز التضمين","detail.copied":"تم النسخ!","detail.skip":"تخطّي","detail.preview":"معاينة المقدّمة","detail.failed":"تعذّر تشغيل المقدّمة. تبدأ اللعبة الآن.","detail.example":"جولة تدريبية"},"hi":{"game.title":"दूरबीन से चिड़िया ढूँढो","guide.frame":"किसी चिड़िया को पास से देखने के लिए उस पर टैप करो।","guide.photo":"उसकी चोंच और पूँछ देखो, फिर फ़ोटो लो।","guide.retry":"आकारों की तुलना करो और किसी दूसरी चिड़िया को आज़माओ।","guide.win":"दोनों आकार मिलते हैं!","guide.tail":"अब गोल सिरे वाली पूँछ ढूँढो।","game.practice":"अभ्यास","game.next":"अगली फ़ोटो","beak.long":"लंबी सीधी चोंच","beak.short":"छोटी चोंच","beak.curved":"मुड़ी चोंच","tail.round":"गोल सिरे वाली पूँछ","tail.forked":"दो सिरों वाली पूँछ","tail.flat":"सीधे सिरे वाली पूँछ","photo.beakMatch":"चोंच का आकार मिलता है।","photo.beakMiss":"चोंच का आकार अलग है।","photo.tailMatch":"पूँछ का आकार मिलता है।","photo.tailMiss":"पूँछ का आकार अलग है।","pos.topLeft":"ऊपर बाएँ","pos.topMiddle":"ऊपर बीच में","pos.topRight":"ऊपर दाएँ","pos.bottomLeft":"नीचे बाएँ","pos.bottomMiddle":"नीचे बीच में","pos.bottomRight":"नीचे दाएँ","game.snap":"फ़ोटो लो","game.cancel":"चुनाव हटाओ","game.clue":"ढूँढो","game.photo":"तुम्हारी फ़ोटो","game.gray":"बिना रंग","game.sound":"आवाज़","game.lang":"भाषा","game.count":"{n} चिड़ियाँ","game.local":"खेल की प्रगति सेव नहीं होगी।","game.old":"यह पेज पुराना हो गया है। आगे खेलने के लिए इसे फिर से लोड करो।","detail.first":"पहली फ़ोटो","detail.second":"किसी दूसरी चिड़िया को आज़माओ","alt.first":"लंबी सीधी चोंच और दो सिरों वाली पूँछ ढूँढो। ऊपर बाईं ओर की चिड़िया की चोंच सही है, मगर उसकी पूँछ का सिरा गोल है।","alt.second":"नीचे बाईं ओर की चिड़िया की चोंच लंबी और सीधी है, और उसकी पूँछ के दो सिरे हैं।","detail.age":"उम्र 5–7 साल · किंडरगार्टन और शुरुआती प्राथमिक कक्षाएँ","detail.category":"सोच और पहेलियाँ · अवलोकन और प्रतिक्रिया","detail.type":"अकेले खेलने का रोमांच","detail.keys":"तीर वाली कुंजियों से नज़र इधर-उधर ले जाओ, Enter से फ़ोटो लो और Esc से चुनाव हटाओ।","detail.touch":"चुनाव बदलने के लिए दूसरी चिड़िया पर टैप करो या चुनाव हटाने के लिए खाली जगह पर टैप करो।","detail.play":"खेलें","detail.embed":"एम्बेड कोड कॉपी करें","detail.copied":"कॉपी हो गया!","detail.skip":"छोड़ें","detail.preview":"शुरुआत की झलक","detail.failed":"शुरुआत का दृश्य नहीं चल पाया। खेल शुरू हो रहा है।","detail.example":"अभ्यास की बारी"},"zh":{"game.title":"寻鸟望远镜","guide.frame":"点一只鸟，凑近看看。","guide.photo":"看看鸟嘴和尾巴，再拍张照片。","guide.retry":"比比形状，再试试另一只鸟。","guide.win":"两处都对上了！","guide.tail":"现在找圆尾巴。","game.practice":"练习","game.next":"下一张照片","beak.long":"长直嘴","beak.short":"短嘴","beak.curved":"弯嘴","tail.round":"圆尾巴","tail.forked":"叉尾巴","tail.flat":"尾巴末端平平的","photo.beakMatch":"鸟嘴形状一样。","photo.beakMiss":"鸟嘴形状不一样。","photo.tailMatch":"尾巴形状一样。","photo.tailMiss":"尾巴形状不一样。","pos.topLeft":"左上","pos.topMiddle":"上方中间","pos.topRight":"右上","pos.bottomLeft":"左下","pos.bottomMiddle":"下方中间","pos.bottomRight":"右下","game.snap":"拍照","game.cancel":"取消选择","game.clue":"找一找","game.photo":"你拍的照片","game.gray":"灰度","game.sound":"声音","game.lang":"语言","game.count":"{n} 只鸟","game.local":"进度只会临时保留。","game.old":"这个页面已过时，刷新后继续。","detail.first":"第一张照片","detail.second":"试试另一只鸟","alt.first":"找长直嘴和叉尾巴。左上角的鸟嘴形状对了，尾巴却是圆的。","alt.second":"左下角的鸟既有长直嘴，也有叉尾巴。","detail.age":"5–7 岁 · 学前大班至小学低年级","detail.category":"思维与益智 · 观察与反应力","detail.type":"单人冒险","detail.keys":"用方向键移动，按 Enter 拍照，按 Esc 取消选择。","detail.touch":"点另一只鸟可换选，点空白处可取消选择。","detail.play":"开始玩","detail.embed":"复制嵌入代码","detail.copied":"已复制！","detail.skip":"跳过","detail.preview":"开场预览","detail.failed":"开场未能播放，即将开始游戏。","detail.example":"练习回合"},"ru":{"game.title":"Птицы в бинокле","guide.frame":"Нажми на птицу, чтобы рассмотреть её вблизи.","guide.photo":"Посмотри на клюв и хвост, затем сделай фото.","guide.retry":"Сравни формы и попробуй выбрать другую птицу.","guide.win":"Обе формы совпали!","guide.tail":"Теперь ищи закруглённый хвост.","game.practice":"Тренировка","game.next":"Следующее фото","beak.long":"Длинный прямой клюв","beak.short":"Короткий клюв","beak.curved":"Изогнутый клюв","tail.round":"Закруглённый хвост","tail.forked":"Раздвоенный хвост","tail.flat":"Хвост с прямым краем","photo.beakMatch":"Клюв совпал.","photo.beakMiss":"Клюв отличается.","photo.tailMatch":"Хвост совпал.","photo.tailMiss":"Хвост отличается.","pos.topLeft":"Вверху слева","pos.topMiddle":"Вверху посередине","pos.topRight":"Вверху справа","pos.bottomLeft":"Внизу слева","pos.bottomMiddle":"Внизу посередине","pos.bottomRight":"Внизу справа","game.snap":"Сделать фото","game.cancel":"Снять выбор","game.clue":"Ищи","game.photo":"Твоё фото","game.gray":"Без цвета","game.sound":"Звук","game.lang":"Язык","game.count":"Птиц: {n}","game.local":"Прогресс временный.","game.old":"Эта страница устарела. Обнови её, чтобы продолжить.","detail.first":"Первое фото","detail.second":"Попробуй выбрать другую птицу","alt.first":"Найди птицу с длинным прямым клювом и раздвоенным хвостом. У птицы вверху слева подходящий клюв, но хвост закруглённый.","alt.second":"У птицы внизу слева есть и длинный прямой клюв, и раздвоенный хвост.","detail.age":"5–7 лет · Детский сад и первые классы школы","detail.category":"Логика и головоломки · Наблюдение и реакция","detail.type":"Одиночное приключение","detail.keys":"Перемещайся стрелками, нажимай Enter, чтобы сделать фото, и Esc, чтобы снять выбор.","detail.touch":"Нажми на другую птицу, чтобы сменить выбор, или на пустое место, чтобы его снять.","detail.play":"Играть","detail.embed":"Копировать код вставки","detail.copied":"Скопировано!","detail.skip":"Пропустить","detail.preview":"Предпросмотр вступления","detail.failed":"Не удалось показать вступление. Игра начинается.","detail.example":"Тренировочный раунд"},"he":{"game.title":"משקפת לצפרות","guide.frame":"מקישים על ציפור כדי לראות אותה מקרוב.","guide.photo":"בודקים את המקור והזנב ואז מצלמים.","guide.retry":"משווים את הצורות ומנסים לצלם ציפור אחרת.","guide.win":"שתי הצורות מתאימות!","guide.tail":"עכשיו מחפשים זנב מעוגל.","game.practice":"אימון","game.next":"לתמונה הבאה","beak.long":"מקור ארוך וישר","beak.short":"מקור קצר","beak.curved":"מקור מעוקל","tail.round":"זנב מעוגל","tail.forked":"זנב מפוצל","tail.flat":"זנב שקצהו ישר","photo.beakMatch":"המקור מתאים.","photo.beakMiss":"המקור שונה.","photo.tailMatch":"הזנב מתאים.","photo.tailMiss":"הזנב שונה.","pos.topLeft":"למעלה משמאל","pos.topMiddle":"למעלה באמצע","pos.topRight":"למעלה מימין","pos.bottomLeft":"למטה משמאל","pos.bottomMiddle":"למטה באמצע","pos.bottomRight":"למטה מימין","game.snap":"לצלם","game.cancel":"ביטול הבחירה","game.clue":"מחפשים","game.photo":"התמונה שלך","game.gray":"בלי צבע","game.sound":"צליל","game.lang":"שפה","game.count":"{n} ציפורים","game.local":"ההתקדמות זמנית.","game.old":"הדף הזה כבר לא מעודכן. מרעננים את הדף וממשיכים.","detail.first":"תמונה ראשונה","detail.second":"מנסים ציפור אחרת","alt.first":"מחפשים מקור ארוך וישר וזנב מפוצל. לציפור למעלה משמאל יש מקור מתאים, אבל הזנב שלה מעוגל.","alt.second":"לציפור למטה משמאל יש גם מקור ארוך וישר וגם זנב מפוצל.","detail.age":"לגילאי 5–7 · גן ותחילת בית הספר היסודי","detail.category":"חשיבה וחידות · התבוננות ותגובה","detail.type":"הרפתקה לשחקן אחד","detail.keys":"משתמשים בחיצים כדי לזוז, ב־Enter כדי לצלם וב־Esc כדי לבטל את הבחירה.","detail.touch":"מקישים על ציפור אחרת כדי להחליף בחירה, או על מקום ריק כדי לבטל אותה.","detail.play":"לשחק","detail.embed":"העתקת קוד ההטמעה","detail.copied":"הועתק!","detail.skip":"דילוג","detail.preview":"תצוגה מקדימה של הפתיחה","detail.failed":"לא הצלחנו להפעיל את הפתיחה. המשחק מתחיל.","detail.example":"סבב תרגול"}};
+const $=id=>document.getElementById(id);
+const names={en:'English',es:'Español','pt-BR':'Português (Brasil)',fr:'Français',de:'Deutsch',ja:'日本語',ko:'한국어',ar:'العربية',hi:'हिन्दी',zh:'中文',ru:'Русский',he:'עברית'};
+const param=new URL(location.href).searchParams;
+const slug='/games/birdwatching-binoculars/';
+const site='https://www.edugamehq.com';
+const gameSite='https://games.edugamehq.com';
+const fileMode=location.protocol==='file:';
+const forLocale=key=>(key==='en'?'':'/'+key.toLowerCase())+slug;
+const fromPath=Object.keys(names).find(key=>forLocale(key)===location.pathname);
+let lang=Object.keys(names).find(k=>k.toLowerCase()===(param.get('lang')||'').toLowerCase())||fromPath||'en';
+const t=k=>words[lang][k];
+for(const [v,name] of Object.entries(names))$('language').add(new Option(name,v));
+function language(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=['ar','he'].includes(lang)?'rtl':'ltr';
+ document.title=t('game.title')+' · EduGameHQ';
+ $('language').value=lang;
+ $('language').setAttribute('aria-label',t('game.lang'));
+}
+// Preserve unrelated query bytes, duplicate keys, history state and live fragment.
+function languageURL(value){
+ const url=new URL(location.href);
+ const fields=url.search?url.search.slice(1).split('&'):[];
+ let found=false;
+ const query=fields.map(field=>{
+   const name=field.split('=',1)[0];
+   if(!new URLSearchParams(name+'=').has('lang'))return field;
+   found=true;
+   return name+'='+value;
+ });
+ if(!found)query.push('lang='+value);
+ url.search=query.join('&');
+ return url.href
+}
+$('language').onchange=e=>{
+ lang=e.target.value;
+ try{history.replaceState(history.state,'',languageURL(lang))}catch{}
+ language();render()
+};
+language();
+
+const bank={"four": [{"board": ["00", "01", "10", "11"], "target": "00", "correct": 0, "beak": 0, "tail": 0}, {"board": ["00", "01", "10", "11"], "target": "01", "correct": 1, "beak": 0, "tail": 1}, {"board": ["00", "01", "10", "11"], "target": "10", "correct": 2, "beak": 2, "tail": 0}, {"board": ["00", "01", "10", "11"], "target": "11", "correct": 3, "beak": 2, "tail": 1}, {"board": ["00", "01", "11", "10"], "target": "00", "correct": 0, "beak": 0, "tail": 0}, {"board": ["00", "01", "11", "10"], "target": "01", "correct": 1, "beak": 0, "tail": 1}, {"board": ["00", "01", "11", "10"], "target": "10", "correct": 3, "beak": 2, "tail": 0}, {"board": ["00", "01", "11", "10"], "target": "11", "correct": 2, "beak": 2, "tail": 1}, {"board": ["00", "10", "01", "11"], "target": "00", "correct": 0, "beak": 0, "tail": 0}, {"board": ["00", "10", "01", "11"], "target": "01", "correct": 2, "beak": 0, "tail": 2}, {"board": ["00", "10", "01", "11"], "target": "10", "correct": 1, "beak": 1, "tail": 0}, {"board": ["00", "10", "01", "11"], "target": "11", "correct": 3, "beak": 1, "tail": 2}, {"board": ["00", "10", "11", "01"], "target": "00", "correct": 0, "beak": 0, "tail": 0}, {"board": ["00", "10", "11", "01"], "target": "01", "correct": 3, "beak": 0, "tail": 2}, {"board": ["00", "10", "11", "01"], "target": "10", "correct": 1, "beak": 1, "tail": 0}, {"board": ["00", "10", "11", "01"], "target": "11", "correct": 2, "beak": 1, "tail": 2}, {"board": ["00", "11", "01", "10"], "target": "00", "correct": 0, "beak": 0, "tail": 0}, {"board": ["00", "11", "01", "10"], "target": "01", "correct": 2, "beak": 0, "tail": 1}, {"board": ["00", "11", "01", "10"], "target": "10", "correct": 3, "beak": 1, "tail": 0}, {"board": ["00", "11", "01", "10"], "target": "11", "correct": 1, "beak": 1, "tail": 1}, {"board": ["00", "11", "10", "01"], "target": "00", "correct": 0, "beak": 0, "tail": 0}, {"board": ["00", "11", "10", "01"], "target": "01", "correct": 3, "beak": 0, "tail": 1}, {"board": ["00", "11", "10", "01"], "target": "10", "correct": 2, "beak": 1, "tail": 0}, {"board": ["00", "11", "10", "01"], "target": "11", "correct": 1, "beak": 1, "tail": 1}, {"board": ["01", "00", "10", "11"], "target": "00", "correct": 1, "beak": 0, "tail": 1}, {"board": ["01", "00", "10", "11"], "target": "01", "correct": 0, "beak": 0, "tail": 0}, {"board": ["01", "00", "10", "11"], "target": "10", "correct": 2, "beak": 2, "tail": 1}, {"board": ["01", "00", "10", "11"], "target": "11", "correct": 3, "beak": 2, "tail": 0}, {"board": ["01", "00", "11", "10"], "target": "00", "correct": 1, "beak": 0, "tail": 1}, {"board": ["01", "00", "11", "10"], "target": "01", "correct": 0, "beak": 0, "tail": 0}, {"board": ["01", "00", "11", "10"], "target": "10", "correct": 3, "beak": 2, "tail": 1}, {"board": ["01", "00", "11", "10"], "target": "11", "correct": 2, "beak": 2, "tail": 0}, {"board": ["01", "10", "00", "11"], "target": "00", "correct": 2, "beak": 0, "tail": 1}, {"board": ["01", "10", "00", "11"], "target": "01", "correct": 0, "beak": 0, "tail": 0}, {"board": ["01", "10", "00", "11"], "target": "10", "correct": 1, "beak": 1, "tail": 1}, {"board": ["01", "10", "00", "11"], "target": "11", "correct": 3, "beak": 1, "tail": 0}, {"board": ["01", "10", "11", "00"], "target": "00", "correct": 3, "beak": 0, "tail": 1}, {"board": ["01", "10", "11", "00"], "target": "01", "correct": 0, "beak": 0, "tail": 0}, {"board": ["01", "10", "11", "00"], "target": "10", "correct": 1, "beak": 1, "tail": 1}, {"board": ["01", "10", "11", "00"], "target": "11", "correct": 2, "beak": 1, "tail": 0}, {"board": ["01", "11", "00", "10"], "target": "00", "correct": 2, "beak": 0, "tail": 2}, {"board": ["01", "11", "00", "10"], "target": "01", "correct": 0, "beak": 0, "tail": 0}, {"board": ["01", "11", "00", "10"], "target": "10", "correct": 3, "beak": 1, "tail": 2}, {"board": ["01", "11", "00", "10"], "target": "11", "correct": 1, "beak": 1, "tail": 0}, {"board": ["01", "11", "10", "00"], "target": "00", "correct": 3, "beak": 0, "tail": 2}, {"board": ["01", "11", "10", "00"], "target": "01", "correct": 0, "beak": 0, "tail": 0}, {"board": ["01", "11", "10", "00"], "target": "10", "correct": 2, "beak": 1, "tail": 2}, {"board": ["01", "11", "10", "00"], "target": "11", "correct": 1, "beak": 1, "tail": 0}, {"board": ["10", "00", "01", "11"], "target": "00", "correct": 1, "beak": 1, "tail": 0}, {"board": ["10", "00", "01", "11"], "target": "01", "correct": 2, "beak": 1, "tail": 2}, {"board": ["10", "00", "01", "11"], "target": "10", "correct": 0, "beak": 0, "tail": 0}, {"board": ["10", "00", "01", "11"], "target": "11", "correct": 3, "beak": 0, "tail": 2}, {"board": ["10", "00", "11", "01"], "target": "00", "correct": 1, "beak": 1, "tail": 0}, {"board": ["10", "00", "11", "01"], "target": "01", "correct": 3, "beak": 1, "tail": 2}, {"board": ["10", "00", "11", "01"], "target": "10", "correct": 0, "beak": 0, "tail": 0}, {"board": ["10", "00", "11", "01"], "target": "11", "correct": 2, "beak": 0, "tail": 2}, {"board": ["10", "01", "00", "11"], "target": "00", "correct": 2, "beak": 1, "tail": 0}, {"board": ["10", "01", "00", "11"], "target": "01", "correct": 1, "beak": 1, "tail": 1}, {"board": ["10", "01", "00", "11"], "target": "10", "correct": 0, "beak": 0, "tail": 0}, {"board": ["10", "01", "00", "11"], "target": "11", "correct": 3, "beak": 0, "tail": 1}, {"board": ["10", "01", "11", "00"], "target": "00", "correct": 3, "beak": 1, "tail": 0}, {"board": ["10", "01", "11", "00"], "target": "01", "correct": 1, "beak": 1, "tail": 1}, {"board": ["10", "01", "11", "00"], "target": "10", "correct": 0, "beak": 0, "tail": 0}, {"board": ["10", "01", "11", "00"], "target": "11", "correct": 2, "beak": 0, "tail": 1}, {"board": ["10", "11", "00", "01"], "target": "00", "correct": 2, "beak": 2, "tail": 0}, {"board": ["10", "11", "00", "01"], "target": "01", "correct": 3, "beak": 2, "tail": 1}, {"board": ["10", "11", "00", "01"], "target": "10", "correct": 0, "beak": 0, "tail": 0}, {"board": ["10", "11", "00", "01"], "target": "11", "correct": 1, "beak": 0, "tail": 1}, {"board": ["10", "11", "01", "00"], "target": "00", "correct": 3, "beak": 2, "tail": 0}, {"board": ["10", "11", "01", "00"], "target": "01", "correct": 2, "beak": 2, "tail": 1}, {"board": ["10", "11", "01", "00"], "target": "10", "correct": 0, "beak": 0, "tail": 0}, {"board": ["10", "11", "01", "00"], "target": "11", "correct": 1, "beak": 0, "tail": 1}, {"board": ["11", "00", "01", "10"], "target": "00", "correct": 1, "beak": 1, "tail": 1}, {"board": ["11", "00", "01", "10"], "target": "01", "correct": 2, "beak": 1, "tail": 0}, {"board": ["11", "00", "01", "10"], "target": "10", "correct": 3, "beak": 0, "tail": 1}, {"board": ["11", "00", "01", "10"], "target": "11", "correct": 0, "beak": 0, "tail": 0}, {"board": ["11", "00", "10", "01"], "target": "00", "correct": 1, "beak": 1, "tail": 1}, {"board": ["11", "00", "10", "01"], "target": "01", "correct": 3, "beak": 1, "tail": 0}, {"board": ["11", "00", "10", "01"], "target": "10", "correct": 2, "beak": 0, "tail": 1}, {"board": ["11", "00", "10", "01"], "target": "11", "correct": 0, "beak": 0, "tail": 0}, {"board": ["11", "01", "00", "10"], "target": "00", "correct": 2, "beak": 1, "tail": 2}, {"board": ["11", "01", "00", "10"], "target": "01", "correct": 1, "beak": 1, "tail": 0}, {"board": ["11", "01", "00", "10"], "target": "10", "correct": 3, "beak": 0, "tail": 2}, {"board": ["11", "01", "00", "10"], "target": "11", "correct": 0, "beak": 0, "tail": 0}, {"board": ["11", "01", "10", "00"], "target": "00", "correct": 3, "beak": 1, "tail": 2}, {"board": ["11", "01", "10", "00"], "target": "01", "correct": 1, "beak": 1, "tail": 0}, {"board": ["11", "01", "10", "00"], "target": "10", "correct": 2, "beak": 0, "tail": 2}, {"board": ["11", "01", "10", "00"], "target": "11", "correct": 0, "beak": 0, "tail": 0}, {"board": ["11", "10", "00", "01"], "target": "00", "correct": 2, "beak": 2, "tail": 1}, {"board": ["11", "10", "00", "01"], "target": "01", "correct": 3, "beak": 2, "tail": 0}, {"board": ["11", "10", "00", "01"], "target": "10", "correct": 1, "beak": 0, "tail": 1}, {"board": ["11", "10", "00", "01"], "target": "11", "correct": 0, "beak": 0, "tail": 0}, {"board": ["11", "10", "01", "00"], "target": "00", "correct": 3, "beak": 2, "tail": 1}, {"board": ["11", "10", "01", "00"], "target": "01", "correct": 2, "beak": 2, "tail": 0}, {"board": ["11", "10", "01", "00"], "target": "10", "correct": 1, "beak": 0, "tail": 1}, {"board": ["11", "10", "01", "00"], "target": "11", "correct": 0, "beak": 0, "tail": 0}], "six": [[["00", "01", "02", "10", "11", "12"], "00", [3, 2]], [["00", "01", "02", "10", "11", "12"], "01", [3, 2]], [["00", "01", "02", "10", "11", "12"], "02", [3, 2]], [["00", "01", "02", "10", "11", "12"], "10", [3, 2]], [["00", "01", "02", "10", "11", "12"], "11", [3, 2]], [["00", "01", "02", "10", "11", "12"], "12", [3, 2]], [["00", "01", "02", "10", "11", "20"], "00", [3, 3]], [["00", "01", "02", "10", "11", "20"], "01", [3, 2]], [["00", "01", "02", "10", "11", "20"], "10", [2, 3]], [["00", "01", "02", "10", "11", "20"], "11", [2, 2]], [["00", "01", "02", "10", "11", "21"], "00", [3, 2]], [["00", "01", "02", "10", "11", "21"], "01", [3, 3]], [["00", "01", "02", "10", "11", "21"], "10", [2, 2]], [["00", "01", "02", "10", "11", "21"], "11", [2, 3]], [["00", "01", "02", "10", "12", "20"], "00", [3, 3]], [["00", "01", "02", "10", "12", "20"], "02", [3, 2]], [["00", "01", "02", "10", "12", "20"], "10", [2, 3]], [["00", "01", "02", "10", "12", "20"], "12", [2, 2]], [["00", "01", "02", "10", "12", "22"], "00", [3, 2]], [["00", "01", "02", "10", "12", "22"], "02", [3, 3]], [["00", "01", "02", "10", "12", "22"], "10", [2, 2]], [["00", "01", "02", "10", "12", "22"], "12", [2, 3]], [["00", "01", "02", "10", "20", "21"], "00", [3, 3]], [["00", "01", "02", "10", "20", "21"], "01", [3, 2]], [["00", "01", "02", "10", "20", "21"], "20", [2, 3]], [["00", "01", "02", "10", "20", "21"], "21", [2, 2]], [["00", "01", "02", "10", "20", "22"], "00", [3, 3]], [["00", "01", "02", "10", "20", "22"], "02", [3, 2]], [["00", "01", "02", "10", "20", "22"], "20", [2, 3]], [["00", "01", "02", "10", "20", "22"], "22", [2, 2]], [["00", "01", "02", "11", "12", "21"], "01", [3, 3]], [["00", "01", "02", "11", "12", "21"], "02", [3, 2]], [["00", "01", "02", "11", "12", "21"], "11", [2, 3]], [["00", "01", "02", "11", "12", "21"], "12", [2, 2]], [["00", "01", "02", "11", "12", "22"], "01", [3, 2]], [["00", "01", "02", "11", "12", "22"], "02", [3, 3]], [["00", "01", "02", "11", "12", "22"], "11", [2, 2]], [["00", "01", "02", "11", "12", "22"], "12", [2, 3]], [["00", "01", "02", "11", "20", "21"], "00", [3, 2]], [["00", "01", "02", "11", "20", "21"], "01", [3, 3]], [["00", "01", "02", "11", "20", "21"], "20", [2, 2]], [["00", "01", "02", "11", "20", "21"], "21", [2, 3]], [["00", "01", "02", "11", "21", "22"], "01", [3, 3]], [["00", "01", "02", "11", "21", "22"], "02", [3, 2]], [["00", "01", "02", "11", "21", "22"], "21", [2, 3]], [["00", "01", "02", "11", "21", "22"], "22", [2, 2]], [["00", "01", "02", "12", "20", "22"], "00", [3, 2]], [["00", "01", "02", "12", "20", "22"], "02", [3, 3]], [["00", "01", "02", "12", "20", "22"], "20", [2, 2]], [["00", "01", "02", "12", "20", "22"], "22", [2, 3]], [["00", "01", "02", "12", "21", "22"], "01", [3, 2]], [["00", "01", "02", "12", "21", "22"], "02", [3, 3]], [["00", "01", "02", "12", "21", "22"], "21", [2, 2]], [["00", "01", "02", "12", "21", "22"], "22", [2, 3]], [["00", "01", "02", "20", "21", "22"], "00", [3, 2]], [["00", "01", "02", "20", "21", "22"], "01", [3, 2]], [["00", "01", "02", "20", "21", "22"], "02", [3, 2]], [["00", "01", "02", "20", "21", "22"], "20", [3, 2]], [["00", "01", "02", "20", "21", "22"], "21", [3, 2]], [["00", "01", "02", "20", "21", "22"], "22", [3, 2]], [["00", "01", "10", "11", "12", "20"], "00", [2, 3]], [["00", "01", "10", "11", "12", "20"], "01", [2, 2]], [["00", "01", "10", "11", "12", "20"], "10", [3, 3]], [["00", "01", "10", "11", "12", "20"], "11", [3, 2]], [["00", "01", "10", "11", "12", "21"], "00", [2, 2]], [["00", "01", "10", "11", "12", "21"], "01", [2, 3]], [["00", "01", "10", "11", "12", "21"], "10", [3, 2]], [["00", "01", "10", "11", "12", "21"], "11", [3, 3]], [["00", "01", "10", "11", "20", "21"], "00", [2, 3]], [["00", "01", "10", "11", "20", "21"], "01", [2, 3]], [["00", "01", "10", "11", "20", "21"], "10", [2, 3]], [["00", "01", "10", "11", "20", "21"], "11", [2, 3]], [["00", "01", "10", "11", "20", "21"], "20", [2, 3]], [["00", "01", "10", "11", "20", "21"], "21", [2, 3]], [["00", "01", "10", "12", "21", "22"], "00", [2, 2]], [["00", "01", "10", "12", "21", "22"], "01", [2, 2]], [["00", "01", "10", "12", "21", "22"], "10", [2, 2]], [["00", "01", "10", "12", "21", "22"], "12", [2, 2]], [["00", "01", "10", "12", "21", "22"], "21", [2, 2]], [["00", "01", "10", "12", "21", "22"], "22", [2, 2]], [["00", "01", "10", "20", "21", "22"], "00", [2, 3]], [["00", "01", "10", "20", "21", "22"], "01", [2, 2]], [["00", "01", "10", "20", "21", "22"], "20", [3, 3]], [["00", "01", "10", "20", "21", "22"], "21", [3, 2]], [["00", "01", "11", "12", "20", "22"], "00", [2, 2]], [["00", "01", "11", "12", "20", "22"], "01", [2, 2]], [["00", "01", "11", "12", "20", "22"], "11", [2, 2]], [["00", "01", "11", "12", "20", "22"], "12", [2, 2]], [["00", "01", "11", "12", "20", "22"], "20", [2, 2]], [["00", "01", "11", "12", "20", "22"], "22", [2, 2]], [["00", "01", "11", "20", "21", "22"], "00", [2, 2]], [["00", "01", "11", "20", "21", "22"], "01", [2, 3]], [["00", "01", "11", "20", "21", "22"], "20", [3, 2]], [["00", "01", "11", "20", "21", "22"], "21", [3, 3]], [["00", "02", "10", "11", "12", "20"], "00", [2, 3]], [["00", "02", "10", "11", "12", "20"], "02", [2, 2]], [["00", "02", "10", "11", "12", "20"], "10", [3, 3]], [["00", "02", "10", "11", "12", "20"], "12", [3, 2]], [["00", "02", "10", "11", "12", "22"], "00", [2, 2]], [["00", "02", "10", "11", "12", "22"], "02", [2, 3]], [["00", "02", "10", "11", "12", "22"], "10", [3, 2]], [["00", "02", "10", "11", "12", "22"], "12", [3, 3]], [["00", "02", "10", "11", "21", "22"], "00", [2, 2]], [["00", "02", "10", "11", "21", "22"], "02", [2, 2]], [["00", "02", "10", "11", "21", "22"], "10", [2, 2]], [["00", "02", "10", "11", "21", "22"], "11", [2, 2]], [["00", "02", "10", "11", "21", "22"], "21", [2, 2]], [["00", "02", "10", "11", "21", "22"], "22", [2, 2]], [["00", "02", "10", "12", "20", "22"], "00", [2, 3]], [["00", "02", "10", "12", "20", "22"], "02", [2, 3]], [["00", "02", "10", "12", "20", "22"], "10", [2, 3]], [["00", "02", "10", "12", "20", "22"], "12", [2, 3]], [["00", "02", "10", "12", "20", "22"], "20", [2, 3]], [["00", "02", "10", "12", "20", "22"], "22", [2, 3]], [["00", "02", "10", "20", "21", "22"], "00", [2, 3]], [["00", "02", "10", "20", "21", "22"], "02", [2, 2]], [["00", "02", "10", "20", "21", "22"], "20", [3, 3]], [["00", "02", "10", "20", "21", "22"], "22", [3, 2]], [["00", "02", "11", "12", "20", "21"], "00", [2, 2]], [["00", "02", "11", "12", "20", "21"], "02", [2, 2]], [["00", "02", "11", "12", "20", "21"], "11", [2, 2]], [["00", "02", "11", "12", "20", "21"], "12", [2, 2]], [["00", "02", "11", "12", "20", "21"], "20", [2, 2]], [["00", "02", "11", "12", "20", "21"], "21", [2, 2]], [["00", "02", "12", "20", "21", "22"], "00", [2, 2]], [["00", "02", "12", "20", "21", "22"], "02", [2, 3]], [["00", "02", "12", "20", "21", "22"], "20", [3, 2]], [["00", "02", "12", "20", "21", "22"], "22", [3, 3]], [["00", "10", "11", "12", "20", "21"], "10", [3, 3]], [["00", "10", "11", "12", "20", "21"], "11", [3, 2]], [["00", "10", "11", "12", "20", "21"], "20", [2, 3]], [["00", "10", "11", "12", "20", "21"], "21", [2, 2]], [["00", "10", "11", "12", "20", "22"], "10", [3, 3]], [["00", "10", "11", "12", "20", "22"], "12", [3, 2]], [["00", "10", "11", "12", "20", "22"], "20", [2, 3]], [["00", "10", "11", "12", "20", "22"], "22", [2, 2]], [["00", "10", "11", "20", "21", "22"], "10", [2, 3]], [["00", "10", "11", "20", "21", "22"], "11", [2, 2]], [["00", "10", "11", "20", "21", "22"], "20", [3, 3]], [["00", "10", "11", "20", "21", "22"], "21", [3, 2]], [["00", "10", "12", "20", "21", "22"], "10", [2, 3]], [["00", "10", "12", "20", "21", "22"], "12", [2, 2]], [["00", "10", "12", "20", "21", "22"], "20", [3, 3]], [["00", "10", "12", "20", "21", "22"], "22", [3, 2]], [["01", "02", "10", "11", "12", "21"], "01", [2, 3]], [["01", "02", "10", "11", "12", "21"], "02", [2, 2]], [["01", "02", "10", "11", "12", "21"], "11", [3, 3]], [["01", "02", "10", "11", "12", "21"], "12", [3, 2]], [["01", "02", "10", "11", "12", "22"], "01", [2, 2]], [["01", "02", "10", "11", "12", "22"], "02", [2, 3]], [["01", "02", "10", "11", "12", "22"], "11", [3, 2]], [["01", "02", "10", "11", "12", "22"], "12", [3, 3]], [["01", "02", "10", "11", "20", "22"], "01", [2, 2]], [["01", "02", "10", "11", "20", "22"], "02", [2, 2]], [["01", "02", "10", "11", "20", "22"], "10", [2, 2]], [["01", "02", "10", "11", "20", "22"], "11", [2, 2]], [["01", "02", "10", "11", "20", "22"], "20", [2, 2]], [["01", "02", "10", "11", "20", "22"], "22", [2, 2]], [["01", "02", "10", "12", "20", "21"], "01", [2, 2]], [["01", "02", "10", "12", "20", "21"], "02", [2, 2]], [["01", "02", "10", "12", "20", "21"], "10", [2, 2]], [["01", "02", "10", "12", "20", "21"], "12", [2, 2]], [["01", "02", "10", "12", "20", "21"], "20", [2, 2]], [["01", "02", "10", "12", "20", "21"], "21", [2, 2]], [["01", "02", "11", "12", "21", "22"], "01", [2, 3]], [["01", "02", "11", "12", "21", "22"], "02", [2, 3]], [["01", "02", "11", "12", "21", "22"], "11", [2, 3]], [["01", "02", "11", "12", "21", "22"], "12", [2, 3]], [["01", "02", "11", "12", "21", "22"], "21", [2, 3]], [["01", "02", "11", "12", "21", "22"], "22", [2, 3]], [["01", "02", "11", "20", "21", "22"], "01", [2, 3]], [["01", "02", "11", "20", "21", "22"], "02", [2, 2]], [["01", "02", "11", "20", "21", "22"], "21", [3, 3]], [["01", "02", "11", "20", "21", "22"], "22", [3, 2]], [["01", "02", "12", "20", "21", "22"], "01", [2, 2]], [["01", "02", "12", "20", "21", "22"], "02", [2, 3]], [["01", "02", "12", "20", "21", "22"], "21", [3, 2]], [["01", "02", "12", "20", "21", "22"], "22", [3, 3]], [["01", "10", "11", "12", "20", "21"], "10", [3, 2]], [["01", "10", "11", "12", "20", "21"], "11", [3, 3]], [["01", "10", "11", "12", "20", "21"], "20", [2, 2]], [["01", "10", "11", "12", "20", "21"], "21", [2, 3]], [["01", "10", "11", "12", "21", "22"], "11", [3, 3]], [["01", "10", "11", "12", "21", "22"], "12", [3, 2]], [["01", "10", "11", "12", "21", "22"], "21", [2, 3]], [["01", "10", "11", "12", "21", "22"], "22", [2, 2]], [["01", "10", "11", "20", "21", "22"], "10", [2, 2]], [["01", "10", "11", "20", "21", "22"], "11", [2, 3]], [["01", "10", "11", "20", "21", "22"], "20", [3, 2]], [["01", "10", "11", "20", "21", "22"], "21", [3, 3]], [["01", "11", "12", "20", "21", "22"], "11", [2, 3]], [["01", "11", "12", "20", "21", "22"], "12", [2, 2]], [["01", "11", "12", "20", "21", "22"], "21", [3, 3]], [["01", "11", "12", "20", "21", "22"], "22", [3, 2]], [["02", "10", "11", "12", "20", "22"], "10", [3, 2]], [["02", "10", "11", "12", "20", "22"], "12", [3, 3]], [["02", "10", "11", "12", "20", "22"], "20", [2, 2]], [["02", "10", "11", "12", "20", "22"], "22", [2, 3]], [["02", "10", "11", "12", "21", "22"], "11", [3, 2]], [["02", "10", "11", "12", "21", "22"], "12", [3, 3]], [["02", "10", "11", "12", "21", "22"], "21", [2, 2]], [["02", "10", "11", "12", "21", "22"], "22", [2, 3]], [["02", "10", "12", "20", "21", "22"], "10", [2, 2]], [["02", "10", "12", "20", "21", "22"], "12", [2, 3]], [["02", "10", "12", "20", "21", "22"], "20", [3, 2]], [["02", "10", "12", "20", "21", "22"], "22", [3, 3]], [["02", "11", "12", "20", "21", "22"], "11", [2, 2]], [["02", "11", "12", "20", "21", "22"], "12", [2, 3]], [["02", "11", "12", "20", "21", "22"], "21", [3, 2]], [["02", "11", "12", "20", "21", "22"], "22", [3, 3]], [["10", "11", "12", "20", "21", "22"], "10", [3, 2]], [["10", "11", "12", "20", "21", "22"], "11", [3, 2]], [["10", "11", "12", "20", "21", "22"], "12", [3, 2]], [["10", "11", "12", "20", "21", "22"], "20", [3, 2]], [["10", "11", "12", "20", "21", "22"], "21", [3, 2]], [["10", "11", "12", "20", "21", "22"], "22", [3, 2]]]};
+function below(n,source=()=>crypto.getRandomValues(new Uint32Array(1))[0]){
+  const end=4294967296-4294967296%n;
+  let v;
+  do v=source(); while(v>=end);
+  return v%n;
+}
+function draw(n,pick=below){
+  if(n===4){
+    const {board,target}=bank.four[pick(96)];
+    return {board:board.slice(),target};
+  }
+  const [group,target]=bank.six[pick(216)], board=group.slice();
+  for(let i=5;i>0;--i){
+    const j=pick(i+1);
+    [board[j],board[i]]=[board[i],board[j]];
+  }
+  return {board,target};
+}
+
+const parts=[
+ ['M0 0L15 4L0 8Z','M0 0L8 4L0 8Z','M0 0Q16 -1 14 12Q9 6 0 8Z'],
+ ['M20 3L9 0C-3 -1 -3 17 9 16L20 13Z','M20 3L0 0L5 8L0 16L20 13Z','M20 3L0 0V16L20 13Z']
+];
+const paint=['#167979','#935134','#46549b','#974361'];
+function part(k,v){return '<path fill="#242638" d="'+parts[k][v]+'"/>'}
+function bird(id){
+ return `<svg aria-hidden="true" viewBox="0 0 96 72">
+ <ellipse cx="49" cy="67" rx="22" ry="3" fill="#382936" opacity=".17"/>
+ <g stroke="#402b32" stroke-width="2.4" stroke-linecap="round"><path d="M42 56v10l5 1M54 56v10l5 1"/></g>
+ <g transform="translate(4 36)">${part(1,id[1])}</g>
+ <path d="M21 38Q35 35 41 21C48 6 71 6 75 25C80 47 64 62 46 61Q24 61 21 38" fill="#fff1c9" stroke="#242638" stroke-width="2"/>
+ <path d="M22 39Q34 36 40 22Q42 17 49 13Q43 11 44 7Q51 7 54 10Q52 7 55 4Q59 6 60 10Q73 11 75 25Q62 16 54 26Q45 36 55 41L40 54Q25 49 22 39Z" fill="${paint[s.tint]}" stroke="#242638" stroke-width="1.8"/>
+ <g transform="translate(75 25)">${part(0,id[0])}</g>
+ <circle cx="64" cy="27" r="4.7" fill="#222339"/><circle cx="65.4" cy="25.5" r="1.55" fill="#fff"/>
+ <ellipse cx="60" cy="35" rx="4.4" ry="2.5" fill="#f59b67"/>
+ <g class="wing"><path d="M18 42Q36 43 42 34C55 29 56 45 45 49Q29 55 18 42" fill="${paint[s.tint]}" stroke="#242638" stroke-width="2"/>
+ <path d="M29 45q10 1 15-6m-8 8q7-1 11-6" stroke="#fff1c9" opacity=".65" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+ </svg>`
+}
+const icons={
+ camera:'M3 7h4l2-3h6l2 3h4v13H3Z M16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0',
+ next:'M4 12h16m-7-7 7 7-7 7',
+ off:'M3 9h4l5-5v16l-5-5H3Z M16 9l6 6m0-6-6 6',
+ on:'M3 9h4l5-5v16l-5-5H3Z M16 9q3 3 0 6M19 5q7 7 0 14',
+ tone:'M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18M12 3v18m3-17v16m3-14v12',
+ yes:'M4 13l5 5L20 6',no:'M6 6l12 12m0-12L6 18',
+ binoculars:'M2 14L5 5h4l1 10m4 0 1-10h4l3 9M10 11h4M10 15a4 4 0 1 1-8 0a4 4 0 1 1 8 0M22 15a4 4 0 1 1-8 0a4 4 0 1 1 8 0',
+}
+function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>'}
+function forest(){
+ let sprigs=''
+ for(let j=0;j<2;j++)for(let i=0;i<12;i++){
+   if([2,3,4,7,8,9].includes(i))continue;
+   const a=i*17+9
+   sprigs+=`<g transform="translate(${j?320:0} ${i*21}) scale(${j?-1:1} 1) rotate(${a%64-26})"><path fill="${['#286b58','#58965c','#83b855'][i%3]}" d="M-8 9Q4 -10 ${12+i%4*3} -5Q13 10 -8 9"/><path d="M-8 8L11 -2" stroke="#c7d875" opacity=".7"/></g>`
+ }
+ return `<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 320 230" width="100%" height="100%">
+ <defs><linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#acdcd0"/><stop offset=".58" stop-color="#fff5bd"/><stop offset="1" stop-color="#bbd783"/></linearGradient></defs>
+ <path fill="url(#sky)" d="M0 0H320V230H0z"/>
+ <circle cx="238" cy="33" r="30" fill="#fff8ce" opacity=".8"/>
+ <path d="M14 202V0H47L41 54L86 0H98L45 77L55 205M250 215L285 0H303L279 210M128 190L113 0H124L131 66L162 0H169L134 86L148 190" fill="#437c69" opacity=".13"/>
+ <path d="M0 120Q60 65 131 147Q210 66 320 117V230H0" fill="#91c492" opacity=".37"/>
+ <path d="M0 155Q52 117 115 200Q136 171 201 185Q299 112 320 140V230H0" fill="#598c64" opacity=".24"/>
+ <path fill="#fffada" opacity=".3" d="M213 0H252L92 230H15ZM266 0H279L150 230H123Z"/>
+ <path fill="#639358" d="M0 171Q32 165 49 213Q70 191 108 228Q181 198 191 218Q217 187 254 210Q269 179 320 168V230H0Z"/>
+ <path d="M0 0H114Q104 12 81 8Q72 26 51 11Q39 32 0 38M320 0H256Q274 18 287 13Q289 37 320 41" fill="#5f9754"/>
+ ${sprigs}</svg>`
+}
+
+const framed=top!==self, demo=['00','11','01','10'];
+const shapeNames=[['beak.long','beak.short','beak.curved'],['tail.round','tail.forked','tail.flat']];
+const describe=x=>shapeNames.map((list,i)=>t(list[x[i]])).join(', ');
+const count=n=>t('game.count').replace('{n}',n);
+function round(n,practice=0,previous=null){
+ const pair=practice?{board:demo,target:practice===1?'01':'00'}:draw(n);
+ // A permutation preserves the clue and the distractors, with no retry loop.
+ if(previous&&previous.target===pair.target&&previous.board.join()===pair.board.join()){
+   const i=pair.board.indexOf(pair.target),j=(i+1)%n;
+   [pair.board[i],pair.board[j]]=[pair.board[j],pair.board[i]]
+ }
+ const id=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+ const kind=practice?'practice':pair.board.join()===demo.join()&&['01','00'].includes(pair.target)?'demonstrated':'fresh';
+ return {...pair,id,practice,kind,tint:practice?0:below(4),selected:-1,photo:null,first:null,shots:0,moves:[]}
+}
+let s={...round(4,1),rev:0,gray:false,sound:true,summary:{practice:[0,0,0],demonstrated:[0,0,0],fresh:[0,0,0]}};
+let db,stale=false,ready=false,exposing=null,durable;
+function status(){
+ $('status').textContent=stale?t('game.old'):db?'':t('game.local')
+}
+function openGame(){
+ if(framed)return start();
+ let request;
+ const timer=setTimeout(start,1800);
+ try{request=indexedDB.open('ehq-birdwatching-r1',1)}catch{return start()}
+ request.onupgradeneeded=()=>request.result.createObjectStore('games');
+ request.onerror=request.onblocked=start;
+ request.onsuccess=()=>{
+   const conn=request.result;
+   if(ready)return conn.close();
+   const tx=conn.transaction('games','readwrite'),store=tx.objectStore('games'),read=store.get(1);
+   let saved;
+   read.onsuccess=()=>{
+     saved=read.result;
+     if(!saved)store.add(s,1);
+   };
+   tx.onabort=start;
+   tx.oncomplete=()=>{
+     if(ready)return conn.close();
+     if(saved)s=saved;
+     durable=structuredClone(s);db=conn;clearTimeout(timer);start()
+   }
+ }
+}
+function start(){if(ready)return;ready=true;render()}
+// Preview gestures render immediately. A photograph stays private until its
+// own transaction completes, including verification of the entire record.
+function publish(photo){
+ s=photo;exposing=null;render();chirp(won());
+ if(won())$('next').focus({preventScroll:true})
+}
+function commit(prior,photo=null){
+ const next=photo||s;
+ next.rev=prior.rev+1;
+ if(!db){if(photo)publish(photo);else render();return}
+ const snapshot=structuredClone(next);
+ if(photo){exposing=photo;$('snap').disabled=true}
+ else render();
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const fail=conflict=>{
+   if(stale)return;
+   exposing=null;clear();
+   if(conflict||!photo)stale=true;
+   s=structuredClone(durable);render()
+ };
+ try{
+   const tx=db.transaction('games','readwrite'),store=tx.objectStore('games'),get=store.get(1);
+   let verified=false,conflict=false;
+   tx.onabort=()=>fail(conflict);
+   tx.oncomplete=()=>{
+     if(stale)return;
+     if(!verified){fail(true);return}
+     durable=snapshot;
+     if(photo&&exposing===photo&&same(s,prior)&&same(photo,snapshot))publish(photo)
+   };
+   get.onsuccess=()=>{
+     if(stale||!same(get.result,prior)){
+       conflict=true;tx.abort();return
+     }
+     store.put(snapshot,1);
+     const check=store.get(1);
+     check.onsuccess=()=>{
+       verified=same(check.result,snapshot);
+       if(!verified)tx.abort()
+     }
+   }
+ }catch{fail(false)}
+}
+function label(el,value,pressed){
+ el.setAttribute('aria-label',value);
+ if(pressed!==undefined)el.setAttribute('aria-pressed',pressed)
+}
+function won(){return s.photo===s.target}
+function shape(k,id,result){
+ const mark=result===undefined?'':'<span class="verdict '+(result?'':'miss')+'">'+icon(result?'yes':'no')+'</span>';
+ return '<div><svg class="shape" aria-hidden="true" viewBox="-5 -2 30 20"><g transform="translate('+(k?'0 0':'2 4')+')">'+part(k,id[k])+'</g></svg>'+mark+'</div>'
+}
+let displayed;
+function render(){
+ if(!ready)return;
+ const {board,target,selected,photo,practice}=s,cols=board.length/2;
+ const current=board[selected],hit=won(),review=photo&&photo===current;
+ document.querySelector('main').dataset.revision=s.rev;
+ document.querySelector('main').classList.toggle('gray',s.gray);
+ $('brand').href=fileMode?new URL('detail.html?lang='+lang,location.href):site+forLocale(lang);
+ for(const [key,glyph] of Object.entries({sound:s.sound?'on':'off',gray:'tone',snap:'camera',cancel:'no',next:'next'})){
+   const el=$(key);
+   label(el,t('game.'+key),s[key]);
+   el.title=t('game.'+key);
+   el.innerHTML=icon(glyph)+(key==='next'?'<span>'+t('game.next')+'</span>':'');
+ }
+ $('snap').disabled=!current||hit||!!exposing;
+ $('cancel').disabled=!current||hit||!!exposing;
+ $('next').disabled=!hit;
+ label($('four'),count(4),!practice&&cols===2);
+ label($('six'),count(6),cols===3);
+ $('four').title=count(4);$('six').title=count(6);
+ const clues=$('notes');
+ const changed=displayed!==s.id+'|'+s.shots+'|'+lang;
+ displayed=s.id+'|'+s.shots+'|'+lang;
+ if(changed)clues.innerHTML='<div class="tag" dir="auto">'+t('game.clue')+'</div><div class="clues">'+[0,1].map(i=>shape(i,target)).join('')+'</div>';
+ clues.setAttribute('role','img');
+ let text=t('game.clue')+' '+describe(target),comparison='';
+ if(photo){
+   const match=[0,1].map(i=>target[i]===photo[i]);
+   comparison=match.map((m,i)=>t('photo.'+(i?'tail':'beak')+(m?'Match':'Miss'))).join(' ');
+   text+=' · '+t('game.photo')+' '+describe(photo)+' · '+comparison;
+   if(changed)clues.innerHTML+='<div class="shot">'+match.map((m,i)=>shape(i,photo,m)).join('')+'<span class="stamp">'+icon('camera')+'</span></div>'
+ }
+ label(clues,text);
+ $('lens').className=hit?'done':current?'':'empty';
+ $('lens').innerHTML=current?bird(current):icon('binoculars');
+ const guide=hit?'win':review?'retry':current?'photo':practice===2?'tail':'frame';
+ $('info').textContent=t('guide.'+guide);
+ label($('info'),[t('guide.'+guide),review?comparison:''].join(' '));
+ $('mode').textContent=[practice?t('game.practice')+' '+practice+'/2':count(board.length),t('game.title')].join(' · ');
+ const field=$('field');
+ if(field.querySelectorAll('.perch').length!==board.length){
+   field.innerHTML=forest()+[0,1].map(row=>'<div class="row">'+board.slice(0,cols).map((_,i)=>'<button class="perch" id="bird'+(row*cols+i)+'"></button>').join('')+'</div>').join('');
+ }
+ board.forEach((x,i)=>{
+   const el=$('bird'+i),pos=(i<cols?'top':'bottom')+(! (i%cols)?'Left':i%cols===cols-1?'Right':'Middle');
+   label(el,t('pos.'+pos)+', '+describe(x),selected===i);
+   el.innerHTML=bird(x);el.disabled=hit
+ });
+ status()
+}
+let audio;
+function chirp(hit){
+ if(!s.sound)return;
+ try{
+   audio??=new AudioContext();
+   const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
+   o.frequency.value=hit?760:460;o.frequency.exponentialRampToValueAtTime(hit?1380:330,now+.14);
+   g.gain.value=.06;g.gain.exponentialRampToValueAtTime(.001,now+.18);
+   o.connect(g).connect(audio.destination);o.start();o.stop(now+.19)
+ }catch{}
+}
+function act(id){
+ if(!ready)return;
+ if(id==='brand'){window.open($('brand').href,'_blank','noopener,noreferrer');return}
+ if(stale||exposing)return;
+ const prior=db?structuredClone(s):{rev:s.rev},i=s.selected;
+ if(id==='sound'||id==='gray')s[id]=!s[id];
+ else if(['four','six','next'].includes(id)){
+   if(id==='next'&&!won())return;
+   // Practice offers both formal modes. The current formal mode is idempotent.
+   if(!s.practice&&id===(s.board.length===4?'four':'six'))return;
+   Object.assign(s,round(id==='four'?4:id==='six'?6:s.board.length,id==='next'&&s.practice===1?2:0,s))
+ }else if(won())return;
+ else if(id==='field'||id==='cancel'){
+   if(i<0)return;
+   s.selected=-1;s.moves.push('-')
+ }else if(/^bird[0-5]$/.test(id)){
+   const index=Number(id.slice(4));
+   if(i===index||!s.board[index])return;
+   s.selected=index;s.moves.push(index)
+ }else if(id==='snap'&&i>=0){
+   const photo=structuredClone(s);
+   photo.photo=photo.board[i];photo.shots++;
+   const log=photo.summary[photo.kind];
+   if(!photo.first){photo.first=photo.photo;log[0]++;if(photo.photo===photo.target)log[1]++}else log[2]++;
+   photo.moves.push('!'+i);
+   commit(prior,photo);return
+ }else return;
+ commit(prior)
+}
+// Each release keeps both independent clip checks. Only this queue may
+// advance the revision of an already captured gesture, within one round.
+const queue=[];
+let down;
+const control=e=>e?.closest('button,a,#field');
+function clear(){
+ down=null;
+ for(const d of queue)d.io?.disconnect();
+ queue.length=0;
+ if(ready)$('snap').disabled=s.selected<0||won()||!!exposing
+}
+function valid(d){
+ return !document.hidden&&s.id===d.round&&s.rev===d.rev&&lang===d.lang&&
+ !d.el.disabled&&control(document.elementFromPoint(d.x,d.y))===d.el&&
+ control(document.elementFromPoint(d.endX,d.endY))===d.el
+}
+function drain(){
+ while(queue[0]?.checked){
+   const d=queue.shift();
+   if(!valid(d)){clear();return}
+   act(d.el.id);
+   for(const next of down?[...queue,down]:queue){
+     if(next.rev!==d.rev||next.round!==s.id||next.lang!==lang){clear();return}
+     next.rev=s.rev
+   }
+ }
+}
+function confirmRelease(d){
+ if(!valid(d)){clear();return}
+ queue.push(d);
+ // Let the very next press enter the queue even on first observation.
+ // drain still requires a validated bird before a shot can commit.
+ if(d.el.classList.contains('perch'))$('snap').disabled=false;
+ if(!framed){d.checked=true;drain();return}
+ if(!window.IntersectionObserver){clear();return}
+ const inside=(r,x,y)=>x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom;
+ function sample(last){
+   const io=d.io=new IntersectionObserver(([entry])=>{
+     io.disconnect();
+     if(!queue.includes(d)||d.io!==io)return;
+     if(!valid(d)){clear();return}
+     if(!last){sample(true);return}
+     const clip=entry.intersectionRect;
+     if(!entry.isIntersecting||!inside(clip,d.x,d.y)||!inside(clip,d.endX,d.endY)){clear();return}
+     d.checked=true;drain()
+   });
+   io.observe(d.el)
+ }
+ sample(false)
+}
+document.addEventListener('pointerdown',e=>{
+ const el=control(e.target);
+ if(!ready||exposing||!el||el.disabled||!e.isPrimary||e.button!==0)return;
+ down={el,p:e.pointerId,x:e.clientX,y:e.clientY,round:s.id,rev:s.rev,lang}
+});
+const moved=e=>Math.hypot(e.clientX-down.x,e.clientY-down.y)>12;
+document.addEventListener('pointermove',e=>{if(down&&e.pointerId===down.p&&moved(e))down=null});
+document.addEventListener('pointerup',e=>{
+ const d=down;
+ if(!d||d.p!==e.pointerId)return;
+ const ok=e.button===0&&!moved(e);
+ down=null;
+ if(ok)confirmRelease({...d,endX:e.clientX,endY:e.clientY})
+});
+for(const name of ['pointercancel','scroll','blur','pagehide','resize'])window.addEventListener(name,clear);
+document.addEventListener('visibilitychange',clear);
+document.addEventListener('click',e=>{
+ const el=control(e.target);if(!el)return;
+ e.preventDefault();
+ if(e.detail===0&&!el.disabled){clear();act(el.id)}
+},true);
+document.addEventListener('keydown',e=>{
+ if(!ready||e.target=== $('language')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='Escape'){e.preventDefault();act('cancel');return}
+ if(e.key==='Enter'){
+   if(e.repeat){e.preventDefault();return}
+   if(e.target===document.body||e.target.classList.contains('perch')){
+     e.preventDefault();
+     if(e.target!==document.body&&e.target.id!=='bird'+s.selected)act(e.target.id);
+     else act('snap')
+   }
+   return
+ }
+ if(!e.key.startsWith('Arrow')||won())return;
+ e.preventDefault();
+ // Tab moves focus without changing the preview. Move from that physical branch.
+ const focused=document.activeElement;
+ const i=focused?.classList.contains('perch')?Number(focused.id.slice(4)):s.selected;
+ const c=s.board.length/2,key=e.key;
+ let j=i;
+ if(i<0)j=0;
+ else if(key==='ArrowRight'&&i%c<c-1)j++;
+ else if(key==='ArrowLeft'&&i%c)j--;
+ else if(key==='ArrowUp'&&i>=c)j-=c;
+ else if(key==='ArrowDown'&&i<c)j+=c;
+ if(j===i)return;
+ act('bird'+j);$('bird'+j).focus({preventScroll:true})
+});
+function pause(){document.documentElement.classList.toggle('paused',document.hidden)}
+document.addEventListener('visibilitychange',pause);
+pause();
+openGame();
+
+})();
+</script></body></html>
