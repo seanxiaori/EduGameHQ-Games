@@ -12,4 +12,3 @@ Original games served by games.edugamehq.com. The [library](https://www.edugameh
 - [Lost and Found Desk](https://games.edugamehq.com/games/lost-and-found-desk/)
 - [Color Garden](https://games.edugamehq.com/games/color-garden/)
 - [Island Hops](https://games.edugamehq.com/games/island-hops/)
-- [Tidal Trace](https://games.edugamehq.com/games/tidal-trace/)
