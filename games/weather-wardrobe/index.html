@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><title>Weather Wardrobe · EduGameHQ</title>
+<style>*{box-sizing:border-box}
+:root{color:#213f43;background:#fdf4d9;--ink:#18494a;--teal:#08665b;--paper:#fffbee;--gold:#ffca55;font:600 16px/1.34 ui-rounded,'Avenir Next','PingFang SC',system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(#d7964830 1.4px,transparent 1.6px) 0 0/17px 17px,linear-gradient(#fff8e4,#f8e9c6);overflow-wrap:anywhere}
+main{max-width:1060px;margin:auto;padding:8px}
+[hidden]{display:none!important}
+header,footer,.row,.packing,label,#slots,#read,.route>div,button{display:flex;align-items:center;gap:8px}
+header,footer,.packing{justify-content:space-between}
+header{margin-bottom:8px}
+h1,h2,p{margin:0}h1{font-size:clamp(15px,3vw,27px);letter-spacing:-.03em;text-align:center;line-height:1.1}
+a{color:#0c544f;text-underline-offset:.2em;display:inline-flex;align-items:center;min-height:44px}
+#brand{font-size:clamp(12px,2.2vw,18px);font-weight:900}
+button,select,textarea{font:inherit;color:var(--ink);border:2px solid var(--ink);border-radius:16px;background:var(--paper);padding:7px;min-height:44px;max-width:100%}
+button,select,label,input{cursor:pointer;touch-action:manipulation}
+button{justify-content:center;box-shadow:0 3px 0 var(--ink);position:relative;line-height:1.2;font-weight:800}
+button:active:enabled{translate:0 2px;box-shadow:0 1px var(--ink)}
+button:hover:enabled{background-color:#ffdf8f}
+button:disabled{cursor:default;background:#f1e7cc;color:#645746;border-color:#77654a;box-shadow:0 3px #77654a}
+:focus-visible{outline:4px solid #8744b0;outline-offset:2px}
+#language{width:178px;font-size:14px;flex-shrink:0}
+.primary{background:var(--teal);color:white;min-height:54px}
+.primary:hover:enabled{background:#06463f}
+svg{display:block;width:100%;pointer-events:none}
+button svg{width:34px;flex-shrink:0}
+#alert:not(:empty){font-size:14px;background:#fff2bd;padding:4px 8px;border-left:4px solid #965200;margin-bottom:6px}
+.layout{display:grid;gap:12px}
+.route{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.route>div{position:relative;justify-content:center;gap:4px;background:#fffcf4;border:2px solid #8b7257;border-radius:18px;padding:3px;min-height:58px}
+.route svg{width:min(70%,125px);color:#63413c}
+.route b{background:var(--ink);color:white;border-radius:50%;width:27px;height:27px;text-align:center;line-height:27px}
+.route [aria-current=step]{background:#ffdd7b;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink),0 3px var(--ink)}
+.route small{display:none}
+#stage{border-radius:26px;overflow:hidden;border:3px solid var(--ink);background:#9cd3e2}
+#read{flex-direction:column;gap:3px;text-align:center;line-height:1.25;padding-top:8px;font-size:15px}
+#hands{font-size:14px;color:#115a59}
+#note{min-height:2.5em;display:grid;place-items:center}
+#note.problem{color:#912d19}
+.shelf{align-self:center;background:#f4c28b;border:3px solid #795035;border-radius:24px;padding:10px;box-shadow:inset 0 5px #ffdb9e,0 4px #795035;display:grid;gap:13px}
+.packing{gap:4px;font-size:14px;color:#482f23}
+#count{display:flex;align-items:center;gap:5px}
+#count svg{width:31px;flex:none}
+#slots{gap:5px}
+#slots>*{border:2px dashed #845439;width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#ffdda3;position:relative;padding:2px}
+#slots button{background:var(--paper);border-style:solid;box-shadow:none}
+#slots i,#gear i{position:absolute;right:-4px;top:-7px;font-style:normal;border-radius:50%;background:#853b28;color:#fff;width:21px;height:21px;display:grid;place-items:center;font-size:16px}
+#gear{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#gear button{padding:4px 1px;min-height:60px;border-radius:14px;flex-direction:column;gap:3px}
+#gear button>svg{width:min(90%,84px)}
+#gear small{display:none}
+#gear i{background:var(--ink)}
+#gear i svg{width:19px}
+#gear [aria-pressed=true]{background:#9defc8;border-color:#09443c}
+.row>*{flex:1;min-width:0}
+#go svg{width:44px}
+#go{padding:2px 8px}
+footer{font-size:14px;flex-wrap:wrap;margin:12px 0;justify-content:center;gap:6px 20px}
+label{min-height:44px}input{accent-color:var(--teal);width:20px;height:20px}
+dialog{background:var(--paper);color:var(--ink);border:3px solid;border-radius:24px;max-width:min(94vw,480px)}
+dialog::backdrop{background:#153340aa}
+dialog select,#start{width:100%}
+dialog p{margin:12px 0;font-size:14px}
+#cancel{flex:none}
+@media(min-width:480px){.route small{display:block;max-width:40%;font-size:14px}.route svg{width:38%}#gear small{display:block}}
+@media(max-width:839px){#game{max-width:620px}.shelf{font-size:14px}#read{padding-top:4px}.layout{gap:6px}}
+@media(min-width:840px){.layout{grid-template-columns:1.53fr 1fr;align-items:center;gap:22px}#gear{grid-template-columns:1fr 1fr;gap:14px}.shelf{padding:20px;gap:20px}main{padding:clamp(16px,5vh,60px) 18px}header{margin-bottom:22px}#gear button{min-height:116px}#read{font-size:19px}#hands{font-size:17px}.route>div{min-height:81px}}
+@media(max-width:360px){.shelf{padding:7px;gap:10px}.packing{font-size:12px}#count svg{display:none}#gear{gap:5px}#gear button{min-height:54px}header{gap:5px;margin-bottom:4px}#go{gap:3px}#go svg{width:36px}#read{font-size:14px}}
+@keyframes drip{to{transform:translate(-9px,25px)}}
+@keyframes hop{40%{transform:translateY(-7px)}}
+@keyframes rise{from{translate:0 12px}}
+@keyframes twinkle{from{opacity:.18}}
+@media(prefers-reduced-motion:no-preference){
+body:not(.still) .rain{animation:drip .55s linear 7}
+body:not(.still) .pop .bear{animation:hop .32s ease-out}
+body:not(.still) .pop .lift{animation:rise .22s ease-out}
+body:not(.still) .spark{animation:twinkle .5s ease-in-out alternate 6}
+}
+@media(max-width:420px) and (max-height:640px){
+#game{padding-block:3px}#read{gap:1px}.route>div{min-height:50px}.route svg{width:84px}
+#go{min-height:46px}.shelf{gap:8px}#gear button{padding:1px}#gear button>svg{width:48px}
+}
+@media(max-width:299px){
+header,.packing{flex-direction:column}#gear,#slots{display:grid;grid-template-columns:1fr 1fr}
+#language{width:100%}.row,.route>div{flex-direction:column}.row>*{width:100%}
+.layout,section{min-width:0}.shelf{padding:4px}.route svg{max-width:100%}
+}
+#brand{white-space:nowrap;flex:none}
+#gear i,#slots i{right:0}
+#gear small{max-width:100%}
+@media(max-width:360px){#game h1{font-size:14px}#language{font-size:13px;padding-inline:4px}}
+
+@media(max-width:519px){
+  #game header{display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
+  #game h1{grid-area:2/1/3/3}
+  #game #language{justify-self:end}
+}
+#context{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#shelf[aria-busy=true] button:disabled{cursor:progress;opacity:.55;box-shadow:none}
+#shelf[aria-busy=true] #go{background:#655640;color:white}
+#read:focus-visible{outline:3px solid var(--teal);border-radius:12px}
+
+/* Keep the last step and shuffle in opposite lanes, including after scrolling.
+   An invisible translation reserves the second stop's space on completion. */
+.message{display:grid;width:100%;align-items:center}
+.message>*{grid-area:1/1;min-width:0}
+#reserve{visibility:hidden;font-weight:bolder}
+.shelf .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;align-items:stretch}
+#home[hidden]+#go{grid-column:1/-1}
+.shelf .row button{min-height:60px;gap:4px;padding:2px 4px}
+.shelf .row button span{min-width:0}
+@media(max-width:360px){#surprise svg{width:26px}}
+@media(max-width:299px){.shelf .row button{flex-direction:column}}
+
+.shelf #go{min-height:60px}
+@media(min-width:840px){.shelf #go{min-height:66px}}
+@media(max-width:360px){:is(:lang(de),:lang(ru)) .shelf #go{min-height:76px}}
+/* Match the return button's wrapping when the last step becomes Replay. */
+#home,#backSpace{grid-area:1/1;font-size:14px;line-height:1.25;font-weight:800;padding:5px 4px;text-align:center;hyphens:auto}
+#backSpace{visibility:hidden;border:2px solid transparent}
+.shelf #go{grid-row:1}
+#compare{margin:18px auto 4px;max-width:760px;background:#fffbea;padding:12px;border:2px solid var(--ink);border-radius:22px;text-align:center;box-shadow:0 4px #b98b55}
+#compare h2{font-size:19px;color:var(--teal)}
+#carry{font-size:14px;margin:4px 0 10px}
+#options{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr))}
+#options button{direction:ltr;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:6px;padding:5px;font-size:14px}
+#options button>span{display:flex;flex-direction:column;align-items:center;position:relative;background:#fae8c9;border-radius:11px;min-width:0;padding:4px;gap:3px}
+#options button>span+span{background:#acf0d0}
+#options b{border-radius:50%;width:22px;line-height:22px;background:var(--ink);color:white;position:absolute;left:4px;top:5px}
+#options svg{width:min(70%,90px);margin-inline:12px;position:relative;left:9px}
+#options button>span>span{max-width:100%;hyphens:auto}
+#a{scroll-margin-top:6px}
+@media(max-width:420px){#home,#backSpace{font-size:13px}#compare{padding:8px}}
+#home,#backSpace{font-weight:650;hyphens:manual;text-wrap:pretty}
+:lang(es) #surprise{flex-direction:column;gap:0}
+:lang(es) #surprise svg{width:25px}
+#note .more{color:var(--teal)}
+#home,#backSpace{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#home svg,#backSpace svg{width:54px;height:24px;flex:none}
+[dir=rtl] :is(#home,#backSpace) svg{transform:scaleX(-1)}
+/* Make the old route tile's screen space a reading area on repacking. */
+#game.repack{overflow-anchor:none}
+.repack .layout,.repack .shelf{align-items:start;align-self:start}
+.repack #read{padding:9px 6px;justify-content:center;background:#fff9df;border:2px dashed #996438;border-radius:16px}
+.repack #hands{font-size:14px}
+.repack #note{font-size:15px}
+#game.repack .shelf #go{min-height:60px}
+
+#stage{position:relative}
+.cue{position:absolute;bottom:5%;right:3%;width:22%;aspect-ratio:1.35;display:grid;place-items:center;padding:1.2%;border-radius:35%;background:#ffefae;color:#49302b;border:2px solid #623621;box-shadow:0 3px 0 #763c21;pointer-events:none}
+.cue svg{width:100%;max-height:100%}
+[dir=rtl] .cue svg{transform:scaleX(-1)}
+[data-hint=home] #home{background:#ffefae;outline:3px solid #ac4416;outline-offset:1px}
+[data-hint=switch] #gear{outline:3px dashed #883b16;outline-offset:2px;border-radius:14px}
+[data-hint=home] #home:focus-visible{outline-color:#8744b0}
+/* Fit the play area to the frame. Keep the scene's 5:3 viewBox. */
+@media(max-width:839px){
+ #stage{width:min(100%,max(162px,calc(100vh - 394px)));margin-inline:auto}
+ .route svg{max-width:95px}
+ #gear button>svg{max-width:60px}
+ #game .shelf .row{gap:12px}
+ #game .shelf .row button{min-height:52px}
+}
+@media(min-width:280px) and (max-width:479px){
+ #game{padding:5px 7px}
+ #game header{margin-bottom:3px}
+ #game #language{width:min(57vw,178px)}
+ #game .route>div{flex-direction:row;min-height:46px;padding:2px}
+ #game .route{margin-bottom:6px}
+ #game .route svg{width:78px}
+ #game .shelf{padding:6px;gap:9px}
+ #game .packing{flex-direction:row}
+ #game #gear{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #game #slots{display:flex;gap:3px}
+ #game #slots>*{width:44px;height:44px}
+ #game .row button{flex-direction:row}
+ #game #home,#game #backSpace{flex-direction:column}
+ #game #gear button>svg{width:min(96%,52px)}
+ #game #gear button{min-height:54px;padding:1px}
+}
+@media(min-width:280px) and (max-width:479px) and (max-height:600px){
+ #game{display:flex;flex-direction:column;padding-block:2px}
+ #game #alert{order:1}
+ #game footer{order:2}
+ #game #stage{width:min(100%,max(153px,calc(100vh - 335px)))}
+ #game #read{font-size:13px;line-height:1.15}
+ #game #hands{font-size:12px}
+ #game .layout{gap:4px}
+ #game .shelf{gap:8px}
+ #game .shelf .row button{font-size:13px}
+}
+@media(min-width:840px) and (max-height:780px){
+ #game{padding-block:10px}
+ #game header{margin-bottom:8px}
+ #game #stage{width:min(100%,55vh);margin-inline:auto}
+ #game .shelf{padding:13px;gap:15px}
+ #game #gear button{min-height:96px}
+ #game #gear button>svg{width:65px}
+ #game #read{font-size:17px}
+}
+@media(min-width:480px) and (max-height:430px){
+ #game{display:flex;flex-direction:column;max-width:850px;padding:0 7px 6px}
+ #game header{margin:0}
+ #game #language{width:145px}
+ #game #alert{order:1;margin-top:8px}
+ #game footer{order:2}
+ #game .layout{display:grid;grid-template-columns:41% minmax(0,1fr);gap:5px 10px;align-items:center}
+ .layout>section:first-child,#game .shelf{display:contents}
+ #game .route{grid-area:1/1;margin:0;gap:5px}
+ #game .route>div{min-height:36px;border-radius:12px;padding:0;gap:2px}
+ #game .route b{width:20px;height:20px;line-height:20px;font-size:12px}
+ #game .route svg{width:61px}
+ #game .route small,#game #gear small{display:none}
+ #game #stage{grid-area:2/1/4/2;width:min(100%,calc(100vh - 84px));border-radius:15px;border-width:2px}
+ #game .packing{grid-area:1/2;font-size:13px}
+ #game #slots>*{width:44px;height:44px}
+ #game #slots i{top:-2px}
+ #game #gear{grid-area:2/2;gap:7px}
+ #game #gear button{min-height:48px;padding:0}
+ #game #gear button>svg{width:44px}
+ #game .shelf .row{grid-area:3/2;gap:12px}
+ #game .shelf .row button{min-height:44px;font-size:13px;padding:1px 3px;border-radius:13px}
+ #game #home,#game #backSpace{flex-direction:row;gap:2px;font-size:13px}
+ #game #home svg,#game #backSpace svg{width:39px}
+ #game #go svg{width:35px}
+ #game #read{grid-area:4/1/5/3;line-height:1.15;font-size:13px;gap:1px;padding:2px 0}
+ #game #hands{font-size:12px}
+ #game #note{min-height:0;display:block}
+ #game .shelf .row:last-child{grid-area:5/1/6/3;margin-top:6px}
+}
+.shortReturn{display:none}
+@media(max-width:479px),(max-height:430px){
+ .shortReturn{display:inline}
+ .longReturn{display:none}
+ #game #home,#game #backSpace{flex-direction:row;padding:2px;gap:2px;font-size:13px}
+ #game #home svg,#game #backSpace svg{width:36px}
+}
+@media(min-width:480px) and (max-height:430px){
+ #game .shelf .row:last-child{margin-top:18px}
+ #game #slots{padding-top:3px}
+ #game .layout{row-gap:4px}
+ #game .route>div{gap:1px}
+ #game .route strong{font-size:12px}
+}
+@media(min-width:840px) and (max-height:780px){
+ #game #stage{width:min(100%,83vh)}
+}
+@media(min-width:280px) and (max-width:479px) and (max-height:520px){
+ #game .shelf .row:last-child{margin-top:36px}
+}
+</style></head>
+<body><div id="opening"><span data-t="loading">Opening the wardrobe… Enable JavaScript to play.</span> <a href="" data-t="retry">Reload</a></div>
+<main id="game" hidden>
+<header><a id="brand" rel="noopener noreferrer" referrerpolicy="no-referrer"><bdi>EduGameHQ</bdi></a><h1 data-t="title"></h1><select id="language"></select></header>
+<div id="alert" role="status"></div>
+<div class="layout">
+<section>
+<div class="route" dir="ltr"><div id="a" role="img"></div><div id="b" role="img"></div></div>
+<div id="stage" role="img"></div>
+<div id="read" tabindex="-1" role="status" aria-atomic="true"><span id="hands"></span><span id="context"></span><div class="message"><span id="reserve" aria-hidden="true"></span><strong id="note"></strong></div></div>
+</section>
+<section class="shelf" id="shelf">
+<div class="packing"><span id="count"></span><div id="slots" dir="ltr"></div></div>
+<div id="gear" dir="ltr"></div>
+<div class="row"><span id="backSpace" aria-hidden="true" hidden></span><button id="home"></button><button id="go" aria-describedby="read" class="primary"></button></div>
+<div class="row"><button id="surprise"></button><button id="choose" data-t="routes"></button></div>
+</section>
+</div>
+<section id="compare" hidden aria-labelledby="swapTitle">
+<h2 id="swapTitle" data-t="swap"></h2>
+<p id="carry" data-t="carry"></p>
+<div id="options"></div>
+</section>
+<footer><label><input type="checkbox" id="sound"><span data-t="sound"></span></label><label><input type="checkbox" id="motion"><span data-t="motion"></span></label></footer>
+</main>
+<dialog id="picker" aria-labelledby="pickTitle">
+<div class="row"><h2 id="pickTitle" data-t="routes"></h2><button id="cancel" data-t="close"></button></div>
+<label><input type="checkbox" id="practice"><span data-t="practice"></span></label>
+<div dir="ltr"><label for="from" data-t="first"></label><select id="from"></select><label for="to" data-t="second"></label><select id="to"></select></div>
+<p data-t="rules"></p><p data-t="guide"></p><p data-t="keys"></p>
+<button id="start" class="primary" data-t="start"></button>
+</dialog>
+
+<script>
+'use strict'
+const words={"en":{"ww.held":"Bear is holding the tray with both paws.","ww.table":"The tray is still on the table.","ww.shade":"My face is in the shade.","ww.dry":"I am sheltered from the rain.","ww.title":"Weather Wardrobe","ww.language":"Language","ww.hat":"Sun hat","ww.umbrella":"Umbrella","ww.coat":"Hooded poncho","ww.lens":"Magnifying glass","ww.bag":"Packed","ww.walk":"Try this stop","ww.sunWalk":"Walk in sunshine","ww.sunTray":"Carry a tray in sunshine","ww.sunLeaf":"Study a leaf in sunshine","ww.rainWalk":"Walk in rain","ww.rainTray":"Carry a tray in rain","ww.rainLeaf":"Study a leaf in rain","ww.first":"First stop","ww.second":"Second stop","ww.zero":"Both paws are busy.","ww.one":"One paw is free.","ww.two":"Both paws are free.","ww.bright":"Sunlight hits my face.","ww.wet":"The rain is getting through.","ww.busy":"I need both paws for the tray.","ww.small":"The tiny veins are hard to see.","ww.full":"My bag is full.","ww.closet":"Back to wardrobe","ww.remove":"Unpack {item}","ww.using":"In use","ww.stored":"Put away","ww.outside":"At the wardrobe","ww.try":"Pick gear. Tap the footprints to go.","ww.next":"Next stop! Tap packed gear to switch.","ww.done":"Both stops complete!","ww.routes":"Choose a trip","ww.random":"Surprise me","ww.again":"Play again","ww.practice":"Practice with no limit","ww.limit":"Up to two items","ww.start":"Start trip","ww.close":"Close","ww.change":"Tap gear to use it or put it away.","ww.temp":"Progress here lasts only until you reload.","ww.blocked":"Saving is off. You can still play.","ww.sync":"Trip updated from another tab.","ww.repair":"Save unavailable. A new trip has started.","ww.detail":"Game details","ww.site":"Back to EduGameHQ","ww.sound":"Sound","ww.motion":"Reduce motion","ww.about":"Ages 5–7 · Kindergarten and early primary · Role-play","ww.goal":"Look at both stops. What will keep Bear covered and leave enough paws free?","ww.guide":"Tap or click gear to pack it. Tap again to put it away. Use × to unpack before leaving. Press the footprints to try a stop.","ww.keys":"Use the arrow keys and Enter, or Tab and Space.","ww.sunAlt":"Bear walks in the shade of an open umbrella on a sunny path.","ww.rainAlt":"In the rain, Bear wears a hooded poncho and holds a tray with both paws.","ww.play":"Play or continue","ww.embed":"Embed this game","ww.copy":"Copy HTML","ww.copied":"Copied!","ww.manual":"Select the code and copy it.","ww.rules":"Worn and packed items count together. An open umbrella or a magnifier uses one paw. A tray needs two.","ww.return":"Go back to change what you packed.","ww.loading":"Opening the wardrobe…","ww.retry":"Reload","ww.backPlan":"Back to wardrobe. Keep your gear and restart at stop 1.","ww.swap":"Change stop 2","ww.carry":"Keep stop 1 and your gear. Pick a new second stop.","ww.adjust":"Same gear, new trip! Check both stops and change what you pack."},"es":{"ww.held":"El osito sostiene la bandeja con las dos patas.","ww.table":"La bandeja sigue en la mesa.","ww.shade":"Tengo la cara a la sombra.","ww.dry":"La lluvia no me moja.","ww.title":"El armario del tiempo","ww.language":"Idioma","ww.hat":"Sombrero para el sol","ww.umbrella":"Paraguas","ww.coat":"Poncho con capucha","ww.lens":"Lupa","ww.bag":"En la mochila","ww.walk":"Probar esta parada","ww.sunWalk":"Pasear al sol","ww.sunTray":"Llevar una bandeja al sol","ww.sunLeaf":"Observar una hoja al sol","ww.rainWalk":"Pasear bajo la lluvia","ww.rainTray":"Llevar una bandeja bajo la lluvia","ww.rainLeaf":"Observar una hoja bajo la lluvia","ww.first":"Primera parada","ww.second":"Segunda parada","ww.zero":"Las dos patas están ocupadas.","ww.one":"Una pata está libre.","ww.two":"Las dos patas están libres.","ww.bright":"Me da el sol en la cara.","ww.wet":"Me está mojando la lluvia.","ww.busy":"Necesito las dos patas para llevar la bandeja.","ww.small":"Cuesta ver las rayitas de la hoja.","ww.full":"Mi mochila está llena.","ww.closet":"Volver al armario","ww.remove":"Quitar de la mochila: {item}","ww.using":"En uso","ww.stored":"Guardado","ww.outside":"En el armario","ww.try":"Elige qué llevar. Toca las huellas para salir.","ww.next":"¡Siguiente parada! Toca lo que llevas para cambiar qué usas.","ww.done":"¡Completaste las dos paradas!","ww.routes":"Elige un paseo","ww.random":"Sorpréndeme","ww.again":"Volver a jugar","ww.practice":"Practicar sin límite","ww.limit":"Hasta dos objetos","ww.start":"Salir de paseo","ww.close":"Cerrar","ww.change":"Toca un objeto para usarlo o guardarlo.","ww.temp":"Si recargas la página, perderás tu progreso.","ww.blocked":"El guardado está desactivado. Puedes seguir jugando.","ww.sync":"El paseo se actualizó en otra pestaña.","ww.repair":"No se pudo cargar la partida guardada. Ha empezado un paseo nuevo.","ww.detail":"Detalles del juego","ww.site":"Volver a EduGameHQ","ww.sound":"Sonido","ww.motion":"Menos movimiento","ww.about":"De 5 a 7 años · Infantil y primeros cursos de primaria · Juego de roles","ww.goal":"Mira las dos paradas. ¿Qué protegerá al osito del tiempo y le dejará las patas libres que necesita?","ww.guide":"Toca o haz clic en un objeto para llevarlo. Tócalo otra vez para guardarlo. Pulsa × para sacarlo de la mochila antes de salir. Toca las huellas para probar la parada.","ww.keys":"Usa las flechas y la tecla Intro, o Tab y la barra espaciadora.","ww.sunAlt":"El osito camina por un sendero soleado a la sombra de un paraguas abierto.","ww.rainAlt":"Bajo la lluvia, el osito lleva un poncho con capucha y sostiene una bandeja con las dos patas.","ww.play":"Jugar o continuar","ww.embed":"Insertar este juego","ww.copy":"Copiar HTML","ww.copied":"¡Copiado!","ww.manual":"Selecciona el código y cópialo.","ww.rules":"Lo que llevas puesto y lo que guardas en la mochila cuentan juntos. Un paraguas abierto o una lupa ocupan una pata. La bandeja necesita dos.","ww.return":"Vuelve al armario para cambiar lo que llevas.","ww.loading":"Abriendo el armario…","ww.retry":"Recargar","ww.backPlan":"Vuelve al armario. Conserva lo que llevas y vuelve a empezar en la parada 1.","ww.swap":"Cambiar la parada 2","ww.carry":"Conserva la primera parada y lo que llevas. Elige una nueva segunda parada.","ww.adjust":"¡Mismas cosas, nuevo viaje! Mira las dos paradas y cambia lo que llevas."},"pt-BR":{"ww.held":"O ursinho segura a bandeja com as duas patas.","ww.table":"A bandeja ainda está na mesa.","ww.shade":"Meu rosto está na sombra.","ww.dry":"A chuva não está me molhando.","ww.title":"Guarda-roupa do tempo","ww.language":"Idioma","ww.hat":"Chapéu de sol","ww.umbrella":"Guarda-chuva","ww.coat":"Capa de chuva com capuz","ww.lens":"Lupa","ww.bag":"Na mochila","ww.walk":"Tentar esta parada","ww.sunWalk":"Passear ao sol","ww.sunTray":"Levar uma bandeja ao sol","ww.sunLeaf":"Observar uma folha ao sol","ww.rainWalk":"Passear na chuva","ww.rainTray":"Levar uma bandeja na chuva","ww.rainLeaf":"Observar uma folha na chuva","ww.first":"Primeira parada","ww.second":"Segunda parada","ww.zero":"As duas patas estão ocupadas.","ww.one":"Uma pata está livre.","ww.two":"As duas patas estão livres.","ww.bright":"O sol bate no meu rosto.","ww.wet":"A chuva está me molhando.","ww.busy":"Preciso das duas patas para levar a bandeja.","ww.small":"É difícil ver as linhas fininhas da folha.","ww.full":"Minha mochila está cheia.","ww.closet":"Voltar ao guarda-roupa","ww.remove":"Tirar da mochila: {item}","ww.using":"Em uso","ww.stored":"Guardado","ww.outside":"No guarda-roupa","ww.try":"Escolha o que levar. Toque nas pegadas para sair.","ww.next":"Próxima parada! Toque no que você levou para trocar o que está usando.","ww.done":"Você completou as duas paradas!","ww.routes":"Escolher um passeio","ww.random":"Quero uma surpresa","ww.again":"Jogar de novo","ww.practice":"Treinar sem limite","ww.limit":"Até dois itens","ww.start":"Começar o passeio","ww.close":"Fechar","ww.change":"Toque num item para usar ou guardar.","ww.temp":"Se recarregar a página, você perde o progresso.","ww.blocked":"O jogo não está salvando. Você ainda pode jogar.","ww.sync":"O passeio foi atualizado em outra aba.","ww.repair":"Não deu para abrir o jogo salvo. Um novo passeio começou.","ww.detail":"Detalhes do jogo","ww.site":"Voltar ao EduGameHQ","ww.sound":"Som","ww.motion":"Menos movimento","ww.about":"De 5 a 7 anos · Pré-escola e início do ensino fundamental · Faz de conta","ww.goal":"Veja as duas paradas. O que protege o ursinho do tempo e deixa livres as patas de que ele precisa?","ww.guide":"Toque ou clique num item para levar. Toque de novo para guardar. Use × para tirar o item da mochila antes de sair. Toque nas pegadas para tentar a parada.","ww.keys":"Use as setas e Enter, ou Tab e a barra de espaço.","ww.sunAlt":"O ursinho caminha por um caminho ensolarado à sombra de um guarda-chuva aberto.","ww.rainAlt":"Na chuva, o ursinho veste uma capa de chuva com capuz e segura uma bandeja com as duas patas.","ww.play":"Jogar ou continuar","ww.embed":"Incorporar este jogo","ww.copy":"Copiar HTML","ww.copied":"Copiado!","ww.manual":"Selecione o código e copie.","ww.rules":"O que você veste e o que leva na mochila contam juntos. Um guarda-chuva aberto ou uma lupa ocupa uma pata. A bandeja precisa de duas.","ww.return":"Volte ao guarda-roupa para mudar o que levou.","ww.loading":"Abrindo o guarda-roupa…","ww.retry":"Recarregar","ww.backPlan":"Volte ao guarda-roupa com seus itens e recomece na parada 1.","ww.swap":"Trocar a parada 2","ww.carry":"Mantenha a primeira parada e o que você levou. Escolha uma nova segunda parada.","ww.adjust":"Mesmos itens, novo passeio! Veja as duas paradas e mude o que vai levar."},"fr":{"ww.held":"L’ourson tient le plateau avec ses deux pattes.","ww.table":"Le plateau est encore sur la table.","ww.shade":"Mon visage est à l’ombre.","ww.dry":"La pluie ne me mouille pas.","ww.title":"L’armoire météo","ww.language":"Langue","ww.hat":"Chapeau de soleil","ww.umbrella":"Parapluie","ww.coat":"Poncho à capuche","ww.lens":"Loupe","ww.bag":"Dans le sac","ww.walk":"Essayer cette étape","ww.sunWalk":"Se promener au soleil","ww.sunTray":"Porter un plateau au soleil","ww.sunLeaf":"Observer une feuille au soleil","ww.rainWalk":"Se promener sous la pluie","ww.rainTray":"Porter un plateau sous la pluie","ww.rainLeaf":"Observer une feuille sous la pluie","ww.first":"Première étape","ww.second":"Deuxième étape","ww.zero":"Les deux pattes sont occupées.","ww.one":"Une patte est libre.","ww.two":"Les deux pattes sont libres.","ww.bright":"J’ai le soleil en plein visage.","ww.wet":"La pluie me mouille.","ww.busy":"Il me faut mes deux pattes pour porter le plateau.","ww.small":"Les petites nervures de la feuille sont difficiles à voir.","ww.full":"Mon sac est plein.","ww.closet":"Retour à l’armoire","ww.remove":"Retirer du sac : {item}","ww.using":"En cours d’utilisation","ww.stored":"Rangé","ww.outside":"Dans l’armoire","ww.try":"Choisis quoi emporter. Touche les empreintes pour partir.","ww.next":"Étape suivante ! Touche ce que tu as emporté pour changer ce que tu utilises.","ww.done":"Tu as terminé les deux étapes !","ww.routes":"Choisis un trajet","ww.random":"Surprends-moi","ww.again":"Rejouer","ww.practice":"S’entraîner sans limite","ww.limit":"Deux objets au plus","ww.start":"Partir","ww.close":"Fermer","ww.change":"Touche un objet pour l’utiliser ou le ranger.","ww.temp":"Si tu recharges la page, tu perds ta progression.","ww.blocked":"La sauvegarde est désactivée. Tu peux continuer à jouer.","ww.sync":"Le trajet a changé dans un autre onglet.","ww.repair":"La partie sauvegardée n’a pas pu être chargée. Un nouveau trajet a commencé.","ww.detail":"Infos sur le jeu","ww.site":"Retour à EduGameHQ","ww.sound":"Son","ww.motion":"Moins de mouvement","ww.about":"5 à 7 ans · Fin de maternelle et début du primaire · Jeu de rôle","ww.goal":"Regarde les deux étapes. Que peut prendre l’ourson pour se protéger du soleil ou de la pluie et garder assez de pattes libres ?","ww.guide":"Touche ou clique sur un objet pour l’emporter. Touche-le encore pour le ranger. Appuie sur × pour l’enlever du sac avant de partir. Touche les empreintes pour essayer une étape.","ww.keys":"Utilise les flèches et Entrée, ou Tab et la barre d’espace.","ww.sunAlt":"L’ourson marche sur un chemin ensoleillé, à l’ombre d’un parapluie ouvert.","ww.rainAlt":"Sous la pluie, l’ourson porte un poncho à capuche et tient un plateau avec ses deux pattes.","ww.play":"Jouer ou continuer","ww.embed":"Intégrer ce jeu","ww.copy":"Copier le HTML","ww.copied":"Copié !","ww.manual":"Sélectionne le code et copie-le.","ww.rules":"Ce que tu portes et ce que tu mets dans le sac comptent ensemble. Un parapluie ouvert ou une loupe prend une patte. Il en faut deux pour un plateau.","ww.return":"Retourne à l’armoire pour changer ce que tu emportes.","ww.loading":"L’armoire s’ouvre…","ww.retry":"Recharger","ww.backPlan":"Retourne à l’armoire. Garde ton matériel et repars du premier arrêt.","ww.swap":"Changer le 2e arrêt","ww.carry":"Garde le premier arrêt et ton matériel. Choisis un nouvel arrêt pour la suite.","ww.adjust":"Même matériel, nouveau trajet ! Regarde les deux arrêts et change ce que tu emportes."},"de":{"ww.held":"Der Bär hält das Tablett mit beiden Pfoten.","ww.table":"Das Tablett steht noch auf dem Tisch.","ww.shade":"Mein Gesicht ist im Schatten.","ww.dry":"Ich bleibe im Regen trocken.","ww.title":"Der Wetter-Kleiderschrank","ww.language":"Sprache","ww.hat":"Sonnenhut","ww.umbrella":"Schirm","ww.coat":"Regenponcho mit Kapuze","ww.lens":"Lupe","ww.bag":"Eingepackt","ww.walk":"Diesen Stopp probieren","ww.sunWalk":"In der Sonne spazieren","ww.sunTray":"Ein Tablett in der Sonne tragen","ww.sunLeaf":"Ein Blatt in der Sonne untersuchen","ww.rainWalk":"Im Regen spazieren","ww.rainTray":"Ein Tablett im Regen tragen","ww.rainLeaf":"Ein Blatt im Regen untersuchen","ww.first":"Erster Stopp","ww.second":"Zweiter Stopp","ww.zero":"Beide Pfoten sind belegt.","ww.one":"Eine Pfote ist frei.","ww.two":"Beide Pfoten sind frei.","ww.bright":"Die Sonne scheint mir ins Gesicht.","ww.wet":"Der Regen macht mich nass.","ww.busy":"Für das Tablett brauche ich beide Pfoten.","ww.small":"Die feinen Linien auf dem Blatt sind schwer zu sehen.","ww.full":"Mein Rucksack ist voll.","ww.closet":"Zurück zum Schrank","ww.remove":"Auspacken: {item}","ww.using":"In Gebrauch","ww.stored":"Verstaut","ww.outside":"Im Schrank","ww.try":"Wähle, was du mitnehmen willst. Tippe zum Losgehen auf die Fußspuren.","ww.next":"Nächster Stopp! Tippe auf deine eingepackten Sachen, um zu wechseln.","ww.done":"Beide Stopps geschafft!","ww.routes":"Einen Ausflug wählen","ww.random":"Überrasch mich","ww.again":"Noch mal spielen","ww.practice":"Ohne Limit üben","ww.limit":"Höchstens zwei Sachen","ww.start":"Losgehen","ww.close":"Schließen","ww.change":"Tippe auf eine Sache, um sie zu benutzen oder wegzupacken.","ww.temp":"Wenn du die Seite neu lädst, geht dein Fortschritt verloren.","ww.blocked":"Speichern ist aus. Du kannst trotzdem weiterspielen.","ww.sync":"Der Ausflug wurde in einem anderen Tab geändert.","ww.repair":"Der Spielstand konnte nicht geladen werden. Ein neuer Ausflug hat begonnen.","ww.detail":"Infos zum Spiel","ww.site":"Zurück zu EduGameHQ","ww.sound":"Ton","ww.motion":"Weniger Bewegung","ww.about":"5–7 Jahre · Kindergarten und frühe Grundschule · Rollenspiel","ww.goal":"Schau dir beide Stopps an. Was schützt den Bären vor Sonne oder Regen und lässt ihm genug Pfoten frei?","ww.guide":"Tippe oder klicke auf eine Sache, um sie mitzunehmen. Tippe noch mal darauf, um sie zu verstauen. Mit × packst du sie vor dem Losgehen wieder aus. Tippe auf die Fußspuren, um einen Stopp zu probieren.","ww.keys":"Benutze die Pfeiltasten und Enter oder Tab und die Leertaste.","ww.sunAlt":"Der Bär läuft auf einem sonnigen Weg im Schatten eines aufgespannten Schirms.","ww.rainAlt":"Im Regen trägt der Bär einen Regenponcho mit Kapuze und hält ein Tablett mit beiden Pfoten.","ww.play":"Spielen oder weiterspielen","ww.embed":"Dieses Spiel einbetten","ww.copy":"HTML kopieren","ww.copied":"Kopiert!","ww.manual":"Markiere den Code und kopiere ihn.","ww.rules":"Angezogene und eingepackte Sachen zählen zusammen. Ein offener Schirm oder eine Lupe braucht eine Pfote. Für ein Tablett brauchst du zwei.","ww.return":"Geh zurück zum Schrank, um deine Sachen zu wechseln.","ww.loading":"Der Schrank öffnet sich…","ww.retry":"Neu laden","ww.backPlan":"Zurück zum Schrank. Behalte deine Sachen und starte wieder bei Halt 1.","ww.swap":"Halt 2 ändern","ww.carry":"Behalte Halt 1 und deine Sachen. Wähle einen neuen zweiten Halt.","ww.adjust":"Dieselben Sachen, eine neue Tour! Schau dir beide Halte an und pack um."},"ja":{"ww.held":"クマさんはおぼんをりょう手で持っているよ。","ww.table":"おぼんはまだテーブルの上にあるよ。","ww.shade":"顔は日かげにあるよ。","ww.dry":"雨にぬれていないよ。","ww.title":"お天気クローゼット","ww.language":"言語","ww.hat":"日よけぼうし","ww.umbrella":"かさ","ww.coat":"フードつき雨ポンチョ","ww.lens":"虫めがね","ww.bag":"もっていくもの","ww.walk":"ここでやってみる","ww.sunWalk":"晴れの日にさんぽ","ww.sunTray":"晴れの日におぼんをはこぶ","ww.sunLeaf":"晴れの日に葉っぱをよく見る","ww.rainWalk":"雨の日にさんぽ","ww.rainTray":"雨の日におぼんをはこぶ","ww.rainLeaf":"雨の日に葉っぱをよく見る","ww.first":"さいしょ","ww.second":"つぎ","ww.zero":"りょう手がふさがっているよ。","ww.one":"かた手が空いているよ。","ww.two":"りょう手が空いているよ。","ww.bright":"顔に日が当たるよ。","ww.wet":"雨が当たってぬれちゃうよ。","ww.busy":"おぼんはりょう手で持つよ。","ww.small":"葉っぱの細いすじがよく見えないよ。","ww.full":"かばんがいっぱいだよ。","ww.closet":"クローゼットにもどる","ww.remove":"もっていくものから外す：{item}","ww.using":"使っている","ww.stored":"しまってある","ww.outside":"クローゼットにある","ww.try":"もっていくものをえらぼう。足あとをタップして出発！","ww.next":"つぎの場所へ！もってきたものをタップして、使うものをかえよう。","ww.done":"どちらもできたね！","ww.routes":"おでかけをえらぶ","ww.random":"おまかせ","ww.again":"もう一回あそぶ","ww.practice":"いくつでももてるれんしゅう","ww.limit":"もてるのは2つまで","ww.start":"出発する","ww.close":"とじる","ww.change":"タップすると、使ったりしまったりできるよ。","ww.temp":"ページを読みこみ直すと、進みぐあいが消えるよ。","ww.blocked":"保存はオフだよ。遊ぶことはできるよ。","ww.sync":"別のタブでおでかけが変わったよ。","ww.repair":"前のつづきが読みこめなかったよ。新しいおでかけがはじまったよ。","ww.detail":"ゲームの説明","ww.site":"EduGameHQにもどる","ww.sound":"音","ww.motion":"動きをへらす","ww.about":"5〜7歳・園児から小学校低学年・ごっこ遊び","ww.goal":"行く場所を2つとも見てみよう。クマさんが日ざしや雨をよけて、ひつような手を空けておくには、何をもっていけばいいかな？","ww.guide":"ものをタップかクリックして、もっていくものに入れよう。もう一度タップするとしまえるよ。出発前に外すなら×を押そう。足あとを押すと、その場所でやってみられるよ。","ww.keys":"矢印キーとEnterキー、またはTabキーとスペースキーで遊べるよ。","ww.sunAlt":"クマさんが晴れた道を、開いたかさの日かげで歩いている。","ww.rainAlt":"雨の中、クマさんがフードつき雨ポンチョを着て、おぼんをりょう手で持っている。","ww.play":"あそぶ・つづける","ww.embed":"このゲームを埋め込む","ww.copy":"HTMLをコピー","ww.copied":"コピーしたよ！","ww.manual":"コードを選んでコピーしよう。","ww.rules":"身につけるものと、かばんに入れるものは、合わせて数えるよ。かさをさしたり、虫めがねを使ったりすると、手を1つ使うよ。おぼんにはりょう手がひつようだよ。","ww.return":"もっていくものをかえるなら、クローゼットにもどろう。","ww.loading":"クローゼットを開いているよ…","ww.retry":"読みこみ直す","ww.backPlan":"クローゼットへ。持ちものはそのままで、1つ目の場所からやり直そう。","ww.swap":"2つ目の場所を変える","ww.carry":"1つ目の場所と持ちものはそのまま。2つ目の場所をえらび直そう。","ww.adjust":"持ちものはそのまま、新しいお出かけだよ！ 2つの場所を見て、何を持っていくか見直そう。"},"ko":{"ww.held":"곰이 두 앞발로 쟁반을 들고 있어요.","ww.table":"쟁반은 아직 탁자 위에 있어요.","ww.shade":"얼굴이 그늘에 있어요.","ww.dry":"비를 맞지 않아요.","ww.title":"날씨 옷장","ww.language":"언어","ww.hat":"햇빛 가리개 모자","ww.umbrella":"우산","ww.coat":"모자 달린 우비","ww.lens":"돋보기","ww.bag":"챙긴 물건","ww.walk":"이곳에서 해 보기","ww.sunWalk":"맑은 날 산책하기","ww.sunTray":"맑은 날 쟁반 나르기","ww.sunLeaf":"맑은 날 나뭇잎 살펴보기","ww.rainWalk":"비 오는 날 산책하기","ww.rainTray":"비 오는 날 쟁반 나르기","ww.rainLeaf":"비 오는 날 나뭇잎 살펴보기","ww.first":"첫 번째 장소","ww.second":"두 번째 장소","ww.zero":"두 앞발을 다 쓰고 있어요.","ww.one":"앞발 하나가 비어 있어요.","ww.two":"두 앞발이 다 비어 있어요.","ww.bright":"얼굴에 햇빛이 닿아요.","ww.wet":"비를 맞고 있어요.","ww.busy":"쟁반을 들려면 두 앞발이 필요해요.","ww.small":"잎맥이 가늘어서 잘 안 보여요.","ww.full":"가방이 꽉 찼어요.","ww.closet":"옷장으로 돌아가기","ww.remove":"가방에서 빼기: {item}","ww.using":"사용 중","ww.stored":"넣어 둠","ww.outside":"옷장에 있음","ww.try":"챙길 물건을 골라요. 발자국을 누르면 출발해요.","ww.next":"다음 장소예요! 챙긴 물건을 눌러 쓸 물건을 바꿔요.","ww.done":"두 곳 모두 마쳤어요!","ww.routes":"나들이 고르기","ww.random":"아무거나 골라 줘요","ww.again":"다시 놀기","ww.practice":"제한 없이 연습하기","ww.limit":"최대 두 개","ww.start":"나들이 출발","ww.close":"닫기","ww.change":"물건을 누르면 쓰거나 넣어 둘 수 있어요.","ww.temp":"페이지를 새로고침하면 진행 내용이 사라져요.","ww.blocked":"저장이 꺼져 있어요. 그래도 계속 놀 수 있어요.","ww.sync":"다른 탭에서 나들이가 바뀌었어요.","ww.repair":"저장한 내용을 불러올 수 없어요. 새 나들이를 시작했어요.","ww.detail":"게임 소개","ww.site":"EduGameHQ로 돌아가기","ww.sound":"소리","ww.motion":"움직임 줄이기","ww.about":"5~7세 · 유치원과 초등 저학년 · 역할 놀이","ww.goal":"두 곳을 모두 봐요. 곰이 햇빛이나 비를 피하면서 필요한 앞발을 비워 두려면 뭘 챙겨야 할까요?","ww.guide":"물건을 누르거나 클릭해 챙겨요. 다시 누르면 넣어 둬요. 출발 전에 빼려면 ×를 눌러요. 발자국을 누르면 그곳에서 해 볼 수 있어요.","ww.keys":"방향키와 Enter 키, 또는 Tab 키와 스페이스바를 써요.","ww.sunAlt":"곰이 활짝 편 우산 그늘 아래에서 햇빛이 드는 길을 걸어요.","ww.rainAlt":"빗속에서 곰이 모자 달린 우비를 입고 두 앞발로 쟁반을 들어요.","ww.play":"시작하거나 이어 하기","ww.embed":"이 게임 삽입하기","ww.copy":"HTML 복사","ww.copied":"복사했어요!","ww.manual":"코드를 선택해서 복사해요.","ww.rules":"입은 것과 가방에 넣은 것은 함께 세요. 우산을 펴거나 돋보기를 쓰면 앞발 하나를 써요. 쟁반은 두 앞발이 필요해요.","ww.return":"챙긴 물건을 바꾸려면 옷장으로 돌아가요.","ww.loading":"옷장을 여는 중…","ww.retry":"새로고침","ww.backPlan":"옷장으로 돌아가요. 챙긴 물건을 그대로 두고 첫 번째 장소부터 다시 시작해요.","ww.swap":"두 번째 장소 바꾸기","ww.carry":"첫 번째 장소와 챙긴 물건은 그대로예요. 두 번째 장소를 새로 골라요.","ww.adjust":"챙긴 물건은 그대로, 새 여행이에요! 두 장소를 보고 가져갈 물건을 바꿔요."},"ar":{"ww.held":"يحمل الدبّ الصينيّة بكلتا كفّيه.","ww.table":"الصينيّة ما زالت على الطاولة.","ww.shade":"وجهي في الظلّ.","ww.dry":"المطر لا يبلّلني.","ww.title":"خزانة الطقس","ww.language":"اللغة","ww.hat":"قبّعة للشمس","ww.umbrella":"مظلّة","ww.coat":"رداء مطر بغطاء رأس","ww.lens":"عدسة مكبّرة","ww.bag":"في الحقيبة","ww.walk":"جرّب هذه المحطّة","ww.sunWalk":"المشي في الشمس","ww.sunTray":"حمل صينيّة في الشمس","ww.sunLeaf":"تفحّص ورقة شجر في الشمس","ww.rainWalk":"المشي تحت المطر","ww.rainTray":"حمل صينيّة تحت المطر","ww.rainLeaf":"تفحّص ورقة شجر تحت المطر","ww.first":"المحطّة الأولى","ww.second":"المحطّة الثانية","ww.zero":"الكفّان مشغولتان.","ww.one":"كفّ واحدة فارغة.","ww.two":"الكفّان فارغتان.","ww.bright":"تسطع الشمس على وجهي.","ww.wet":"المطر يبلّلني.","ww.busy":"أحتاج إلى كلتا كفّي لحمل الصينيّة.","ww.small":"يصعب رؤية الخطوط الدقيقة في الورقة.","ww.full":"حقيبتي ممتلئة.","ww.closet":"العودة إلى الخزانة","ww.remove":"إخراج من الحقيبة: {item}","ww.using":"قيد الاستخدام","ww.stored":"في الحقيبة","ww.outside":"في الخزانة","ww.try":"اختر ما ستأخذه. اضغط على آثار الأقدام لتنطلق.","ww.next":"المحطّة التالية! اضغط على ما أخذته لتبدّل ما تستخدمه.","ww.done":"أكملت المحطّتين!","ww.routes":"اختر رحلة","ww.random":"فاجئني","ww.again":"العب من جديد","ww.practice":"تدرّب بلا حدّ","ww.limit":"غرضان على الأكثر","ww.start":"ابدأ الرحلة","ww.close":"إغلاق","ww.change":"اضغط على غرض لاستخدامه أو وضعه في الحقيبة.","ww.temp":"إذا أعدت تحميل الصفحة، فستفقد تقدّمك.","ww.blocked":"الحفظ متوقّف. يمكنك مواصلة اللعب.","ww.sync":"تغيّرت الرحلة في تبويب آخر.","ww.repair":"تعذّر فتح اللعبة المحفوظة. بدأت رحلة جديدة.","ww.detail":"عن اللعبة","ww.site":"العودة إلى EduGameHQ","ww.sound":"الصوت","ww.motion":"حركة أقلّ","ww.about":"للأعمار من ٥ إلى ٧ سنوات · الروضة وبداية المرحلة الابتدائية · تمثيل الأدوار","ww.goal":"انظر إلى المحطّتين. ماذا يأخذ الدبّ ليحتمي من الشمس أو المطر وتبقى لديه كفّان أو كفّ فارغة بقدر حاجته؟","ww.guide":"اضغط على غرض أو انقر عليه لتأخذه. اضغط عليه ثانيةً لتضعه في الحقيبة. استخدم × لإخراجه قبل الانطلاق. اضغط على آثار الأقدام لتجرّب المحطّة.","ww.keys":"استخدم مفاتيح الأسهم وEnter، أو Tab ومفتاح المسافة.","ww.sunAlt":"يمشي الدبّ على درب مشمس في ظلّ مظلّة مفتوحة.","ww.rainAlt":"تحت المطر، يرتدي الدبّ رداء مطر بغطاء رأس ويحمل صينيّة بكلتا كفّيه.","ww.play":"العب أو تابع","ww.embed":"تضمين هذه اللعبة","ww.copy":"نسخ HTML","ww.copied":"تمّ النسخ!","ww.manual":"حدّد الرمز وانسخه.","ww.rules":"تُحسب الأشياء التي ترتديها والتي تضعها في الحقيبة معًا. تحتاج المظلّة المفتوحة أو العدسة المكبّرة إلى كفّ واحدة. وتحتاج الصينيّة إلى كفّين.","ww.return":"ارجع إلى الخزانة لتغيّر ما أخذته.","ww.loading":"جارٍ فتح الخزانة…","ww.retry":"إعادة التحميل","ww.backPlan":"عُد إلى الخزانة. احتفظ بأغراضك وابدأ من المحطة الأولى من جديد.","ww.swap":"غيّر المحطة الثانية","ww.carry":"أبقِ المحطة الأولى وأغراضك كما هي. اختر محطة ثانية جديدة.","ww.adjust":"أغراضك نفسها ورحلة جديدة! انظر إلى المحطتين وغيّر ما تحمله."},"hi":{"ww.held":"भालू दोनों पंजों से ट्रे पकड़े हुए है।","ww.table":"ट्रे अभी भी मेज़ पर है।","ww.shade":"मेरा चेहरा छाँव में है।","ww.dry":"मैं बारिश में नहीं भीग रहा हूँ।","ww.title":"मौसम की अलमारी","ww.language":"भाषा","ww.hat":"धूप की टोपी","ww.umbrella":"छाता","ww.coat":"टोपी वाली बरसाती","ww.lens":"आवर्धक शीशा","ww.bag":"बैग में","ww.walk":"यह पड़ाव आज़माओ","ww.sunWalk":"धूप में टहलना","ww.sunTray":"धूप में ट्रे ले जाना","ww.sunLeaf":"धूप में पत्ता गौर से देखना","ww.rainWalk":"बारिश में टहलना","ww.rainTray":"बारिश में ट्रे ले जाना","ww.rainLeaf":"बारिश में पत्ता गौर से देखना","ww.first":"पहला पड़ाव","ww.second":"दूसरा पड़ाव","ww.zero":"दोनों पंजे भरे हैं।","ww.one":"एक पंजा खाली है।","ww.two":"दोनों पंजे खाली हैं।","ww.bright":"धूप मेरे चेहरे पर पड़ रही है।","ww.wet":"बारिश मुझे भिगो रही है।","ww.busy":"ट्रे उठाने के लिए मुझे दोनों पंजे चाहिए।","ww.small":"पत्ते की बारीक नसें ठीक से नहीं दिख रहीं।","ww.full":"मेरा बैग भर गया है।","ww.closet":"अलमारी पर लौटो","ww.remove":"बैग से हटाओ: {item}","ww.using":"इस्तेमाल में","ww.stored":"रखा हुआ","ww.outside":"अलमारी में","ww.try":"सामान चुनो। चलने के लिए पैरों के निशान छुओ।","ww.next":"अगला पड़ाव! इस्तेमाल का सामान बदलने के लिए साथ लाए सामान को छुओ।","ww.done":"दोनों पड़ाव पूरे हुए!","ww.routes":"सैर चुनो","ww.random":"मुझे चौंकाओ","ww.again":"फिर खेलो","ww.practice":"बिना सीमा के अभ्यास","ww.limit":"ज़्यादा से ज़्यादा दो चीज़ें","ww.start":"सैर शुरू करो","ww.close":"बंद करो","ww.change":"किसी चीज़ को इस्तेमाल करने या वापस रखने के लिए उसे छुओ।","ww.temp":"पेज फिर से लोड करने पर खेल की प्रगति मिट जाएगी।","ww.blocked":"सेव करना बंद है। फिर भी खेल सकते हो।","ww.sync":"दूसरे टैब में सैर अपडेट हुई है।","ww.repair":"सेव किया खेल नहीं खुला। नई सैर शुरू हो गई है।","ww.detail":"खेल की जानकारी","ww.site":"EduGameHQ पर लौटो","ww.sound":"आवाज़","ww.motion":"कम हलचल","ww.about":"5–7 साल · किंडरगार्टन और शुरुआती प्राथमिक कक्षाएँ · किरदार निभाने का खेल","ww.goal":"दोनों पड़ाव देखो। क्या भालू को धूप या बारिश से बचाएगा और उसके ज़रूरत भर पंजे खाली रखेगा?","ww.guide":"सामान साथ लेने के लिए उसे छुओ या क्लिक करो। उसे रख देने के लिए फिर छुओ। निकलने से पहले बैग से हटाने के लिए × दबाओ। पड़ाव आज़माने के लिए पैरों के निशान दबाओ।","ww.keys":"तीर वाली कुंजियाँ और Enter, या Tab और Space इस्तेमाल करो।","ww.sunAlt":"भालू धूप वाले रास्ते पर खुले छाते की छाँव में चल रहा है।","ww.rainAlt":"बारिश में भालू टोपी वाली बरसाती पहने है और दोनों पंजों से ट्रे पकड़े है।","ww.play":"खेलो या जारी रखो","ww.embed":"यह खेल एम्बेड करो","ww.copy":"HTML कॉपी करो","ww.copied":"कॉपी हो गया!","ww.manual":"कोड चुनो और कॉपी करो।","ww.rules":"पहनी हुई और बैग में रखी चीज़ें साथ गिनी जाती हैं। खुले छाते या आवर्धक शीशे के लिए एक पंजा चाहिए। ट्रे के लिए दोनों पंजे चाहिए।","ww.return":"साथ लिया सामान बदलने के लिए अलमारी पर लौटो।","ww.loading":"अलमारी खुल रही है…","ww.retry":"फिर लोड करो","ww.backPlan":"अलमारी में लौटो। अपना सामान साथ रखो और पहले पड़ाव से फिर शुरू करो।","ww.swap":"दूसरा पड़ाव बदलो","ww.carry":"पहला पड़ाव और अपना सामान वही रखो। नया दूसरा पड़ाव चुनो।","ww.adjust":"वही सामान, नया सफ़र! दोनों पड़ाव देखो और अपना सामान बदलो।"},"zh":{"ww.held":"小熊用两只手端着托盘。","ww.table":"托盘还在桌上。","ww.shade":"我的脸在阴凉处。","ww.dry":"雨没有淋到我。","ww.title":"衣橱天气台","ww.language":"语言","ww.hat":"遮阳帽","ww.umbrella":"伞","ww.coat":"带帽雨披","ww.lens":"放大镜","ww.bag":"已带上","ww.walk":"试试这一站","ww.sunWalk":"晴天散步","ww.sunTray":"晴天端托盘","ww.sunLeaf":"晴天观察叶子","ww.rainWalk":"雨天散步","ww.rainTray":"雨天端托盘","ww.rainLeaf":"雨天观察叶子","ww.first":"第一站","ww.second":"第二站","ww.zero":"两只手都占着。","ww.one":"空着一只手。","ww.two":"两只手都空着。","ww.bright":"太阳照到我脸上了。","ww.wet":"雨淋到我了。","ww.busy":"端托盘要用两只手。","ww.small":"叶子上的细细叶脉看不清。","ww.full":"我的包满了。","ww.closet":"回衣橱","ww.remove":"移出背包：{item}","ww.using":"正在用","ww.stored":"已收起","ww.outside":"在衣橱里","ww.try":"选好要带的东西。点脚印出发。","ww.next":"下一站！点带上的东西，换一换现在用的。","ww.done":"两站都完成了！","ww.routes":"选个行程","ww.random":"给我个惊喜","ww.again":"再玩一次","ww.practice":"不限件数练习","ww.limit":"最多两件","ww.start":"出发","ww.close":"关闭","ww.change":"点一下东西，就能用上或收起。","ww.temp":"刷新页面后，进度会清空。","ww.blocked":"保存已关闭。你仍然可以玩。","ww.sync":"行程已在另一个标签页更新。","ww.repair":"无法读取存档。已开始新行程。","ww.detail":"游戏详情","ww.site":"返回 EduGameHQ","ww.sound":"声音","ww.motion":"减少动画","ww.about":"5–7岁 · 幼儿园大班至小学低年级 · 角色扮演","ww.goal":"看看两站。带什么能帮小熊遮阳或挡雨，还能空出够用的手？","ww.guide":"点按或点击东西，就带上它。再点一下可以收起它。出发前按 × 可把它移出背包。按脚印试试这一站。","ww.keys":"用方向键和 Enter 键，或用 Tab 键和空格键。","ww.sunAlt":"小熊走在阳光下的小路上，一把撑开的伞为它遮阳。","ww.rainAlt":"雨中，小熊穿着带帽雨披，两只手端着托盘。","ww.play":"开始或继续","ww.embed":"嵌入这个游戏","ww.copy":"复制 HTML","ww.copied":"复制好了！","ww.manual":"选中代码，再复制。","ww.rules":"穿戴的和放进包里的东西一起算。撑伞或用放大镜各占一只手。端托盘要用两只手。","ww.return":"回衣橱换要带的东西。","ww.loading":"正在打开衣橱…","ww.retry":"重新加载","ww.backPlan":"回衣橱，保留已带的物品，从第 1 站重新开始。","ww.swap":"换第 2 站","ww.carry":"保留第一站和已带的物品，选一个新的第二站。","ww.adjust":"带着原来的物品开始新旅程！看看两站，再调整要带的东西。"},"ru":{"ww.held":"Мишка держит поднос обеими лапами.","ww.table":"Поднос всё ещё на столе.","ww.shade":"Моя мордочка в тени.","ww.dry":"Дождь меня не мочит.","ww.title":"Шкаф на любую погоду","ww.language":"Язык","ww.hat":"Панама от солнца","ww.umbrella":"Зонт","ww.coat":"Накидка от дождя с капюшоном","ww.lens":"Лупа","ww.bag":"В рюкзаке","ww.walk":"Попробовать эту остановку","ww.sunWalk":"Гулять на солнце","ww.sunTray":"Нести поднос на солнце","ww.sunLeaf":"Рассмотреть лист на солнце","ww.rainWalk":"Гулять под дождём","ww.rainTray":"Нести поднос под дождём","ww.rainLeaf":"Рассмотреть лист под дождём","ww.first":"Первая остановка","ww.second":"Вторая остановка","ww.zero":"Обе лапы заняты.","ww.one":"Одна лапа свободна.","ww.two":"Обе лапы свободны.","ww.bright":"Солнце светит мне в лицо.","ww.wet":"Дождь меня мочит.","ww.busy":"Для подноса мне нужны обе лапы.","ww.small":"Тонкие прожилки листа плохо видно.","ww.full":"Мой рюкзак полон.","ww.closet":"Назад к шкафу","ww.remove":"Убрать из рюкзака: {item}","ww.using":"В деле","ww.stored":"Убрано","ww.outside":"В шкафу","ww.try":"Выбери, что взять. Нажми на следы, чтобы отправиться.","ww.next":"Следующая остановка! Нажми на взятые вещи, чтобы поменять то, чем пользуешься.","ww.done":"Обе остановки пройдены!","ww.routes":"Выбрать маршрут","ww.random":"Сюрприз","ww.again":"Сыграть ещё","ww.practice":"Потренироваться без лимита","ww.limit":"Не больше двух вещей","ww.start":"Отправиться","ww.close":"Закрыть","ww.change":"Нажми на вещь, чтобы воспользоваться ею или убрать её.","ww.temp":"Если обновить страницу, прогресс пропадёт.","ww.blocked":"Сохранение отключено. Играть всё равно можно.","ww.sync":"Маршрут обновился в другой вкладке.","ww.repair":"Не удалось загрузить сохранение. Начался новый поход.","ww.detail":"Об игре","ww.site":"Вернуться на EduGameHQ","ww.sound":"Звук","ww.motion":"Меньше движения","ww.about":"5–7 лет · Детский сад и первые классы школы · Ролевая игра","ww.goal":"Посмотри на обе остановки. Что защитит Мишку от солнца или дождя и оставит свободными нужные лапы?","ww.guide":"Нажми на вещь или коснись её, чтобы взять с собой. Нажми ещё раз, чтобы убрать её. До выхода нажми ×, чтобы вынуть вещь из рюкзака. Нажми на следы, чтобы попробовать пройти остановку.","ww.keys":"Используй клавиши со стрелками и Enter или Tab и пробел.","ww.sunAlt":"Мишка идёт по солнечной тропинке в тени раскрытого зонта.","ww.rainAlt":"Под дождём Мишка в накидке с капюшоном держит поднос обеими лапами.","ww.play":"Играть или продолжить","ww.embed":"Встроить эту игру","ww.copy":"Копировать HTML","ww.copied":"Скопировано!","ww.manual":"Выдели код и скопируй его.","ww.rules":"Вещи на Мишке и в рюкзаке считаются вместе. Для раскрытого зонта или лупы нужна одна лапа. Для подноса нужны две.","ww.return":"Вернись к шкафу, чтобы поменять взятые вещи.","ww.loading":"Шкаф открывается…","ww.retry":"Перезагрузить","ww.backPlan":"Вернись к шкафу. Оставь вещи с собой и начни с остановки 1.","ww.swap":"Сменить остановку 2","ww.carry":"Оставь первую остановку и свои вещи. Выбери новую вторую остановку.","ww.adjust":"Те же вещи, новая поездка! Посмотри на обе остановки и измени набор вещей."},"he":{"ww.held":"הדוב מחזיק את המגש בשתי כפותיו.","ww.table":"המגש עדיין על השולחן.","ww.shade":"הפנים שלי בצל.","ww.dry":"הגשם לא מרטיב אותי.","ww.title":"ארון מזג האוויר","ww.language":"שפה","ww.hat":"כובע שמש","ww.umbrella":"מטרייה","ww.coat":"שכמיית גשם עם ברדס","ww.lens":"זכוכית מגדלת","ww.bag":"בתיק","ww.walk":"לנסות בתחנה הזאת","ww.sunWalk":"לטייל בשמש","ww.sunTray":"לשאת מגש בשמש","ww.sunLeaf":"להתבונן בעלה בשמש","ww.rainWalk":"לטייל בגשם","ww.rainTray":"לשאת מגש בגשם","ww.rainLeaf":"להתבונן בעלה בגשם","ww.first":"תחנה ראשונה","ww.second":"תחנה שנייה","ww.zero":"שתי הכפות תפוסות.","ww.one":"כף אחת פנויה.","ww.two":"שתי הכפות פנויות.","ww.bright":"השמש מאירה לי על הפנים.","ww.wet":"הגשם מרטיב אותי.","ww.busy":"כדי לשאת את המגש צריך שתי כפות.","ww.small":"קשה לראות את הקווים הדקים בעלה.","ww.full":"התיק שלי מלא.","ww.closet":"בחזרה לארון","ww.remove":"להוציא מהתיק: {item}","ww.using":"בשימוש","ww.stored":"מאוחסן","ww.outside":"בארון","ww.try":"בוחרים מה לקחת. לוחצים על עקבות הכפות כדי לצאת.","ww.next":"לתחנה הבאה! לוחצים על מה שלקחת כדי להחליף את מה שבשימוש.","ww.done":"שתי התחנות הושלמו!","ww.routes":"לבחור מסלול","ww.random":"הפתעה","ww.again":"לשחק שוב","ww.practice":"להתאמן בלי הגבלה","ww.limit":"עד שני פריטים","ww.start":"לצאת לדרך","ww.close":"סגירה","ww.change":"לוחצים על פריט כדי להשתמש בו או להחזיר אותו לתיק.","ww.temp":"רענון הדף ימחק את ההתקדמות.","ww.blocked":"השמירה כבויה. עדיין אפשר לשחק.","ww.sync":"המסלול עודכן בלשונית אחרת.","ww.repair":"לא היה אפשר לטעון את השמירה. התחיל מסלול חדש.","ww.detail":"על המשחק","ww.site":"בחזרה אל EduGameHQ","ww.sound":"צליל","ww.motion":"פחות תנועה","ww.about":"גילאי 5–7 · גן חובה ותחילת בית הספר היסודי · משחק תפקידים","ww.goal":"מסתכלים על שתי התחנות. מה יגן על הדוב מהשמש או מהגשם וישאיר לו מספיק כפות פנויות?","ww.guide":"לוחצים על פריט כדי לקחת אותו. לוחצים שוב כדי להחזיר אותו לתיק. לפני היציאה, לוחצים על × כדי להוציא אותו מהתיק. לוחצים על עקבות הכפות כדי לנסות את התחנה.","ww.keys":"משתמשים במקשי החצים וב־Enter, או ב־Tab ובמקש הרווח.","ww.sunAlt":"הדוב הולך בשביל שטוף שמש, בצל מטרייה פתוחה.","ww.rainAlt":"בגשם, הדוב לובש שכמיית גשם עם ברדס ומחזיק מגש בשתי כפותיו.","ww.play":"לשחק או להמשיך","ww.embed":"הטמעת המשחק","ww.copy":"העתקת HTML","ww.copied":"הועתק!","ww.manual":"מסמנים את הקוד ומעתיקים אותו.","ww.rules":"סופרים יחד את מה שלובשים ואת מה שבתיק. מטרייה פתוחה או זכוכית מגדלת תופסות כף אחת. למגש צריך שתיים.","ww.return":"חוזרים לארון כדי לשנות את מה שלוקחים.","ww.loading":"הארון נפתח…","ww.retry":"טעינה מחדש","ww.backPlan":"חוזרים לארון עם הציוד שכבר ארזת ומתחילים שוב בתחנה הראשונה.","ww.swap":"החלפת התחנה השנייה","ww.carry":"התחנה הראשונה והציוד שלך נשארים. בוחרים תחנה שנייה חדשה.","ww.adjust":"אותו ציוד, טיול חדש! מסתכלים על שתי התחנות ומשנים את מה שלוקחים."}}
+const $=id=>document.getElementById(id),framed=window.self!==window.top
+const base='https://games.edugamehq.com/games/weather-wardrobe/'
+const names={'en':'English','es':'Español','pt-BR':'Português (Brasil)','fr':'Français','de':'Deutsch','ja':'日本語','ko':'한국어','ar':'العربية','hi':'हिन्दी','zh':'简体中文','ru':'Русский','he':'עברית'}
+function pref(k,v){
+  if(!framed)try{
+    const key='ehq.weather-wardrobe.r1-7.'+k
+    if(v===undefined)return localStorage.getItem(key)
+    localStorage.setItem(key,v)
+  }catch{}
+}
+const params=new URLSearchParams(location.search)
+const allowed=l=>Object.hasOwn(names,l)
+const siteOrigin='https://www.edugamehq.com'
+const localPreview=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+const siteDetail=l=>siteOrigin+'/'+(l==='en'?'':l.toLowerCase()+'/')+'games/weather-wardrobe/'
+const siteLanguage=Object.keys(names).find(l=>siteDetail(l)===location.origin+location.pathname)
+let lang=[params.get('lang'),siteLanguage,pref('language'),...navigator.languages.flatMap(l=>[l,l.split('-')[0]==='pt'?'pt-BR':l.split('-')[0]]),'en'].find(allowed)
+const t=k=>words[lang]['ww.'+k],num=n=>new Intl.NumberFormat(lang).format(n)
+const label=(el,text)=>el.setAttribute('aria-label',text)
+for(const [l,name] of Object.entries(names))$('language').add(new Option(name,l))
+function localize(){
+  document.documentElement.lang=lang
+  document.documentElement.dir=['ar','he'].includes(lang)?'rtl':'ltr'
+  document.title=t('title')+' · EduGameHQ'
+  $('language').value=lang;label($('language'),t('language'))
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t))
+  if($('site')){
+    $('site').href=siteDetail(lang)
+    $('site').target=framed?'_blank':'_self'
+    $('site').rel='noopener noreferrer'
+    $('site').referrerPolicy='no-referrer'
+  }
+}
+$('language').onchange=e=>{
+  if(!allowed(e.target.value))return
+  lang=e.target.value;pref('language',lang)
+  const url=new URL(location.href)
+  url.searchParams.set('lang',lang)
+  if(siteLanguage)url.pathname=new URL(siteDetail(lang)).pathname
+  try{history.replaceState(history.state,'',url)}catch{}
+  localize();draw()
+}
+localize()
+
+// Bit fields are ordered left to right on the shelf.
+const items=['hat','umbrella','coat','lens'], scenes=['sunWalk','sunTray','sunLeaf','rainWalk','rainTray','rainLeaf']
+const bits=[1,2,4,8], size=n=>bits.filter(bit=>n&bit).length
+function inspect(stop,use){
+  const rain=stop>=3, task=stop%3, tools=size(use&10)
+  const shade=!!(use&3), dry=!!(use&6), tray=task===1 && tools===0 && (rain?dry:shade)
+  const errors=[]
+  if(task===1&&tools>0)errors.push('busy')
+  if(task===2&&!(use&8))errors.push('small')
+  if(rain?!dry:!shade)errors.push(rain?'wet':'bright')
+  return {rain,task,tray,shade,dry,errors,free:tray?0:2-tools}
+}
+const stops=scenes.map((_,i)=>i)
+const validRoute=(a,b,practice)=>stops.includes(a)&&stops.includes(b)&&a!==b&&
+  (practice||!((a%3&&b%3)&&a%3!==b%3&&(a<3)!==(b<3)))
+const trips=practice=>stops.flatMap(a=>stops.filter(b=>validRoute(a,b,practice)).map(b=>[a,b]))
+// Only the just-finished introductory game can narrow the next surprise.
+function surprisePool({source,practice,route:[a,b],done}){
+  if(source==='intro'&&!practice&&done&&a===0&&b===3)return [[1,2],[2,1],[4,5],[5,4]]
+  return trips(practice).filter(([first,second])=>first!==a||second!==b)
+}
+function surprise(s,random=Math.random){
+  const choices=surprisePool(s)
+  return {type:'new',source:'random',practice:s.practice,route:choices[Math.floor(random()*choices.length)]}
+}
+function fresh(route=[0,3],practice=false,source='intro'){
+  return {id:crypto.getRandomValues(new Uint32Array(4)).join('-'),rev:0,route,practice,source,bag:0,use:0,stop:0,
+    home:true,first:null,firstUse:null,corrections:0,switches:0,misses:0,done:false,notice:'try'}
+}
+// Only approved disjoint pairs. Values are possible second stops, never equipment.
+const alternatives={"01":[5],"02":[4],"04":[2,5],"05":[1,4],"12":[3,4],"13":[2],"14":[2],"21":[3,5],"23":[1],"25":[1],"31":[2,5],"32":[1,4],"34":[2],"35":[1],"40":[5],"41":[5],"45":[0,1],"50":[4],"52":[4],"54":[0,2]}
+const nextStops=s=>s.done&&!s.practice?(alternatives[s.route.join('')]||[]):[]
+const same=(a,b)=>a.id===b.id&&a.rev===b.rev
+function valid(s){
+  const mask=n=>Number.isInteger(n)&&n>=0&&n<=15&&(s.practice||size(n)<=2)
+  return s&&typeof s.id==='string'&&/^\d+(-\d+){3}$/.test(s.id)&&
+    [s.rev,s.corrections,s.switches,s.misses].every(n=>Number.isSafeInteger(n)&&n>=0&&n<Number.MAX_SAFE_INTEGER)&&
+    [s.practice,s.home,s.done].every(x=>typeof x==='boolean')&&Array.isArray(s.route)&&s.route.length===2&&
+    ['intro','random','custom','replay','contrast'].includes(s.source)&&validRoute(...s.route,s.practice)&&mask(s.bag)&&mask(s.use)&&!(s.use&~s.bag)&&[0,1].includes(s.stop)&&
+    (s.first===null?s.firstUse===null&&s.home&&!s.corrections&&!s.switches&&!s.misses:mask(s.first)&&mask(s.firstUse)&&!(s.firstUse&~s.first)&&(s.corrections>0||s.first===s.bag))&&
+    (!s.home||s.stop===0)&&(!s.done||s.stop===1&&!inspect(s.route[1],s.use).errors.length)&&
+    ['try','next','change','done','full','fail','adjust'].includes(s.notice)&&s.done===(s.notice==='done')
+}
+function reduce(old,{type,bit,route,practice,second,source='custom'}){
+  if(type==='contrast'){
+    if(!nextStops(old).includes(second))return old
+    return {...fresh([old.route[0],second],false,'contrast'),bag:old.bag,use:old.use,notice:'adjust'}
+  }
+  if(type==='new'&&Array.isArray(route)&&validRoute(...route,practice))return fresh(route,practice,source)
+  if(old.done)return old
+  const s={...old,rev:old.rev+1}
+  if(type==='home'&&!s.home){
+    s.home=true;s.stop=0;s.notice='try'
+  }else if(type==='remove'&&s.home&&bits.includes(bit)&&(s.bag&bit)){
+    s.bag&=~bit;s.use&=~bit;s.notice='try'
+    if(s.first!==null)s.corrections++
+  }else if(type==='gear'&&bits.includes(bit)){
+    if(!(s.bag&bit)){
+      if(!s.home)return old
+      if(!s.practice&&size(s.bag)===2){s.notice='full';return s}
+      s.bag|=bit
+      if(s.first!==null)s.corrections++
+    }else if(s.first!==null)s.switches++
+    s.use^=bit;s.notice=s.home?'try':'change'
+  }else if(type==='go'){
+    s.first??=s.bag;s.firstUse??=s.use;s.home=false
+    if(inspect(s.route[s.stop],s.use).errors.length){s.misses++;s.notice='fail'}
+    else if(!s.stop){s.stop=1;s.notice='next'}
+    else{s.done=true;s.notice='done'}
+  }else return old
+  return s
+}
+if(typeof module!=='undefined')module.exports={nextStops,reduce,inspect,trips,fresh,valid,surprisePool,surprise}
+
+// Check only this stop. Never select or disclose a working subset.
+function canAdjust(stop,bag){
+  for(let use=bag;use;use=(use-1)&bag){
+    if(!inspect(stop,use).errors.length)return true
+  }
+  return false
+}
+
+// All artwork uses the same physical coordinates in both writing directions.
+const svg=(body,box='0 0 100 100')=>`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const group=(x,y,scale,body,rotate=0,attr='')=>`<g transform="translate(${x} ${y}) rotate(${rotate}) scale(${scale})" ${attr}>${body}</g>`
+const path=(d,fill='none',stroke='none',width=0,attr='')=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" ${attr}/>`
+const oval=(x,y,r,h,c,stroke='none',w=0)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${c}" stroke="${stroke}" stroke-width="${w}"/>`
+const ink='#51342f', navy='#193f4b', fur='#b96a40', cream='#ffedbc', red='#ee533e',gold='#ffbe32', mint='#58dcc1'
+const both=fn=>[-1,1].map(fn).join('')
+const star=path('M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12','#fffade')
+const sun=repeat(12,i=>group(0,0,1,path('M0 -31v-7','none','#ffac2c',6),i*30))+oval(0,0,24,24,'#ffce35','#e8892c',3)+path('M-14 -7q3 -7 11 -9','none','#fff8af',5)
+const cloud=path('M-31 6C-55 1 -39 -27 -24 -22C-18 -50 21 -47 23 -21C44 -25 53 4 31 6Z','#e4f4ff','#3f6383',4)
+const rainIcon=cloud+repeat(3,i=>path('M'+(-17+i*19)+' 16l-8 16','none','#2579b3',7))
+const print=oval(0,5,12,14,'currentColor')+repeat(3,i=>oval(i*11-11,-11-Math.sin(i*1.57)*5,4.5,6,'currentColor'))
+const paws=group(-17,-15,1.2,print,-25)+group(16,16,1.2,print,12)
+const leaf=path('M-27 23Q-47 -25 31 -35Q48 35 -27 23','#99dc54','#235535',4)+path('M-39 38L18 -18M-14 13L-15 -6M0 -2L15 1','none','#286043',4)
+const hat=path('M-37 10Q-33 -32 -21 -32Q1 -37 24 -31Q34 -25 37 10Z',gold,ink,4)+path('M-34 -4Q0 -10 34 -4L36 9H-36Z',red,ink,3)+path('M-45 8Q0 -3 45 8Q53 30 0 26Q-53 30 -45 8', '#ffda62',ink,4)+path('M-34 13Q-5 7 13 10','none','#fff8b7',4)
+const canopy=path('M-48 1C-41 -52 42 -52 48 1Q36 -6 24 2Q11 -5 0 2Q-11 -5 -24 2Q-36 -6 -48 1',red,ink,2.4)+path('M-24 1Q-22 -28 0 -38Q22 -28 24 1Q12 -5 0 1Q-12 -5 -24 1','#ff9870',ink,1.6)+path('M-37 -13Q-33 -20 -26 -24','none','#ffd6ac',3)+path('M0 -40v-3','none',ink,4)
+const umbrella=path('M0 -12V28q0 17 13 13q7 -2 7 -10','none',ink,7)+canopy
+const lens=path('M0 0V42','none',navy,16)+path('M0 14V39','none','#ffa73e',9)+oval(0,-15,26,26,'#b0f0ffda',navy,6)+path('M-16 -16q2 -11 14 -15','none','white',6)
+const coat=path('M-25 -10C-49 -60 48 -60 25 -10L44 27Q0 47 -44 27Z',mint,navy,5)+oval(0,-18,20,16,'#128d86',navy,4)+path('M0 0V33M-13 1L0 13L13 1','none',navy,4)+oval(10,20,3,3,cream)
+const tray=repeat(3,i=>group((i-1)*25,i===1?-5:0,.95,path('M-12 0L-9 15H9L12 0','#f9885a',ink,2)+oval(0,-3,12,10,cream,ink,2)+oval(0,-13,5,5,red,ink,2)))+path('M-46 12H46L40 22H-40Z','#ffcc55',ink,4)
+const icons={hat,umbrella,coat,lens,paws,leaf,tray,sun,rainIcon,bag:path('M-12 -27Q-12 -50 12 -27M-29 26V-9Q-29 -32 0 -32Q29 -32 29 -9V26Q29 36 19 36H-19Q-29 36 -29 26Z','none','currentColor',7)+path('M-17 21V5H17V21M-12 -14H12','none','currentColor',6),
+  shuffle:path('M-36 -21C-4 -21 -4 21 30 21M18 8L33 21L18 34M-36 21Q-21 21 -11 10M11 -14L31 -21M18 -34L33 -21L19 -6','none','currentColor',8)}
+const icon=(name,s=1)=>svg(group(50,50,s,icons[name],name==='lens'?32:0))
+function sceneIcons(id){
+  return svg(group(46,47,.96,id<3?sun:rainIcon)+group(140,49,.97,[paws,tray,leaf][id%3]),'0 0 190 96')
+}
+function backdrop(rain){
+  const sky=rain?['#7398c9','#d5eef1']:['#66ceef','#ffefb4']
+  const gradient=(id,a,b)=>`<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`
+  const pine=path('M0 0V-60','none','#44695d',7)+path('M-23 -12L-12 -31H-20L-8 -50H-13L0 -82L14 -50H9L20 -31H13L23 -12Z',rain?'#458783':'#5dad78')+path('M0 -71V-12H23L13 -31H20L9 -51H13Z','#285e6340')
+  const tree=path('M-25 0Q-5 -40 -16 -180L16 -175Q6 -41 27 0','#82513b')+path('M0 -98l46 -62M-4 -70l-37 -53','none','#82513b',13)+repeat(13,i=>oval(Math.cos(i*2.4)*63,-180+Math.sin(i*2.4)*56,51,52,(rain?['#347071','#438780','#629b79']:['#498745','#75ad44','#9eca4e'])[i%3]))
+  const flower=path('M0 1V19l9 -9','none','#45774d',3)+repeat(5,i=>group(0,0,1,oval(0,-6,4,6,'#fff8de'),72*i))+oval(0,0,4,4,gold)
+  return '<defs>'+gradient('sky',...sky)+gradient('grass',rain?'#7ebba4':'#cce76b',rain?'#347877':'#6aa838')+
+    gradient('bear','#e7a25d','#b86a3d')+gradient('hood','#74f0ce','#15b29d')+gradient('road',rain?'#acbec3':'#ffedb7',rain?'#869aba':'#f4bc75')+'</defs>'+
+    path('M0 0H600V360H0Z','url(#sky)')+
+    (rain?group(111,70,1.3,rainIcon)+group(487,48,1.85,cloud):oval(103,65,92,92,'#fff6b545')+oval(103,65,68,68,'#fff6b560')+group(103,65,1.26,sun)+group(462,75,1.36,cloud))+
+    path('M0 202Q75 93 158 141T331 153T600 117V280H0Z',rain?'#6397a1':'#83c7a0')+
+    repeat(12,i=>group(i*57,219+Math.sin(i)*14,.65+i%4*.18,pine))+
+    group(484,217,1,path('M-46 0V-49L-4 -85L46 -50V0Z','#ffdf9d','#704843',4)+path('M-57 -47L-4 -93L55 -49L47 -39L-4 -76L-49 -39Z',red,ink,4)+path('M-13 0V-30Q0 -45 13 -30V0',ink)+oval(0,-52,9,9,'#fff6a6',ink,3))+
+    path('M0 181Q100 233 311 210T600 186V360H0Z','url(#grass)')+
+    path('M491 213C456 242 286 208 290 265Q296 277 342 279T600 360H23C100 265 277 288 243 255C235 221 444 234 482 213','url(#road)')+
+    group(-60,250,.96,tree)+group(648,252,1,tree)+
+    repeat(26,i=>group(i*197%610,241+i*59%111,.45+(i%6)*.11,flower,i%2?17:-18))+
+    repeat(13,i=>oval(i*113%390+95,292+i*47%71,6+i%4*4,3,rain?'#cbe8ef':'#ffebaa'))
+}
+function weather(rain,dry){
+  if(!rain)return path('M93 0L236 276H359L147 0M173 0L391 264H414L199 0','#fffdca38')
+  return '<g class="rain">'+repeat(91,i=>{
+    const x=i*101%611,y=i*47%390-35
+    if(x>154&&x<457&&y>(dry?8:85))return ''
+    return path('M'+x+' '+y+'l-7 17','none','#f4fcffbb',3)
+  })+'</g>'
+}
+function paint(s,view){
+  const {rain,dry,shade,tray:held,task}=view,cap=s.use&1,parasol=s.use&2,hood=s.use&4,glass=s.use&8
+  const table=task===1?group(110,265,1,path('M-39 2L-47 54H-32L-18 2M39 2L47 54H32L18 2','#ae623d',ink,4)+path('M-65 -6H65V8H-65Z','#f3ab61',ink,5)+(!held?group(0,-33,1.24,tray):'')):''
+  const sprig=task===2?path('M82 298Q117 196 188 170','none','#26553b',7)+group(118,234,.71,leaf,-77)+group(179,177,1,leaf,15):''
+  const body=both(d=>group(300+d*32,304,1,oval(0,0,21,29,fur,ink,5)+oval(d*5,17,29,15,'#83432f',ink,5),task===0?d*9:0))+
+    oval(300,251,62,61,'#276e91',ink,5)+path('M244 244Q300 272 356 244L347 213H253Z',cream,ink,4)+
+    path('M262 212L273 255H327L338 212M272 274H328Q326 301 300 300Q274 301 272 274Z','#4095b4',navy,5)+
+    both(d=>oval(300+d*29,256,5,5,gold,navy,3))+
+    (hood?path('M240 191Q300 174 360 191L378 287Q297 325 222 287Z','url(#hood)',navy,6)+path('M300 229V300','none',navy,4)+oval(314,270,5,5,cream,navy,2):'')+
+    path('M249 201H351L343 226L300 250L257 225Z',red,ink,5)+path('M283 228L300 237L320 226','none',cream,4)
+  const head=both(d=>group(300+59*d,117,1,oval(0,0,31,32,hood?mint:fur,hood?navy:ink,5)+oval(0,0,17,18,hood?'#269d90':'#753b31')))+
+    (hood?oval(300,160,92,81,'url(#hood)',navy,6):'')+
+    oval(300,164,79,65,'url(#bear)',ink,5)+
+    (shade&&!rain?path('M223 161Q230 100 300 101Q370 100 377 161Q329 192 223 161','#55304955'):
+      !rain?path('M234 140Q249 105 291 106L321 173Q281 183 245 171Z','#ffdf8059'):'')+
+    both(d=>group(300+36*d,166,1,
+      (s.done?path('M-9 0Q0 -14 9 0','none',ink,6):oval(0,0,7.8,10,ink)+oval(-2,-4,2.8,3,'white'))+
+      oval(d*16,20,13,7,'#f28765')+path('M-7 -21q6 -5 14 -1','none',ink,4)))+
+    oval(300,193,32,24,cream)+path('M289 183Q300 178 311 183Q313 190 300 195Q287 191 289 183',ink,ink,3)+
+    path('M300 195v3q-7 10 -14 1M300 198q7 10 14 1','none',ink,3.5)+
+    (cap?group(300,100,'1.85 1.25',hat):'')+
+    (rain&&!dry?both(d=>group(300+d*57,151,1,path('M0 -11Q-13 7 0 7Q13 7 0 -11','#acf5ff','#356887',2))):'')
+  const arm=(x,y,side)=>path(`M${300+side*47} 245Q${300+side*77} 270 ${x} ${y}`,'none',ink,39)+path(`M${300+side*47} 245Q${300+side*77} 270 ${x} ${y}`,'none',hood?mint:fur,29)
+  const grip=(x,y,open)=>group(x,y,1,oval(0,0,22,21,'#dd9153',ink,4)+(open?
+    oval(0,5,10,8,'#7a4336')+repeat(3,i=>oval(i*10-10,-7,3.8,4.6,'#7a4336')):
+    path('M-9 -10Q-16 -1 -9 8M0 -11Q-6 -1 0 8M10 -10Q5 -1 10 7','none','#87472f',3)))
+  const left=held?[231,261]:glass?[207,249]:[214,268]
+  const right=held?[369,261]:parasol?[402,225]:[386,268]
+  const brolly=parasol?path('M302 36Q419 51 402 245Q402 269 424 257L429 245','none',ink,12)+path('M302 36Q419 51 402 245Q402 269 424 257L429 245','none','#f6bf61',5)+
+    group(305,80,'3.13 1.62',canopy,-2):''
+  const props=(held?group(300,238,1.52,tray,0,'class="lift"'):'')+
+    (glass?group(190,199,1.24,lens,-18)+path('M197 220L212 264','none',navy,14)+path('M197 220L212 264','none','#ffa73e',7)+(task===2?group(184,181,.61,leaf):''):'')+brolly
+  const glow=s.done?repeat(16,i=>group(69+i*127%471,56+i*63%212,1+i%2*.33,star,22*i,'class="spark"')):''
+  return svg(backdrop(rain)+weather(rain,dry)+table+sprig+
+    oval(300,328,parasol&&!rain?148:100,21,'#44344146')+
+    '<g class="bear">'+body+arm(...left,-1)+arm(...right,1)+head+props+
+    grip(...left,!held&&!glass)+grip(...right,!held&&!parasol)+'</g>'+glow,'0 0 600 360')
+}
+
+// One readwrite transaction encompasses the comparison and write.
+// Notifications carry no state. A missed notification does not grant a stale input permission.
+let database,channel,state=fresh(),busy=false,warning='',readEpoch=0
+function openSave(){
+  return new Promise((resolve,reject)=>{
+    const r=indexedDB.open('ehq.weather-wardrobe.r1-7.v1',1)
+    const timer=setTimeout(reject,1800)
+    r.onupgradeneeded=()=>r.result.createObjectStore('games')
+    r.onerror=r.onblocked=()=>reject()
+    r.onsuccess=()=>{clearTimeout(timer);resolve(r.result)}
+  })
+}
+// The first empty R1.6 transaction may copy a compatible old snapshot.
+async function priorSnapshot(){
+  const exists=await new Promise((ok,fail)=>{
+    const check=database.transaction('games').objectStore('games').count('current')
+    check.onsuccess=()=>ok(check.result)
+    check.onerror=fail
+  })
+  if(exists)return
+  const name='ehq.weather-wardrobe.r1-6.v1'
+  if(!indexedDB.databases||!(await indexedDB.databases()).some(db=>db.name===name))return
+  return new Promise(resolve=>{
+    const request=indexedDB.open(name)
+    request.onupgradeneeded=()=>request.transaction.abort()
+    request.onerror=request.onblocked=()=>resolve()
+    request.onsuccess=()=>{
+      const db=request.result
+      try{
+        const read=db.transaction('games','readonly').objectStore('games').get('current')
+        read.onsuccess=()=>resolve(valid(read.result)?read.result:undefined)
+        read.onerror=()=>resolve()
+      }catch{resolve()}finally{db.close()}
+    }
+  })
+}
+let previous
+function commit(expected,action){
+  return new Promise((resolve,reject)=>{
+    const tx=database.transaction('games','readwrite'),table=tx.objectStore('games'),r=table.get('current')
+    let value,conflict=false,repair=false,wrote=false
+    tx.oncomplete=()=>resolve({value,conflict,repair,wrote})
+    tx.onabort=tx.onerror=()=>reject()
+    r.onsuccess=()=>{
+      const prior=r.result
+      if(!valid(prior)){
+        value=prior===undefined&&!expected&&previous?previous:fresh();repair=prior!==undefined||!!expected;wrote=true
+      }else if(expected&&!same(expected,prior)){
+        value=prior;conflict=true
+      }else{
+        value=action?reduce(prior,action):prior;wrote=prior!==value
+      }
+      if(wrote)table.put(value,'current')
+    }
+  })
+}
+function loseSave(){
+  database?.close();database=null;channel?.close();channel=null;warning='blocked'
+}
+// A background read never occupies an input slot. Starting a write invalidates
+// outstanding reads. Notifications during a write request only a fresh read.
+let reread=false,restoring=true
+async function update(action,expected=state){
+  if(restoring||busy){
+    if(!action)reread=true
+    return
+  }
+  if(action&&!same(expected,state)){draw(true);return}
+  const tile=action?.type==='contrast'?$('swap'+action.second)?.getBoundingClientRect():null
+  const before=state,epoch=++readEpoch
+  const focus=document.activeElement
+  if(action){busy=true;availability()}
+  let sync=false
+  try{
+    if(database){
+      const {value,conflict,repair,wrote}=await commit(expected,action)
+      if(wrote)channel?.postMessage(null)
+      if(epoch!==readEpoch)return
+      state=value;sync=conflict
+      if(repair)warning='repair'
+    }else if(action)state=reduce(state,action)
+  }catch{
+    if(epoch!==readEpoch)return
+    loseSave()
+    if(action)state=reduce(before,action)
+  }finally{if(action)busy=false}
+  if(!same(before,state)||action||warning){
+    draw(sync,action&&!sync)
+    if(action&&focus instanceof HTMLButtonElement&&
+       (document.activeElement===document.body||document.activeElement===focus)){
+      const dest=action.type==='gear'&&!focus.disabled?focus:$('read')
+      dest.focus({preventScroll:true})
+    }
+  }
+  if(action?.type==='contrast'&&!sync&&state.id!==before.id){
+    if(tile&&tile.bottom>0&&tile.top<innerHeight)placeReadingArea(tile)
+    else $('a').scrollIntoView({block:'start',behavior:'instant'})
+  }
+  if(reread){reread=false;update()}
+}
+// No background read may supersede the initial snapshot. Notifications
+// arriving during recovery are coalesced and drained before exposing controls.
+async function recover(){
+  if(!framed){
+    try{
+      database=await openSave()
+      database.onversionchange=()=>{loseSave();draw()}
+      try{channel=new BroadcastChannel('ehq.weather-wardrobe.r1-7.v1');channel.onmessage=()=>update()}catch{}
+      for(const name of ['pageshow','focus','visibilitychange'])window.addEventListener(name,()=>update())
+      previous=await priorSnapshot().catch(()=>undefined)
+      do{
+        reread=false
+        readEpoch++
+        const {value,repair,wrote}=await commit(null,null)
+        previous=undefined
+        if(!database)break
+        state=value
+        if(repair)warning='repair'
+        if(wrote)channel?.postMessage(null)
+      }while(reread)
+    }catch{loseSave()}
+  }
+  restoring=false
+  draw()
+}
+
+const picker=$('picker')
+let audio,dialogStamp
+function chime(hz){
+  if(!$('sound').checked)return
+  try{
+    audio??=new AudioContext()
+    const wave=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
+    wave.frequency.value=hz;gain.gain.setValueAtTime(.07,now);gain.gain.exponentialRampToValueAtTime(.001,now+.15)
+    wave.connect(gain).connect(audio.destination);wave.start();wave.stop(now+.16)
+  }catch{}
+}
+for(const name of ['sound','motion']){
+  const box=$(name)
+  box.checked=pref(name)==='yes'
+  box.onchange=()=>{pref(name,box.checked?'yes':'no');document.body.classList.toggle('still',$('motion').checked);if(name==='sound')chime(540)}
+}
+document.body.classList.toggle('still',$('motion').checked)
+$('gear').innerHTML=items.map(k=>'<button id="'+k+'"></button>').join('')
+function showAlternatives(s){
+  const choices=nextStops(s)
+  $('compare').hidden=!choices.length
+  $('options').replaceChildren(...choices.map(second=>{
+    const button=document.createElement('button')
+    button.id='swap'+second
+    button.dataset.second=second
+    button.setAttribute('aria-describedby','carry')
+    const description=[t('swap')]
+    for(const [i,id] of [s.route[0],second].entries()){
+      const stop=document.createElement('span')
+      stop.dir='auto'
+      stop.innerHTML='<b>'+num(i+1)+'</b>'+sceneIcons(id)+'<span></span>'
+      stop.lastChild.textContent=t(scenes[id])
+      description.push(t(i?'second':'first'),t(scenes[id]))
+      button.append(stop)
+    }
+    label(button,description.join(' · '))
+    return button
+  }))
+}
+// Measure the departing tile in viewport coordinates. Keep the same status
+// region, including its live semantics, between the rows that flank it.
+function placeReadingArea(tile){
+  const shelf=$('shelf'),read=$('read')
+  $('game').classList.add('repack')
+  const rows=[...shelf.children]
+  shelf.append(read)
+  const routeY=Math.max(0,scrollY+$('a').getBoundingClientRect().top-6)
+  const top=Math.max(0,tile.top-10),bottom=Math.min(innerHeight,tile.bottom+10)
+  const crossing=rows.find(row=>row.getBoundingClientRect().bottom+scrollY-routeY>top)
+  if(crossing)shelf.insertBefore(read,crossing)
+  const start=read.getBoundingClientRect().top+scrollY-routeY
+  read.style.minHeight=Math.max(0,Math.ceil(bottom-start))+'px'
+  read.focus({preventScroll:true})
+  window.scrollTo({top:routeY,behavior:'instant'})
+}
+function restoreReadingArea(){
+  if(!$('game').classList.contains('repack'))return
+  $('game').classList.remove('repack')
+  $('read').style.minHeight=''
+  $('stage').after($('read'))
+}
+function draw(sync=false,feedback=false){
+  if(restoring)return
+  if(state.source!=='contrast'||!state.home||state.first!==null)restoreReadingArea()
+  const s=state,id=s.route[s.stop],v=inspect(id,s.use),number=t(['zero','one','two'][v.free])
+  $('brand').href=!framed&&localPreview?'detail.html?lang='+lang:siteDetail(lang)
+  $('brand').target=framed?'_blank':'_self';label($('brand'),'EduGameHQ · '+t('detail'))
+  $('alert').textContent=[framed?t('temp'):'',warning?t(warning):'',sync?t('sync'):''].filter(Boolean).join(' ')
+  s.route.forEach((scene,i)=>{
+    const card=$(i?'b':'a'),passed=s.done||i<s.stop
+    label(card,t(i?'second':'first')+' · '+t(scenes[scene]))
+    card.setAttribute('aria-current',!passed&&i===s.stop?'step':'false')
+    card.innerHTML='<b>'+num(i+1)+'</b>'+sceneIcons(scene)+(passed?'<strong>✓</strong>':'')+'<small dir="auto"></small>'
+    card.lastChild.textContent=t(scenes[scene])
+  })
+  const stage=$('stage')
+  stage.classList.toggle('pop',!!feedback)
+  stage.innerHTML=paint(s,v)
+  // The drawing, the button description and the live region use the same inspection.
+  // Zero free paws can mean the tray is already in both paws.
+  const hands=v.tray?t('held'):number
+  const conditions=[]
+  if(v.task===1&&!v.tray)conditions.push('table')
+  if(v.rain?v.dry:v.shade)conditions.push(v.rain?'dry':'shade')
+  for(const cause of v.errors)if(cause!=='small')conditions.push(cause)
+  const picture=[t(scenes[id]),...items.filter((_,i)=>bits[i]&s.use).map(t),hands,...conditions.map(t)]
+  label(stage,picture.join(' · '))
+  $('hands').textContent=t(scenes[id])+' · '+hands
+  const failed=s.notice==='fail'
+  $('context').textContent=conditions.filter(k=>!failed||!v.errors.includes(k)).map(t).join(' ')
+  $('reserve').textContent=t('next')
+  $('note').textContent=failed?v.errors.map(t).join(' '):t(s.notice)
+  $('note').classList.toggle('problem',['fail','full'].includes(s.notice))
+  const packed=bits.filter(bit=>s.bag&bit)
+  $('count').innerHTML=icon('bag')+'<div><span></span><br><bdi dir="ltr">'+num(packed.length)+' / '+(s.practice?'∞':num(2))+'</bdi></div>'
+  $('count').querySelector('span').textContent=t(s.practice?'practice':'bag')
+  $('slots').replaceChildren()
+  for(let i=0;i<(s.practice?4:2);i++){
+    const bit=packed[i],k=items[bits.indexOf(bit)]
+    const slot=document.createElement(bit&&s.home?'button':'span')
+    if(bit){
+      slot.innerHTML=icon(k,.84)+(s.home?'<i>×</i>':'')
+      if(!s.home)slot.setAttribute('role','img')
+      label(slot,s.home?t('remove').replace('{item}',t(k)):t(k));slot.dataset.bit=bit
+    }
+    $('slots').append(slot)
+  }
+  items.forEach((k,i)=>{
+    const el=$(k),on=s.use&bits[i],has=s.bag&bits[i],status=t(on?'using':has?'stored':'outside')
+    el.innerHTML=icon(k)+'<small dir="auto"></small>'+(has?'<i>'+(on?'✓':icon('bag'))+'</i>':'')
+    el.querySelector('small').textContent=t(k)
+    el.setAttribute('aria-pressed',!!on);
+    label(el,t(k)+' · '+status);el.title=t(k)+' · '+status
+  })
+  $('go').innerHTML=icon('paws')+'<span></span>';$('go').lastChild.textContent=t(s.done?'again':'walk')
+  $('home').hidden=s.done||s.home
+  const hanger='<svg aria-hidden="true" focusable="false" viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M11 4 3 12l8 8M4 12h10q10 0 10 11" stroke="#097565"/><path d="M40 7a4 4 0 1 1 6 3q-2 1-2 4"/><path d="M44 14 28 22q-3 3 2 3h28q5 0 2-3Z" fill="#ffcb5d"/></svg>'
+  // Indicate a place to act only after an unsuccessful attempt.
+  const hint=failed?(canAdjust(id,s.bag)?'switch':'home'):''
+  $('shelf').dataset.hint=hint
+  if(hint){
+    const back=hint==='home'
+    const cue=document.createElement('span')
+    cue.className='cue'
+    cue.innerHTML=back?hanger:svg(group(44,50,.93,icons.bag)+path('M76 32h32l-10 -10m10 10 -10 10M108 67H76l10 -10M76 67l10 10','none','#097565',7),'0 0 124 100')
+    stage.append(cue)
+    const action=t(back?'return':'change')
+    label(stage,picture.concat(action).join(' · '))
+    $('note').append(' ',action)
+  }
+  $('backSpace').hidden=!s.done
+  for(const id of ['home','backSpace']){
+    const control=$(id),description=t(s.stop?'backPlan':'closet')
+    control.innerHTML=hanger+'<span class="longReturn"></span><span class="shortReturn"></span>'
+    control.querySelector('.longReturn').textContent=description
+    control.querySelector('.shortReturn').textContent=t('closet')
+    if(id==='home'){label(control,description);control.title=description}
+  }
+  showAlternatives(s)
+  if(nextStops(s).length){
+    const more=document.createElement('span')
+    more.className='more';more.textContent=t('swap')+' ↓'
+    $('note').append(' ',more)
+  }
+  $('surprise').innerHTML=icon('shuffle')+'<span></span>';$('surprise').lastChild.textContent=t('random')
+  $('game').hidden=false;$('opening').hidden=true
+  availability()
+  if(feedback)chime(s.done?880:s.notice==='fail'?244:520)
+}
+function options(el,list,selected){
+  el.replaceChildren(...list.map(n=>new Option(t(scenes[n]),n,false,n===selected)))
+  el.dir=document.documentElement.dir
+}
+function populate(to=+$('to').value){
+  options($('to'),stops.filter(b=>validRoute(+$('from').value,b,$('practice').checked)),to)
+}
+$('practice').onchange=$('from').onchange=()=>populate()
+function availability(){
+  $('shelf').setAttribute('aria-busy',String(busy))
+  for(const button of document.querySelectorAll('#shelf button,#options button')){
+    const index=items.indexOf(button.id)
+    const unavailable=index!==-1&&(state.done||(!state.home&&!(state.bag&bits[index])))
+    button.disabled=restoring||busy||unavailable
+  }
+}
+function act(button,stamp){
+  if(restoring||!button||button.disabled||button.hidden||busy||!button.isConnected||
+     picker.open!==picker.contains(button)||!same(stamp,state))return
+  const id=button.id,idx=items.indexOf(id)
+  if(id==='choose'){
+    dialogStamp=stamp
+    $('practice').checked=state.practice;options($('from'),stops,state.route[0]);populate(state.route[1])
+    picker.showModal();return
+  }
+  if(id==='cancel'){picker.close();return}
+  let action
+  if(id==='start'){
+    stamp=dialogStamp
+    action={type:'new',route:[+$('from').value,+$('to').value],practice:$('practice').checked}
+    picker.close()
+  }else if(button.dataset.second){
+    action={type:'contrast',second:Number(button.dataset.second)}
+  }else if(id==='surprise'){
+    action=surprise(stamp)
+  }else if(id==='go'&&state.done)action={type:'new',source:'replay',route:state.route,practice:state.practice}
+  else if(id==='go'||id==='home')action={type:id}
+  else if(idx!==-1)action={type:'gear',bit:bits[idx]}
+  else if(button.dataset.bit)action={type:'remove',bit:+button.dataset.bit}
+  if(!action)return
+  if(!same(stamp,state)){draw(true);return}
+  return update(action,stamp)
+}
+document.addEventListener('keyup',e=>{
+  if(e.key!==' ')return
+  const press=space;space=null
+  if(press&&target(e)===press.button){e.preventDefault();act(press.button,press.stamp)}
+})
+document.addEventListener('keydown',e=>{
+  const button=target(e)
+  if(button&&['Enter',' '].includes(e.key)){
+    e.preventDefault()
+    if(e.repeat||button.disabled||busy)return
+    transitionPoint=null
+    if(e.key===' ')space={button,stamp:state}
+    else act(button,state)
+    return
+  }
+  if(picker.open||!e.key.startsWith('Arrow')||e.target.matches('input,select'))return
+  e.preventDefault()
+  const buttons=[...document.querySelectorAll('.shelf button:enabled,#options button:enabled')].filter(el=>!el.hidden)
+  const i=buttons.indexOf(document.activeElement),dir=['ArrowRight','ArrowDown'].includes(e.key)?1:-1
+  buttons[i<0?0:(i+dir+buttons.length)%buttons.length]?.focus()
+})
+
+// Physical controls commit on release. A cross-origin frame may get a
+// compatibility click on a different element, or no click at all.
+const presses=new Map(),consumed=new Map()
+let space=null,transitionPoint=null
+const target=e=>e.target.closest?.('button')
+function owner(node){
+  const el=node?.closest?.('button,#brand,input[type="checkbox"],label')
+  return el?.tagName==='LABEL'?(el.control?.type==='checkbox'?el.control:null):el
+}
+const phase=()=>[lang,picker.open,state.home,state.stop,state.done].join('/')
+const ready=el=>el?.isConnected&&!busy&&!el.disabled&&!el.hidden&&
+  picker.open===picker.contains(el)&&el.getClientRects().length&&!document.hidden
+function cancelContacts(){for(const c of pending)c.canceled=true;for(const c of presses.values())c.canceled=true}
+function resetInput(){cancelContacts();presses.clear();space=null;transitionPoint=null}
+for(const name of ['blur','pagehide'])window.addEventListener(name,resetInput)
+document.addEventListener('visibilitychange',resetInput)
+document.addEventListener('focusout',e=>{if(space?.button===e.target)space=null})
+const moved=(c,e)=>Math.hypot(e.clientX-c.x,e.clientY-c.y)>10
+function remember(e){
+  consumed.set(e.pointerId,{kind:e.pointerType,t:e.timeStamp})
+  if(consumed.size>32)consumed.delete(consumed.keys().next().value)
+}
+// A compositor can route both ends to the previous cross-origin frame.
+// Its local hit tests agree even then. Sample the ancestor clip afresh
+// across rendering updates before allowing a mutation or navigation.
+const pending=new Set()
+function clipSample(){
+  return new Promise(resolve=>{
+    const observer=new IntersectionObserver(([entry])=>{
+      observer.disconnect()
+      resolve(entry.intersectionRect)
+    })
+    observer.observe(document.documentElement)
+  })
+}
+async function visibleRelease(c,e){
+  const includes=(r,x,y)=>x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom
+  const first=await clipSample()
+  if(!includes(first,c.x,c.y)||!includes(first,e.clientX,e.clientY))return false
+  await new Promise(requestAnimationFrame)
+  const last=await clipSample()
+  return ['left','top','right','bottom'].every(k=>first[k]===last[k])&&
+    performance.now()-c.released<500&&c.width===innerWidth&&c.height===innerHeight&&
+    owner(document.elementFromPoint(c.x,c.y))===c.el
+}
+let releaseQueue=Promise.resolve()
+function verify(c,e){
+  c.released=performance.now()
+  pending.add(c)
+  const check=visibleRelease(c,e)
+  releaseQueue=releaseQueue.then(async()=>{
+    try{
+      if(await check)release(c,e)
+    }finally{pending.delete(c)}
+  }).catch(error=>console.error(error))
+}
+window.addEventListener('resize',cancelContacts)
+window.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return
+  consumed.delete(e.pointerId)
+  if(presses.size)cancelContacts()
+  const el=owner(e.target),c={el,x:e.clientX,y:e.clientY,kind:e.pointerType,stamp:state,
+    left:scrollX,top:scrollY,width:innerWidth,height:innerHeight,phase:phase(),canceled:!!presses.size||!e.isPrimary||!ready(el)||(framed&&owner(document.elementFromPoint(e.clientX,e.clientY))!==el)}
+  presses.set(e.pointerId,c)
+  if(!c.canceled&&e.isTrusted){
+    try{el.setPointerCapture(e.pointerId)}catch{c.canceled=true}
+  }
+},true)
+window.addEventListener('pointermove',e=>{
+  const c=presses.get(e.pointerId)
+  if(c&&moved(c,e))c.canceled=true
+},true)
+window.addEventListener('pointercancel',e=>{
+  if(presses.get(e.pointerId)?.el)remember(e)
+  presses.delete(e.pointerId)
+},true)
+// A queued document scroll notification can arrive after a stationary
+// press. Compare against the offset recorded at contact, even on release.
+const displaced=c=>c.left!==scrollX||c.top!==scrollY
+window.addEventListener('scroll',e=>{
+  if(!framed||e.target!==document)return cancelContacts()
+  for(const c of [...pending,...presses.values()])if(displaced(c))c.canceled=true
+},true)
+window.addEventListener('pointerup',e=>{
+  const c=presses.get(e.pointerId)
+  presses.delete(e.pointerId)
+  if(!c?.el)return
+  remember(e)
+  if(c.canceled||owner(e.target)!==c.el||owner(document.elementFromPoint(e.clientX,e.clientY))!==c.el)return
+  if(framed&&window.IntersectionObserver)verify(c,e)
+  else release(c,e)
+},true)
+function release(c,e){
+  const el=c.el
+  if(c.canceled||displaced(c)||!e.isPrimary||e.button!==0||e.pointerType!==c.kind||moved(c,e)||
+     !same(c.stamp,state)||c.phase!==phase()||!ready(el)||owner(e.target)!==el||
+     owner(document.elementFromPoint(e.clientX,e.clientY))!==el)return
+  // Only guard rapid repetitions at the previous transition point. Packed
+  // item toggles and a different location need no waiting period.
+  const last=transitionPoint
+  if(last?.stamp&&same(last.stamp,state)&&last.phase===phase()&&last.kind===c.kind&&e.timeStamp-last.t<350&&
+     Math.hypot(c.x-last.x,c.y-last.y)<=12)return
+  transitionPoint=el.tagName==='BUTTON'&&!items.includes(el.id)?
+    {x:c.x,y:c.y,kind:c.kind,t:e.timeStamp}:null
+  if(el===$('brand')){
+    if(!e.isTrusted||!navigator.userActivation.isActive)return
+    if(framed)window.open(siteDetail(lang),'_blank','noopener,noreferrer')
+    else location.assign(el.href)
+  }else if(el.type==='checkbox')el.click()
+  else{
+    const point=transitionPoint
+    const finished=act(el,c.stamp)
+    // Preserve ordered fast taps across synchronous in-memory gear edits.
+    if(framed&&items.includes(el.id)&&state.id===c.stamp.id&&state.rev===c.stamp.rev+1&&phase()===c.phase){
+      for(const next of [...pending,...presses.values()]){
+        if(next!==c&&next.stamp===c.stamp&&next.phase===c.phase)next.stamp=state
+      }
+    }
+    if(point)Promise.resolve(finished).then(()=>{
+      point.stamp=state
+      point.phase=phase()
+    })
+  }
+}
+// Leave panning native. Cancel only the compatibility events of contacts
+// which started on our controls, including retargeting outside this frame.
+function endOwnedTouch(e){
+  if(e.cancelable)e.preventDefault()
+}
+window.addEventListener('touchstart',e=>{
+  // The release can redraw the gear or remove a text span before touchend.
+  // Its original node still receives the event, even after detachment.
+  // A reused touch identifier alone never claims the next touch.
+  for(const touch of e.changedTouches){
+    if(owner(touch.target))touch.target.addEventListener('touchend',endOwnedTouch,{passive:false})
+  }
+  if(e.touches.length>1)cancelContacts()
+},{capture:true,passive:true})
+window.addEventListener('touchend',e=>{
+  if(!e.touches.length)for(const [id,c] of presses)if(c.kind==='touch')presses.delete(id)
+},{capture:true,passive:true})
+window.addEventListener('touchcancel',cancelContacts,true)
+window.addEventListener('click',e=>{
+  const press=consumed.get(e.pointerId)
+  if(press&&press.kind===e.pointerType&&e.detail>0&&Math.abs(e.timeStamp-press.t)<750){
+    consumed.delete(e.pointerId)
+    e.preventDefault();e.stopImmediatePropagation();return
+  }
+  if(owner(e.target)===$('brand')&&(!e.isTrusted||e.pointerType||e.detail>0))e.preventDefault()
+  if(!e.pointerType&&!e.detail){
+    transitionPoint=null
+    act(target(e),state)
+  }
+},true)
+recover()
+
+</script></body></html>
