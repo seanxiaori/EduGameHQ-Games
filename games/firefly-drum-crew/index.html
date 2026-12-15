@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Firefly Drum Crew</title><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--night:#0a213c;--gold:#ffdb71;--ice:#9ff1dc;--edge:#ffffff32;font:600 16px/1.32 ui-rounded,'Avenir Next',system-ui,sans-serif;background:var(--night);color:#fff8df}
+body{margin:0;text-align:center;min-height:100svh;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+button,select,a,textarea{font:inherit;color:inherit}
+button,select,.language,.brand{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:46px;padding:8px 15px;border-radius:18px;border:1px solid var(--edge);background:#153556;cursor:pointer;line-height:1.2;touch-action:manipulation}
+button:not(:disabled):hover,.language:hover{border-color:var(--ice);filter:brightness(1.09)}
+button:active:not(:disabled){translate:0 2px}
+button:disabled{cursor:default;opacity:.56}
+:focus-visible,.language:focus-within{outline:3px solid #fefabe;outline-offset:3px}
+svg{display:block;pointer-events:none}
+.icon{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+.language{position:relative;padding:0 10px;direction:ltr}
+select{position:absolute;inset:0;width:100%;opacity:0}
+option{background:var(--night)}
+header,nav,.actions,.toolbar,.settings{display:flex;align-items:center;justify-content:center;gap:8px}
+header{justify-content:space-between;width:min(100%,1000px);padding:12px 16px 0;margin:auto}
+.brand{color:var(--ice);text-decoration:none;border:0;background:none;padding:0;font-size:15px;font-weight:850;direction:ltr}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+h1{font-size:clamp(23px,4vw,40px);color:#ffeb9a;text-shadow:0 3px #512a49,0 5px 20px #ffd44942;font-weight:900;letter-spacing:-.025em;line-height:1.18;margin:7px auto 16px;text-wrap:balance}
+.primary,button[aria-pressed=true]{background:var(--gold);color:#392037;border-color:#fff3a8;font-weight:800}
+.primary{box-shadow:0 4px #c87732;min-width:min(172px,100%);font-size:18px}
+@media(max-width:520px){header{padding:6px 9px 0}button,.language{padding:7px 10px}.toolbar{gap:5px}.brand{font-size:13px}h1{margin:6px auto 11px}}
+body{position:relative;isolation:isolate;padding-bottom:15px;user-select:none;-webkit-user-select:none}
+.woods{position:absolute;inset:0;width:100%;height:100%;z-index:-1;mask-image:linear-gradient(#000 84%,transparent)}
+main{max-width:760px;margin:auto;padding:0 9px}
+.toolbar button{padding:0}
+#notice,#failure{font-size:14px;color:var(--gold);background:#12274a;margin:6px auto;padding:3px 14px;max-width:95%;width:fit-content;border-radius:9px}
+#notice .icon{display:none}
+#notice.conflict{display:flex;gap:9px;align-items:center;text-align:start;padding:7px 10px;line-height:1.35;border:1px solid #ffdb7155}
+#notice.conflict .icon{display:block;width:21px;height:21px}
+nav{margin:auto;width:fit-content;max-width:100%;border:1px solid var(--edge);background:#101f40;border-radius:22px;padding:4px;gap:2px}
+nav button{background:none;border-color:transparent;font-size:15px;flex:1 1 auto;padding:6px 14px;min-height:44px}
+#status{font-size:clamp(18px,3vw,24px);font-weight:800;display:grid;align-items:center;min-height:2.8em;margin:4px auto 0;max-width:96%;text-wrap:balance;text-shadow:0 2px 5px #11203a}
+#stage{position:relative;width:min(100vw,670px,84svh);min-width:min(100vw,320px);margin:0 auto;left:50%;transform:translateX(-50%);margin-left:0;direction:ltr}
+[dir=rtl] #stage{left:auto;right:50%;transform:translateX(50%);margin-right:0}
+.scene{width:100%;overflow:visible}
+#mySticks,#crewSticks,#pulse{display:none}
+[data-owner=mine] #mySticks,[data-owner=crew] #crewSticks,[data-beat] #pulse{display:block}
+[data-beat=hit] #pulse{fill:#ff752e}
+[data-beat=rest] #pulse{fill:none}
+[data-beat=hit] #barrel{filter:drop-shadow(0 0 16px #ffdd51)}
+body:not(.still) [data-beat=hit] #pulse{animation:pulse .27s ease-out;transform-origin:0 143px}
+@keyframes pulse{from{transform:scale(.65)}to{transform:scale(1)}}
+#drum{position:absolute;left:27.5%;top:14%;width:45%;height:76%;border-radius:38%;background:none;border:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#drum:disabled{pointer-events:none}
+#beat{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:14px;background:#0e2342;border-radius:20px;padding:6px 14px;min-width:60%;max-width:93%}
+#panel{position:relative;padding:14px;max-width:572px;margin:-4px auto 0;border-radius:26px;background:#102949f5;box-shadow:0 8px 26px #061c38aa,inset 0 0 0 1px var(--edge)}
+.actions{flex-wrap:wrap;gap:10px;margin:auto}
+.actions button{max-width:100%}
+#done{min-width:60%}
+#speed{margin:10px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;color:#c5e6f1;font-size:14px}
+#speed button{font-size:14px;padding:8px 12px}
+#review{margin-bottom:14px}
+.row{display:grid;grid-template-columns:30% 1fr 46px;align-items:center;gap:16px;direction:ltr;padding:3px 0}
+.row span{font-size:15px;text-align:start}
+.row button{padding:0;border-radius:50%;color:var(--ice)}
+.track{position:relative;height:4px;background:linear-gradient(to right,#688498 var(--end),transparent var(--end));border-radius:2px;color:var(--gold)}
+#rowB .track{color:var(--ice)}
+.dot{position:absolute;top:50%;transform:translate(-50%,-50%);height:16px;width:16px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px #152641}
+.dot.lit{outline:4px solid white;outline-offset:2px}
+#trial{color:#fff3aa}
+@media(max-width:550px){nav button{font-size:13px;padding:6px}#panel{padding:10px}.actions button{font-size:15px}.row span{font-size:13px}#status{font-size:17px}}
+@media(max-height:700px){#stage{width:min(100vw,62svh)}#status{margin:0;font-size:16px}h1{font-size:22px;margin:4px auto}header{padding-top:4px}}
+body{overflow-x:clip}
+
+body[data-phase=turn] .actions{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+body[data-phase=turn] .actions button{width:100%;min-width:0;font-size:15px;min-height:55px;padding:5px}
+body[data-phase=turn] .actions #done{font-size:17px}
+#speed button{flex-shrink:0}
+@media(max-width:420px){
+  #speed button{padding:6px 8px;font-size:13px}
+  #speed span{font-size:12px}
+  nav button{padding:4px 5px;font-weight:700}
+  :lang(de) nav button,:lang(ru) nav button{font-size:12px}
+  .actions button{min-width:0}
+  .actions button:not(#done){font-size:14px}
+  #panel{padding:9px}
+  .row{grid-template-columns:32% 1fr 46px}
+}
+
+@media(max-width:360px){:lang(de) .row span{font-size:12px;letter-spacing:-.025em}}
+body:not(.still) [data-beat=hit] #crewSticks{animation:strokeDown .22s ease-out}
+body:not(.still) [data-beat=hit] #mySticks{animation:strokeUp .22s ease-out}
+@keyframes strokeDown{from{transform:translateY(22px)}to{transform:translateY(0)}}
+@keyframes strokeUp{from{transform:translateY(-17px)}to{transform:translateY(0)}}
+/* Leave the 880px embed controls at their original contact points. */
+@media (min-height:701px) and (max-height:859px) {
+  header{padding-top:5px}
+  h1{font-size:clamp(22px,3vw,30px);margin:4px auto 8px}
+  #status{font-size:18px;margin-top:1px}
+  #stage{width:min(100vw,60svh)}
+  #panel{padding:10px}
+  #review{margin-bottom:6px}
+}
+@media (min-height:701px) and (max-height:920px) {
+  body:is([data-phase=result],[data-phase=playback]) #stage{width:min(100vw,58svh)}
+  body:is([data-phase=result],[data-phase=playback]) .actions button{font-size:14px;min-width:0;padding:5px 8px}
+}
+@media (min-width:500px) and (max-height:440px) {
+  body{padding-bottom:0}
+  header{height:46px;padding:1px 6px}
+  .brand{font-size:13px}
+  .toolbar{gap:4px}
+  .toolbar button,.language,.brand{min-height:44px}
+  .language{padding:0 5px}
+  main{display:grid;grid-template-columns:43% 57%;grid-template-rows:auto auto 1fr;align-items:start;padding:0 5px}
+  main>[role=note]:has(#notice:not(.conflict)){position:absolute;inset:0 174px auto 110px;display:grid;height:46px;align-items:center}
+  #notice{font-size:12px;padding:2px 4px;margin:auto;line-height:1.15}
+  main>[role=note]:has(.conflict),#failure{grid-column:1/-1}
+  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  nav{grid-column:2;grid-row:1;gap:1px;padding:0;border:none;width:100%}
+  nav button{font-size:12px;min-height:44px;padding:2px 3px}
+  #status{grid-column:1;grid-row:1;min-height:44px;font-size:15px;line-height:1.2;margin:auto}
+  #stage{grid-column:1;grid-row:2;min-width:0;width:100%;margin:auto}
+  #beat{font-size:12px;padding:2px}
+  #panel{grid-column:2;grid-row:2;width:100%;margin:3px 0 0;padding:3px 5px;border-radius:16px}
+  #review{margin:0 0 3px}
+  .row{grid-template-columns:25% 1fr 44px;gap:13px;padding:0}
+  .row span{font-size:12px}
+  .row button,.actions button,#speed button{min-height:44px}
+  .actions{gap:4px}
+  .actions button,body:is([data-phase=turn],[data-phase=result]) .actions button{font-size:13px;min-width:0;min-height:44px;padding:3px 5px;gap:3px}
+  .actions .icon{width:17px;height:17px}
+  body[data-phase=result] :is(#demo,#new) span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  body[data-phase=result] :is(#demo,#new){min-width:44px}
+  #speed{grid-column:1;grid-row:3;margin:3px auto;font-size:12px;gap:4px}
+  #speed button{font-size:13px;padding:5px}
+  #panel:has(#review:not([hidden])) #speed{margin-top:8px}
+}
+@media (min-width:500px) and (max-height:440px){
+  body[data-phase=result] #stage{width:min(100%,calc((100svh - 142px)*1.76));margin:0}
+  body[data-phase=result] #panel{position:static}
+  body[data-phase=result] #panel #speed{position:absolute;width:42%;inset-inline-start:6px;top:calc(100svh - 48px);margin:0}
+}
+
+/* The resting drum has no action in a frame. Keep its geometry so
+   that native disabled semantics and the visible target agree. */
+#drum .restLock{display:none}
+#drum.resting:disabled{opacity:1;pointer-events:auto;touch-action:pan-y;cursor:default}
+#drum.resting .restLock{display:block;position:absolute;left:50%;top:35%;transform:translate(-50%,-50%);width:clamp(28px,7vw,44px);height:auto;border:2px solid #fff3bd;border-radius:50%;background:#132d4c;color:#fff2bb;padding:4px;box-shadow:0 2px 4px #39162560}
+</style></head>
+<body><div style="overflow:hidden;position:absolute;inset:0;z-index:-1">
+<svg class="woods" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 680" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#121c42"/><stop offset="0.25" stop-color="#294471"/><stop offset="0.5" stop-color="#4d9aa0"/><stop offset="0.75" stop-color="#204663"/><stop offset="1" stop-color="#0a213c"/></linearGradient>
+<rect width="1400" height="680" fill="url(#sky)"/>
+<circle cx="7.8670663795746245" cy="222.06594339668095" r="1.0492426720677142" fill="#dcfff4" opacity="0.21755630472561172"/><circle cx="737.6270467125005" cy="106.34789178443509" r="1.5560688840020769" fill="#dcfff4" opacity="0.29740669801710484"/><circle cx="1028.7471469625584" cy="54.749642757116646" r="0.7089832754381854" fill="#dcfff4" opacity="0.6586686013539641"/><circle cx="886.3659121498306" cy="411.38767935865917" r="0.770907923938198" fill="#dcfff4" opacity="0.22731717025270554"/><circle cx="1239.3608744439487" cy="263.64884980192824" r="0.5848744840290744" fill="#dcfff4" opacity="0.6949085768288507"/><circle cx="1056.9015249874915" cy="51.4037374180759" r="1.770459142406685" fill="#dcfff4" opacity="0.03738225020346336"/><circle cx="766.9583392175653" cy="167.43115343499517" r="0.061583127855129136" fill="#dcfff4" opacity="0.35967045140437337"/><circle cx="962.5535066065162" cy="227.42340561348172" r="1.2207125831491838" fill="#dcfff4" opacity="0.1807347459163213"/><circle cx="617.7492312238315" cy="39.76042104873826" r="1.0135862645756388" fill="#dcfff4" opacity="0.47052205296723265"/><circle cx="328.2884405591937" cy="51.364456560166765" r="1.1296856268912951" fill="#dcfff4" opacity="0.21921590669975421"/><circle cx="523.4878055395036" cy="235.55275087037717" r="1.7403355137167198" fill="#dcfff4" opacity="0.6366426629184944"/><circle cx="1106.471342270482" cy="94.23197856835648" r="1.0274551934690472" fill="#dcfff4" opacity="0.15380282199652998"/><circle cx="1128.058591358391" cy="171.69462874144997" r="0.6865010301985317" fill="#dcfff4" opacity="0.007985091352828355"/><circle cx="1010.8607339723318" cy="191.55566892193428" r="1.904510283798217" fill="#dcfff4" opacity="0.38651892882144023"/><circle cx="447.2734038938179" cy="258.6068726417641" r="1.6228339605139726" fill="#dcfff4" opacity="0.33963102541846735"/><circle cx="757.2884163620362" cy="123.71921312237122" r="1.3952597907722275" fill="#dcfff4" opacity="0.04595622808949846"/><circle cx="572.6510004013082" cy="337.62990885303816" r="0.1835123720502073" fill="#dcfff4" opacity="0.1023529667418231"/><circle cx="692.6240596420243" cy="475.91800125125707" r="1.015388119507296" fill="#dcfff4" opacity="0.5698435956937464"/><circle cx="1322.625649591268" cy="60.4616715854321" r="0.7172573454292758" fill="#dcfff4" opacity="0.33047162044349665"/><circle cx="873.0495876972795" cy="480.1501529198839" r="1.5344804979555684" fill="#dcfff4" opacity="0.004805198733138479"/><circle cx="521.9502157168231" cy="6.169840230685584" r="0.786019028530465" fill="#dcfff4" opacity="0.21763437903376034"/><circle cx="562.0168408202086" cy="6.0870233020219136" r="1.2184025483291607" fill="#dcfff4" opacity="0.592070418871972"/><circle cx="855.0599624659214" cy="497.4247016931999" r="0.8678454304429915" fill="#dcfff4" opacity="0.6573523093747684"/><circle cx="40.52732346603988" cy="265.2591049043737" r="0.8391045112344923" fill="#dcfff4" opacity="0.2903321113392394"/><circle cx="1223.5905571950555" cy="102.31956332098673" r="0.7396029432954281" fill="#dcfff4" opacity="0.17733378819065806"/><circle cx="1097.9562407815627" cy="482.3352913289961" r="0.4369654657491322" fill="#dcfff4" opacity="0.027503995982699092"/><circle cx="519.3209624473569" cy="224.0770902596773" r="0.25462397758598626" fill="#dcfff4" opacity="0.5128169506847937"/><circle cx="1028.9803186566476" cy="454.36273652797695" r="1.8980513028325752" fill="#dcfff4" opacity="0.19188634748192798"/><circle cx="267.6842575276663" cy="274.7558098168838" r="1.2835823694633237" fill="#dcfff4" opacity="0.409109249529014"/><circle cx="998.3136682763293" cy="377.7938286670455" r="0.3235136281342775" fill="#dcfff4" opacity="0.452741818480539"/><circle cx="463.486404839664" cy="77.14505008288894" r="0.3074269724578722" fill="#dcfff4" opacity="0.32379413481047103"/><circle cx="416.0475191734953" cy="325.23383890522354" r="0.820521920370181" fill="#dcfff4" opacity="0.1791704815715414"/><circle cx="1236.5675457923523" cy="496.69361859406047" r="1.7185908414975697" fill="#dcfff4" opacity="0.12469556737909818"/><circle cx="1316.8018810063609" cy="103.29074068148189" r="0.02991453466467305" fill="#dcfff4" opacity="0.27075443820597345"/><circle cx="1139.6858555915235" cy="464.34818811917125" r="1.1999908756464677" fill="#dcfff4" opacity="0.08632644656408878"/><circle cx="977.1748052803682" cy="491.7686954102333" r="0.6258550391652877" fill="#dcfff4" opacity="0.26097513784699844"/><circle cx="18.283589006533653" cy="247.24301171826338" r="1.6531917954111433" fill="#dcfff4" opacity="0.4180769162802384"/><circle cx="37.463843933056964" cy="376.7232081744462" r="0.34783915167108137" fill="#dcfff4" opacity="0.04641774755270115"/><circle cx="686.1662364966079" cy="212.83457088881852" r="0.442531713490622" fill="#dcfff4" opacity="0.5706780229092938"/><circle cx="1371.0620730049266" cy="300.09321207184956" r="0.6664611663047509" fill="#dcfff4" opacity="0.42448772938199697"/><circle cx="1330.5354464475697" cy="39.0173015366389" r="1.0551477051596845" fill="#dcfff4" opacity="0.6536182165861214"/><circle cx="522.7323258867171" cy="200.78613502010057" r="0.4502851313214214" fill="#dcfff4" opacity="0.6797707416954314"/><circle cx="413.71135023129705" cy="302.3797633603121" r="0.38673118706174714" fill="#dcfff4" opacity="0.6268713313745666"/><circle cx="252.93282468474138" cy="229.28017016001053" r="0.04727951718833275" fill="#dcfff4" opacity="0.21939588450798572"/><circle cx="973.2618514323896" cy="4.263222918036963" r="0.6079503337889679" fill="#dcfff4" opacity="0.6374409969139103"/><circle cx="1341.6702641833901" cy="375.7607607989389" r="1.6444269910661629" fill="#dcfff4" opacity="0.6595535971501626"/><circle cx="1234.6146055658417" cy="274.1699089641543" r="1.894639842163138" fill="#dcfff4" opacity="0.4241395325512344"/><circle cx="826.2471771921252" cy="48.68109573083049" r="0.7327037922724633" fill="#dcfff4" opacity="0.19342285315199886"/><circle cx="115.78585129034978" cy="4.572370324550369" r="1.3913121788722054" fill="#dcfff4" opacity="0.624326606804657"/><circle cx="114.56113174304419" cy="153.19328762273923" r="0.878340301512899" fill="#dcfff4" opacity="0.09290663455282645"/><circle cx="963.613858708932" cy="92.18690036432207" r="1.5409376926445113" fill="#dcfff4" opacity="0.18893009670494593"/><circle cx="296.27064005298104" cy="364.516918018701" r="1.7433645612296482" fill="#dcfff4" opacity="0.25486320534481816"/><circle cx="371.78446071771185" cy="136.22545806515285" r="0.16509480409561414" fill="#dcfff4" opacity="0.261930352245425"/><circle cx="1326.8603777172325" cy="479.4172476881264" r="0.26272757736161706" fill="#dcfff4" opacity="0.5818374508441599"/><circle cx="1284.0726755950939" cy="146.23525955073316" r="1.1040290766880052" fill="#dcfff4" opacity="0.4958421633559475"/><circle cx="238.47904682088597" cy="470.47854236815056" r="1.331446326026435" fill="#dcfff4" opacity="0.5664405342035184"/><circle cx="332.1167170685328" cy="30.594203868226245" r="0.7871376531138726" fill="#dcfff4" opacity="0.49788755969977355"/><circle cx="392.43174818923313" cy="71.56850587184006" r="1.4075127520633455" fill="#dcfff4" opacity="0.0233883750268204"/><circle cx="776.8381515409975" cy="471.004624837546" r="0.6989185785404027" fill="#dcfff4" opacity="0.25359233499206246"/><circle cx="1052.7484231874107" cy="122.41018243246255" r="1.391744569592059" fill="#dcfff4" opacity="0.3678433968070165"/><circle cx="1287.9402710534355" cy="361.47699824603137" r="1.3756380841953857" fill="#dcfff4" opacity="0.12224837514676543"/><circle cx="256.8821833733852" cy="435.30569874462935" r="0.7315152039432503" fill="#dcfff4" opacity="0.2016114359729045"/><circle cx="966.8087932126638" cy="269.78125901416934" r="0.8544810045764227" fill="#dcfff4" opacity="0.4417853705779581"/><circle cx="373.44660748422456" cy="113.26142405777306" r="0.33901655596635144" fill="#dcfff4" opacity="0.6479396442640291"/><circle cx="43.20229107663142" cy="321.7521874801033" r="0.7560599123854469" fill="#dcfff4" opacity="0.3846316117721757"/><circle cx="6.998109913895889" cy="6.154758160074595" r="1.7720815854948393" fill="#dcfff4" opacity="0.48132259411798906"/><circle cx="777.6786820859083" cy="16.28922066478488" r="1.0917268521579573" fill="#dcfff4" opacity="0.2286214765760216"/><circle cx="282.31362639102787" cy="87.5424121448502" r="1.301283673989253" fill="#dcfff4" opacity="0.2361480580811147"/><circle cx="1280.8243385892474" cy="148.09238195796144" r="1.9546542698306284" fill="#dcfff4" opacity="0.656009565180172"/><circle cx="1105.5239663019422" cy="407.6077274082264" r="0.6522982002479482" fill="#dcfff4" opacity="0.41154804854260196"/><circle cx="376.10371102397505" cy="62.52542141011237" r="1.4590305590345667" fill="#dcfff4" opacity="0.6743119928866215"/><circle cx="323.32889089515845" cy="281.66759818869997" r="1.9492910299214028" fill="#dcfff4" opacity="0.6070189611553302"/><circle cx="735.3602752719821" cy="0.05232007245175544" r="1.5173738307866147" fill="#dcfff4" opacity="0.1756909107210538"/><circle cx="474.2729775022124" cy="323.5474570298323" r="1.44844120156413" fill="#dcfff4" opacity="0.6829461409165273"/><circle cx="751.5807681491508" cy="363.5608152782362" r="1.4664895252634256" fill="#dcfff4" opacity="0.4513078858383502"/><circle cx="1263.2745703045625" cy="305.6082531370261" r="1.431641895990652" fill="#dcfff4" opacity="0.5618710702107618"/><circle cx="734.1540645501362" cy="259.7724621928169" r="1.9830882986928748" fill="#dcfff4" opacity="0.6177626459010702"/><circle cx="673.5793185762965" cy="159.85975421958594" r="1.051556674321907" fill="#dcfff4" opacity="0.5295588649015681"/><circle cx="991.6848013138793" cy="88.01988656074734" r="1.400933705922651" fill="#dcfff4" opacity="0.5224784046981849"/><circle cx="989.0955247865503" cy="45.88753126835801" r="0.9269521091724523" fill="#dcfff4" opacity="0.4494346014919851"/><circle cx="1294.694551590222" cy="404.0459203087007" r="1.1991305133323793" fill="#dcfff4" opacity="0.625288152054552"/><circle cx="235.94316171293295" cy="248.82818187998058" r="0.22101142733404944" fill="#dcfff4" opacity="0.18867072117918668"/><circle cx="1377.6217171818118" cy="174.35738382598262" r="1.6981998531605116" fill="#dcfff4" opacity="0.575726224051661"/><circle cx="261.295272531591" cy="424.8733708750798" r="1.3869771898663497" fill="#dcfff4" opacity="0.3239705293085289"/><circle cx="745.3721768899692" cy="96.49178203963292" r="0.9495229604418962" fill="#dcfff4" opacity="0.2213386514323478"/><circle cx="477.42924693852166" cy="269.0547484760428" r="0.012630547402720222" fill="#dcfff4" opacity="0.09856356913156974"/><circle cx="715.8127885851137" cy="166.26348214515647" r="1.5613776545791782" fill="#dcfff4" opacity="0.02598417928721019"/><circle cx="1232.202560283338" cy="295.8681007362288" r="0.6206762951895018" fill="#dcfff4" opacity="0.5972726374851878"/><circle cx="722.4364271026275" cy="424.6536835211579" r="0.6178357604042793" fill="#dcfff4" opacity="0.6879687901530269"/><circle cx="182.91220384785544" cy="430.5035967521852" r="1.895802455905733" fill="#dcfff4" opacity="0.2631567426785625"/><circle cx="550.7483972007169" cy="367.2541973028584" r="1.7651762765670085" fill="#dcfff4" opacity="0.46118809159900437"/><circle cx="176.5110089334245" cy="7.3311228804900885" r="0.8567290095876572" fill="#dcfff4" opacity="0.36556244891395906"/><circle cx="216.15779381997783" cy="487.1574044167797" r="0.6179841312663555" fill="#dcfff4" opacity="0.160752967773356"/><circle cx="950.2587335883914" cy="428.04836431892977" r="0.8354364330114035" fill="#dcfff4" opacity="0.41304536793057123"/><circle cx="306.99761822214236" cy="253.20337840970762" r="0.35672372782450346" fill="#dcfff4" opacity="0.5094927412501968"/><circle cx="1289.004384115806" cy="248.81565512568488" r="1.378862789542816" fill="#dcfff4" opacity="0.19141634613807143"/><circle cx="1269.0590851330473" cy="27.15851111670887" r="1.8123853541037" fill="#dcfff4" opacity="0.2662262473098124"/><circle cx="129.0770720360228" cy="285.1248962269746" r="0.3765235470498556" fill="#dcfff4" opacity="0.0809393434230887"/><circle cx="495.089823703789" cy="276.6667819938933" r="1.7544198854614141" fill="#dcfff4" opacity="0.18725523249584025"/><circle cx="1397.3851151752217" cy="304.15383926786194" r="1.654306299823479" fill="#dcfff4" opacity="0.6740933966236623"/><circle cx="1375.4341077876436" cy="43.23199533076584" r="0.40058209672597334" fill="#dcfff4" opacity="0.20415488570190726"/><circle cx="1062.327983911302" cy="123.72342758985396" r="1.6785900107019534" fill="#dcfff4" opacity="0.021808453706003934"/><circle cx="869.3628736163317" cy="350.6488820308116" r="1.423041167400331" fill="#dcfff4" opacity="0.36851517407620094"/><circle cx="69.06139742073668" cy="41.03801797192452" r="0.9038722165412606" fill="#dcfff4" opacity="0.4831201931383089"/><circle cx="1002.1721511158031" cy="38.337072608218094" r="1.3247173052861902" fill="#dcfff4" opacity="0.1833124807492422"/><circle cx="465.72790502837296" cy="31.749932808685084" r="0.4844828622809066" fill="#dcfff4" opacity="0.2462132243189091"/><circle cx="811.3222558104071" cy="461.8405019686746" r="0.6132663500557032" fill="#dcfff4" opacity="0.40864088517084757"/><circle cx="654.71413287088" cy="421.5825574573048" r="0.1521727396883875" fill="#dcfff4" opacity="0.5485325799549615"/><circle cx="374.14260607871347" cy="290.99298747768296" r="0.8765621496720994" fill="#dcfff4" opacity="0.13301733864146162"/><circle cx="1044.8210940905012" cy="38.617278234389275" r="0.16238114152214542" fill="#dcfff4" opacity="0.3989459469443866"/><circle cx="969.0605886136464" cy="286.1831534123901" r="1.5210376081620518" fill="#dcfff4" opacity="0.027678132861702762"/><circle cx="772.7580132767363" cy="479.9746936093898" r="1.7387019720574384" fill="#dcfff4" opacity="0.12741552927876615"/><circle cx="345.6011764451867" cy="471.0616122330826" r="0.5300672056759089" fill="#dcfff4" opacity="0.2938340282504605"/><circle cx="1337.025610980124" cy="496.22990819449996" r="0.5442680998445806" fill="#dcfff4" opacity="0.529883930752931"/><circle cx="718.4483290270196" cy="486.09498468511504" r="1.1936304109141371" fill="#dcfff4" opacity="0.47121068186648685"/><circle cx="1075.8602600897943" cy="351.21118899025544" r="1.225813436892728" fill="#dcfff4" opacity="0.08625184962817088"/><circle cx="1269.6734013360335" cy="214.59151954138255" r="0.558675728067139" fill="#dcfff4" opacity="0.582036568542028"/><circle cx="977.2149717329139" cy="232.8678268160987" r="1.2382611926823208" fill="#dcfff4" opacity="0.5095528941180337"/><circle cx="510.9828835870059" cy="174.7587310032727" r="0.6799678880162388" fill="#dcfff4" opacity="0.07710286112367308"/><circle cx="335.57381114716355" cy="281.8014108491137" r="0.9452485642140958" fill="#dcfff4" opacity="0.27741656120746233"/>
+<path d="M0 420Q250 200 650 462Q890 250 1400 312V680H0" fill="#286280"/>
+<g fill="#1b4764"><g transform="translate(54.014421381994346,411.1255869879972) scale(1 1)"><path d="M-100 0Q54.228100307392005 -50 -85 -750H54.228100307392005Q-20 -120 108.45620061478401 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(173.54588772102534,418.24152764782383) scale(1 1)"><path d="M-100 0Q54.4409563636598 -50 -85 -750H54.4409563636598Q-20 -120 108.8819127273196 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(294.3715597057583,409.37281821359545) scale(1 1)"><path d="M-100 0Q43.682384807468566 -50 -85 -750H43.682384807468566Q-20 -120 87.36476961493713 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(390.6725028230215,438.5064001746971) scale(1 1)"><path d="M-100 0Q58.652967913380344 -50 -85 -750H58.652967913380344Q-20 -120 117.30593582676069 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(529.868538235253,414.4394881904309) scale(1 1)"><path d="M-100 0Q36.313271938037715 -50 -85 -750H36.313271938037715Q-20 -120 72.62654387607543 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(885.9993680571203,423.30154408854503) scale(-1 1)"><path d="M-100 0Q57.827361612500326 -50 -85 -750H57.827361612500326Q-20 -120 115.65472322500065 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1050.840118308943,416.29033258943366) scale(-1 1)"><path d="M-100 0Q47.921051041186345 -50 -85 -750H47.921051041186345Q-20 -120 95.84210208237269 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1180.3347035708534,405.438845327794) scale(-1 1)"><path d="M-100 0Q54.21774919900007 -50 -85 -750H54.21774919900007Q-20 -120 108.43549839800014 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1268.6784924094932,408.18066601091095) scale(-1 1)"><path d="M-100 0Q47.653155810038164 -50 -85 -750H47.653155810038164Q-20 -120 95.30631162007633 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1396.793879415744,419.7932803536734) scale(-1 1)"><path d="M-100 0Q47.838804244920055 -50 -85 -750H47.838804244920055Q-20 -120 95.67760848984011 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><path d="M0 355q690 170 1400 0v350H0"/></g><g fill="#143253"><g transform="translate(44.910082330419726,485.79760615285375) scale(1 1)"><path d="M-100 0Q76.2522364185435 -50 -85 -750H76.2522364185435Q-20 -120 152.504472837087 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(186.89156927256454,487.1533786562054) scale(1 1)"><path d="M-100 0Q44.96285839516803 -50 -85 -750H44.96285839516803Q-20 -120 89.92571679033605 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(288.21138097821336,478.6883859167287) scale(1 1)"><path d="M-100 0Q61.20806049891192 -50 -85 -750H61.20806049891192Q-20 -120 122.41612099782384 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(428.7286793038848,512.0320068099685) scale(1 1)"><path d="M-100 0Q48.74783623532757 -50 -85 -750H48.74783623532757Q-20 -120 97.49567247065514 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1012.4351132812142,492.40239272704457) scale(-1 1)"><path d="M-100 0Q66.16935042020368 -50 -85 -750H66.16935042020368Q-20 -120 132.33870084040737 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1128.5254860173563,503.91357933586164) scale(-1 1)"><path d="M-100 0Q57.706096225281286 -50 -85 -750H57.706096225281286Q-20 -120 115.41219245056257 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1303.423821196623,495.0271872896828) scale(-1 1)"><path d="M-100 0Q40.49771098629465 -50 -85 -750H40.49771098629465Q-20 -120 80.9954219725893 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1439.6393609720465,512.5884185906446) scale(-1 1)"><path d="M-100 0Q76.2439143118653 -50 -85 -750H76.2439143118653Q-20 -120 152.4878286237306 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><path d="M0 455q690 170 1400 0v350H0"/></g><g fill="#0b213d"><g transform="translate(49.964692685736665,560.0639676722064) scale(1 1)"><path d="M-100 0Q79.95398150568548 -50 -85 -750H79.95398150568548Q-20 -120 159.90796301137095 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(168.93316685405242,587.9754302827527) scale(1 1)"><path d="M-100 0Q72.84118963537793 -50 -85 -750H72.84118963537793Q-20 -120 145.68237927075586 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(272.8493338929719,550.5150721969619) scale(1 1)"><path d="M-100 0Q63.252843507217634 -50 -85 -750H63.252843507217634Q-20 -120 126.50568701443527 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1193.3230502150595,579.6790979568284) scale(-1 1)"><path d="M-100 0Q73.30297870249626 -50 -85 -750H73.30297870249626Q-20 -120 146.60595740499252 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1279.0488807247248,576.2216778035377) scale(-1 1)"><path d="M-100 0Q84.72300426975032 -50 -85 -750H84.72300426975032Q-20 -120 169.44600853950064 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><g transform="translate(1423.542977100491,552.092860938093) scale(-1 1)"><path d="M-100 0Q65.08967677182036 -50 -85 -750H65.08967677182036Q-20 -120 130.17935354364073 0M0 -220Q75 -240 162 -540Q149 -313 0 -170"/><circle cy="-452" r="160"/><circle cx="100" cy="-403" r="115"/></g><path d="M0 555q690 170 1400 0v350H0"/></g>
+<circle cx="514.9825285724284" cy="333.3182618805758" r="2.8879267157464876" fill="#fff291" opacity="0.5610144826402025"/><circle cx="298.2170342925084" cy="234.85628877061248" r="0.043271918149325954" fill="#fff291" opacity="0.7226184319344435"/><circle cx="433.97466383593843" cy="516.0313629107695" r="0.5506736998216593" fill="#fff291" opacity="0.0877348006180184"/><circle cx="277.889477311582" cy="223.05892082306505" r="2.6667389837404425" fill="#fff291" opacity="0.2546117001467439"/><circle cx="102.97764106792289" cy="290.0020724511715" r="0.9765143431613754" fill="#fff291" opacity="0.11213306193804978"/><circle cx="1085.650987404236" cy="287.6378825668422" r="1.4428323921015636" fill="#fff291" opacity="0.20800330611318507"/><circle cx="1245.2402275266313" cy="239.7599818812497" r="2.757404454125745" fill="#fff291" opacity="0.39921423327141176"/><circle cx="1388.8325370796176" cy="541.1317888955268" r="3.2321048991904147" fill="#fff291" opacity="0.04400957489572912"/><circle cx="820.6192269085996" cy="394.84394877443276" r="3.0483287025468093" fill="#fff291" opacity="0.4848244009934479"/><circle cx="776.4881195391007" cy="470.05439942006694" r="0.27284816553483165" fill="#fff291" opacity="0.6021454456272282"/><circle cx="452.3831494396474" cy="513.7937933829585" r="0.44046662218890464" fill="#fff291" opacity="0.2641221479811343"/><circle cx="1226.6469581176746" cy="527.3072539792895" r="1.2856436759632284" fill="#fff291" opacity="0.19135574446588557"/><circle cx="202.99516674270626" cy="549.29651235896" r="3.0877888710646837" fill="#fff291" opacity="0.5335425845037879"/><circle cx="87.88107153395241" cy="204.4762742610072" r="0.39814004423010163" fill="#fff291" opacity="0.07993491183963368"/><circle cx="465.61075526550917" cy="439.84769128954395" r="0.5602781135403915" fill="#fff291" opacity="0.46923629961406643"/><circle cx="95.35332382440257" cy="461.5781668627533" r="2.6478125254846234" fill="#fff291" opacity="0.608262545898679"/><circle cx="1170.0656084204397" cy="432.7346168936857" r="2.1490434230067965" fill="#fff291" opacity="0.18183775887910172"/><circle cx="257.62359185964965" cy="481.49540040944487" r="3.0571559376349464" fill="#fff291" opacity="0.192904430717651"/><circle cx="953.3423752306692" cy="519.4533451271492" r="2.490584319965255" fill="#fff291" opacity="0.4354507425965046"/><circle cx="386.1039340431355" cy="264.8707885620514" r="0.26402036206052654" fill="#fff291" opacity="0.09181768265171801"/><circle cx="1364.6365729927256" cy="368.6514538496972" r="2.7943794419962815" fill="#fff291" opacity="0.22006626623685765"/><circle cx="444.0391250159774" cy="451.7389731350071" r="2.439816526621495" fill="#fff291" opacity="0.4697324535202852"/><circle cx="688.3560520076919" cy="460.7575886048179" r="3.379429358886289" fill="#fff291" opacity="0.2515846592614356"/><circle cx="670.8943621585585" cy="231.6884654255996" r="0.494056403773863" fill="#fff291" opacity="0.189641935839151"/><circle cx="196.02738506907008" cy="312.6965802780802" r="0.9913536837284237" fill="#fff291" opacity="0.3956146879101241"/><circle cx="518.1044845460469" cy="508.1829959820877" r="2.6232487704713123" fill="#fff291" opacity="0.2687259556114329"/><circle cx="834.9879323667791" cy="210.99674306157826" r="1.232016882780947" fill="#fff291" opacity="0.11947032926579487"/><circle cx="1291.1919478751681" cy="477.1569981086799" r="0.44402335008793664" fill="#fff291" opacity="0.7295164536356538"/><circle cx="320.31344525530625" cy="332.4622558324887" r="1.4730269604702606" fill="#fff291" opacity="0.41508814674573397"/><circle cx="676.344122214403" cy="386.58332212668995" r="1.7781998442384415" fill="#fff291" opacity="0.04818402717271076"/><circle cx="400.6532105620267" cy="507.2543709526092" r="0.039240662213061314" fill="#fff291" opacity="0.780661132922704"/><circle cx="1000.4068057986008" cy="522.5518184539637" r="1.382474985244905" fill="#fff291" opacity="0.7193122379106062"/><circle cx="1191.3694862236127" cy="342.59897178159974" r="0.6606128585807107" fill="#fff291" opacity="0.4518386272954935"/><circle cx="790.6656718769416" cy="543.6076721798664" r="3.2523219502774636" fill="#fff291" opacity="0.7941219560774612"/><circle cx="713.5026393055463" cy="418.70247502518" r="1.6999790243338695" fill="#fff291" opacity="0.31704987749319985"/><circle cx="1150.2592993668557" cy="514.9544481723358" r="1.9506725214192049" fill="#fff291" opacity="0.506604115900865"/><circle cx="166.90790521302628" cy="466.2317600689045" r="0.2067151382596768" fill="#fff291" opacity="0.6732538189148781"/><circle cx="309.6353791233317" cy="263.04512709288167" r="0.041461836193437615" fill="#fff291" opacity="0.7644896242602215"/><circle cx="1359.9511476978432" cy="277.93776110184274" r="2.6077612369357426" fill="#fff291" opacity="0.6219080421244297"/><circle cx="714.8119742585402" cy="315.9791054278515" r="1.4980952001633565" fill="#fff291" opacity="0.3496539165962739"/><circle cx="1108.4084087556269" cy="361.6756956240515" r="2.0811386347194847" fill="#fff291" opacity="0.4463608777366397"/><circle cx="677.7262094792567" cy="237.6478514436855" r="1.8857351443198205" fill="#fff291" opacity="0.5060166078182015"/><circle cx="1086.9733008961068" cy="241.7841990835891" r="0.06552217205312204" fill="#fff291" opacity="0.7132107521934485"/><circle cx="932.9462017551746" cy="206.99050586763326" r="3.022107394143058" fill="#fff291" opacity="0.790346673499023"/><circle cx="273.9476216369996" cy="470.53717954574955" r="1.0561110312380413" fill="#fff291" opacity="0.484259298296766"/><circle cx="955.5463290566328" cy="321.79331858027416" r="0.5617487327948905" fill="#fff291" opacity="0.6849299020529398"/><circle cx="729.5116565793342" cy="487.4145907407694" r="1.555864033920627" fill="#fff291" opacity="0.0016042597599347402"/><circle cx="984.8891241405573" cy="416.7863871980395" r="0.9204185406306844" fill="#fff291" opacity="0.6763323246856836"/><circle cx="1255.4167364982034" cy="301.44140624042666" r="0.09980800463809072" fill="#fff291" opacity="0.29956092997433664"/><circle cx="560.9626376819623" cy="330.1098607644019" r="0.38592205158710574" fill="#fff291" opacity="0.5628049469379731"/><circle cx="1159.800576399919" cy="348.16068357469544" r="0.9930686457050352" fill="#fff291" opacity="0.7775831445947211"/><circle cx="69.84460608560806" cy="376.8410610695561" r="3.1458234150641706" fill="#fff291" opacity="0.4362675255333388"/><circle cx="609.5278679437599" cy="339.44995266592593" r="0.6553565784615262" fill="#fff291" opacity="0.46541510655796864"/><circle cx="1105.4678596115987" cy="251.70394259351488" r="2.684259658346073" fill="#fff291" opacity="0.741665369990126"/><circle cx="647.2784920815744" cy="411.0785653447167" r="1.5132119052639286" fill="#fff291" opacity="0.12999806372914374"/><circle cx="135.5499175077071" cy="301.0172832086763" r="1.6998033423441479" fill="#fff291" opacity="0.4222999477862846"/><circle cx="1391.6392771488238" cy="429.7755926450601" r="1.2890712076281527" fill="#fff291" opacity="0.14583214267428599"/><circle cx="1051.4383717679598" cy="388.9433721401465" r="0.6637504167220324" fill="#fff291" opacity="0.05958914051744582"/><circle cx="1250.6981842455912" cy="430.5711819373869" r="0.04522299628948001" fill="#fff291" opacity="0.4383290911271838"/><circle cx="1044.8105055116166" cy="546.7933134393736" r="2.191080868146886" fill="#fff291" opacity="0.022623751695558317"/><circle cx="415.4408076849956" cy="333.9171343058893" r="1.4464091750077945" fill="#fff291" opacity="0.7527069072950199"/><circle cx="603.7340879457696" cy="502.1199129717983" r="1.9969393913619868" fill="#fff291" opacity="0.27302367550927387"/><circle cx="1240.5999976399355" cy="347.0846586102083" r="2.5323690137510972" fill="#fff291" opacity="0.07670920345779006"/><circle cx="790.2694013855744" cy="267.2197263442072" r="0.8098582687833618" fill="#fff291" opacity="0.2559819863438523"/><circle cx="1206.1778419679858" cy="260.22238136978" r="0.11703155735369378" fill="#fff291" opacity="0.4116198690662254"/><circle cx="866.4939430851927" cy="294.8221592743984" r="0.8013839571743196" fill="#fff291" opacity="0.34356899500990706"/><circle cx="1337.173480138729" cy="480.18460888657006" r="1.8417898421370378" fill="#fff291" opacity="0.32044159933945243"/><circle cx="108.43017180842821" cy="457.0375844659459" r="2.3816964523781543" fill="#fff291" opacity="0.22877061638458196"/><circle cx="258.5617574204513" cy="212.37270886887455" r="2.4509618114917364" fill="#fff291" opacity="0.5447448803785931"/><circle cx="572.6079152769446" cy="257.67835839776245" r="3.02897701385849" fill="#fff291" opacity="0.7568639810927511"/><circle cx="1072.62789526611" cy="527.7271744225766" r="2.4276979968080754" fill="#fff291" opacity="0.5459370243111332"/><circle cx="636.2432951276393" cy="236.77667266771974" r="1.495418053816733" fill="#fff291" opacity="0.1626424700779107"/><circle cx="1280.990549028381" cy="306.4124962857051" r="3.1654938385661198" fill="#fff291" opacity="0.6246928895938644"/><circle cx="23.441957134493606" cy="353.55382085244815" r="2.1337754195247665" fill="#fff291" opacity="0.6031708124108477"/><circle cx="1210.7273309541529" cy="485.2869581805016" r="1.6572078765636347" fill="#fff291" opacity="0.7747720952959601"/><circle cx="1390.5598686032743" cy="444.9962425418181" r="0.8089987976518455" fill="#fff291" opacity="0.05712756107427533"/><circle cx="250.10820685425224" cy="400.393499133826" r="1.4768104206197012" fill="#fff291" opacity="0.17711514242790416"/><circle cx="1354.847875123307" cy="546.2904121849176" r="1.6576871575124967" fill="#fff291" opacity="0.2701308970666169"/><circle cx="157.47724760206287" cy="387.7404739091827" r="2.7399807439837516" fill="#fff291" opacity="0.2956150905674394"/><circle cx="704.9475421686411" cy="526.7639631064441" r="1.2289177041635464" fill="#fff291" opacity="0.6634950298180315"/><circle cx="281.6907653965479" cy="454.63808372832744" r="0.7198053556120979" fill="#fff291" opacity="0.13379100530119195"/><circle cx="1094.4956699826269" cy="353.4891216240307" r="2.204570573384208" fill="#fff291" opacity="0.5688533807959656"/><circle cx="1257.8493161396352" cy="375.57969355749884" r="2.868199208224285" fill="#fff291" opacity="0.14684532366080458"/><circle cx="51.37084249936549" cy="458.04193478219304" r="3.2211309772083214" fill="#fff291" opacity="0.6466668094725659"/><circle cx="925.8669094768665" cy="211.77061847027886" r="3.388678744988832" fill="#fff291" opacity="0.029098124070604393"/><circle cx="441.299695633957" cy="493.0388212637225" r="1.4761493970063277" fill="#fff291" opacity="0.7630389377302672"/><circle cx="691.9962570499612" cy="351.4990479459516" r="0.04190688731237635" fill="#fff291" opacity="0.12448354331985281"/><circle cx="341.097009340812" cy="517.4029548035016" r="1.0848457543574486" fill="#fff291" opacity="0.5182572907387546"/><circle cx="1312.9995309342628" cy="404.16963602610383" r="1.0625949273177397" fill="#fff291" opacity="0.52539845394222"/><circle cx="1350.6769620583752" cy="520.0792714394997" r="1.8845788616149588" fill="#fff291" opacity="0.7333946264970091"/><circle cx="986.103186656769" cy="261.5958722967635" r="0.9485132925903953" fill="#fff291" opacity="0.5795078980641011"/><circle cx="1031.1748358566197" cy="292.67512743253036" r="1.265608161718402" fill="#fff291" opacity="0.15914682380815356"/><circle cx="666.1685513640608" cy="329.0125808254874" r="1.997578562981253" fill="#fff291" opacity="0.400684241392037"/><circle cx="1225.0788829406158" cy="226.27624126443465" r="3.165138538631209" fill="#fff291" opacity="0.01962794699688812"/><circle cx="502.0840592226405" cy="389.48280324669685" r="0.11619772217990723" fill="#fff291" opacity="0.314145100635544"/><circle cx="1114.236167778371" cy="347.89587546041975" r="0.3351455757092431" fill="#fff291" opacity="0.5627508106468017"/><circle cx="967.5304463913341" cy="274.09825870725246" r="3.3015778506647693" fill="#fff291" opacity="0.38092614653563417"/><circle cx="1095.0534427049818" cy="242.55158075715954" r="1.2055355369139162" fill="#fff291" opacity="0.19665150875069737"/><circle cx="563.3382526986945" cy="519.6391314569112" r="0.9769867053148273" fill="#fff291" opacity="0.3801308767777546"/><circle cx="104.38050651195483" cy="232.1129467464578" r="2.350154219823961" fill="#fff291" opacity="0.29222884266275395"/>
+</svg></div>
+<header><a id="brand" class="brand" rel="noopener noreferrer" target="_blank">EduGameHQ ↗</a>
+<div class="toolbar">
+<button id="sound"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg></button><button id="motion" data-label="motion"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h4m-2-5h6M5 17h6M17 6v12m4-12v12"/></svg></button><label class="language"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg><b id="short"></b><select id="lang" data-label="language"></select></label></div></header>
+<main>
+<div role="note" aria-live="polite" aria-atomic="true"><div id="notice" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10A8 8 0 1 0 19 16M20 4v6h-6"/></svg><span id="noticeText"></span></div></div><div id="failure" data-text="silent" hidden></div>
+<h1 data-text="title"></h1>
+<nav data-label="mode"><button id="five"><span data-text="five"></span></button><button id="seven"><span data-text="seven"></span></button><button id="free"><span data-text="free"></span></button></nav>
+<div id="status"></div><div id="announce" class="sr" role="status" aria-atomic="true"></div>
+<div id="stage"><svg class="scene" viewBox="0 0 640 360" aria-hidden="true">
+<defs>
+<linearGradient id="rim" x2="0" y2="1"><stop offset="0" stop-color="#ffdc72"/><stop offset="0.3333333333333333" stop-color="#f69536"/><stop offset="0.6666666666666666" stop-color="#ffcd59"/><stop offset="1" stop-color="#ba4c32"/></linearGradient>
+<radialGradient id="hide" ><stop offset="0" stop-color="#fff4bc"/><stop offset="0.5" stop-color="#ffd978"/><stop offset="1" stop-color="#f9ad44"/></radialGradient>
+<linearGradient id="pot" ><stop offset="0" stop-color="#682541"/><stop offset="0.25" stop-color="#cd4141"/><stop offset="0.5" stop-color="#ff7851"/><stop offset="0.75" stop-color="#db4247"/><stop offset="1" stop-color="#712545"/></linearGradient>
+<linearGradient id="grass" x2="0" y2="1"><stop offset="0" stop-color="#328488"/><stop offset="0.3333333333333333" stop-color="#145265"/><stop offset="0.6666666666666666" stop-color="#123349"/><stop offset="1" stop-color="#0a213c"/></linearGradient>
+<linearGradient id="face" x2="0" y2="1"><stop offset="0" stop-color="#493055"/><stop offset="1" stop-color="#201835"/></linearGradient>
+<radialGradient id="body" ><stop offset="0" stop-color="#fffed0"/><stop offset="0.5" stop-color="#ffe962"/><stop offset="1" stop-color="#ff9727"/></radialGradient>
+<linearGradient id="wing" x2="0" y2="1"><stop offset="0" stop-color="#f2ffef"/><stop offset="0.5" stop-color="#87ece1"/><stop offset="1" stop-color="#39adae"/></linearGradient>
+<radialGradient id="halo" ><stop offset="0" stop-color="#fff79988"/><stop offset="0.5" stop-color="#fffa6b30"/><stop offset="1" stop-color="#fffe7c00"/></radialGradient>
+<g id="fly" stroke-linecap="round" stroke-linejoin="round">
+<circle r="116" cy="32" fill="url(#halo)"/>
+<g fill="url(#wing)" stroke="#bcfff1" stroke-width="3">
+<path d="M-20 19C-151 32-106-93-20 19Z"/><path d="M-20 17C-119 73-120-4-20 17Z"/>
+<path d="M20 19C151 32 106-93 20 19Z"/><path d="M20 17C119 73 120-4 20 17Z"/>
+</g>
+<g fill="none" stroke="#292044" stroke-width="6"><path d="M-16-28Q-16-61-41-62M14-32Q17-69 37-71"/><path d="M-12 53l-5 11M14 53l6 11"/></g>
+<g fill="#ffed85"><circle cx="-41" cy="-62" r="6"/><circle cx="37" cy="-71" r="6"/></g>
+<ellipse cy="29" rx="30" ry="33" fill="url(#body)" stroke="#ffe37a" stroke-width="3"/>
+<path d="M-30 18Q0 32 30 18L28 30Q0 44-28 30" fill="#a95131"/>
+<path d="M-36 13Q-41-37 0-40Q41-38 36 13Q3 34-36 13" fill="url(#face)" stroke="#201936" stroke-width="3"/>
+<path d="M-34-11Q-23-49 11-35Q-18-32-34-11" fill="#986491"/>
+<g fill="#fffbe6"><ellipse cx="-15" cy="-7" rx="6" ry="9"/><ellipse cx="15" cy="-7" rx="6" ry="9"/></g>
+<path d="M-6 3Q0 12 6 3" fill="none" stroke="#ffcd91" stroke-width="3.5"/>
+<path d="M-28 3h5M23 3h5" stroke="#ff897a" stroke-width="5"/>
+<path fill="currentColor" d="M-36 10Q0 23 35 10L31 21Q-3 34-33 20L-53 34L-50 25L-63 19Z"/>
+<path d="M-28 21l-17 8M28 21l17 8" stroke="#2a1b44" stroke-width="8"/>
+</g>
+<g id="stick" stroke-linecap="round"><path d="M0 0V-80" stroke="#542138" stroke-width="14"/><path d="M0 0V-80" stroke="#ffbd68" stroke-width="9"/><circle cy="-80" r="19" fill="#f35654" stroke="#782442" stroke-width="4"/><path d="M-10-83q2-9 11-8" stroke="#ffcc97" stroke-width="5" fill="none"/></g>
+<g id="fern">
+<path d="M0 0Q-20-81-84-103Q-79-61-37-37Q-85-66-111-47Q-75-12-21-18Q-47-13-63 3Z"/>
+<path d="M0 0Q-37-53-67-81M0 0L-88-41" fill="none" stroke="#8be5bd" stroke-opacity=".23" stroke-width="3"/>
+</g>
+<g id="cap"><path d="M-8 0Q-5-24-10-38H9Q6-12 12 0" fill="#ffdaab"/><path d="M-33-33Q-32-68-3-70Q28-73 33-36Q6-26-33-33" fill="#ed6155"/><path d="M-33-33Q0-50 33-36Q6-18-33-33" fill="#943856"/><g fill="#ffdcc0"><circle cx="-11" cy="-57" r="6"/><circle cx="10" cy="-52" r="4"/></g></g>
+</defs>
+<ellipse cx="320" cy="338" rx="362" ry="85" fill="url(#grass)"/>
+<g transform="translate(0 0) scale(1 1)">
+<use href="#fern" x="117" y="303" fill="#167975"/><use href="#cap" transform="translate(116 310) rotate(-13)"/><use href="#cap" transform="translate(162 325) rotate(14) scale(.63)"/>
+<use href="#fern" transform="translate(200 357) scale(.82)" fill="#114656"/>
+<use href="#fern" transform="translate(61 337) rotate(22) scale(1.4)" fill="#239280"/>
+</g><g transform="translate(640 0) scale(-1 1)">
+<use href="#fern" x="117" y="303" fill="#167975"/><use href="#cap" transform="translate(116 310) rotate(-13)"/><use href="#cap" transform="translate(162 325) rotate(14) scale(.63)"/>
+<use href="#fern" transform="translate(200 357) scale(.82)" fill="#114656"/>
+<use href="#fern" transform="translate(61 337) rotate(22) scale(1.4)" fill="#239280"/>
+</g>
+<path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(517.6380718972712 265.55888041647097) scale(0.3954520194770079)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(111.68623580768994 196.58492196704492) scale(0.9123643226886002)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(606.4433079503679 182.52471385501545) scale(0.4532526686663053)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(156.02583779209564 287.14492545935553) scale(0.338825159323786)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(507.2301696516714 246.20283661466223) scale(0.6709779736171374)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(133.08696839450252 290.58875598040817) scale(0.35124007204139607)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(612.6882020405905 88.58850553938584) scale(0.37849661665898593)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(119.40282633500306 55.445333251005664) scale(0.8119564898740298)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(516.8990263961716 76.25366065011065) scale(0.8469181511769621)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(99.37688367226016 55.419266415023834) scale(0.35232265330493573)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(601.3054558454572 250.94487357183587) scale(0.6248076652105934)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(126.92948070118646 289.3152371953778) scale(0.8049288368620577)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(629.6322881531121 150.09212548848808) scale(0.6940232403455411)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(62.80433368627183 210.62031453969902) scale(0.970388704133401)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(448.74535664950747 95.12559301179164) scale(0.7204385691510693)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(93.73432977392073 74.75197556277364) scale(0.5049981519696294)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(474.25856511027484 186.8288525537722) scale(0.4383842569582091)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(1.0627444093407805 35.88470607711221) scale(0.6352887505457219)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(533.397159228752 127.60967726149116) scale(0.6090943507333726)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(32.52701704228623 109.8650641114754) scale(1.041394565534496)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(498.13800545881406 274.63523300394195) scale(0.9863532377715936)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(9.819088970226742 172.2183961981062) scale(0.8338627296471328)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(602.3319189969134 210.79992003310466) scale(1.0138994771306866)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(42.57148685053526 180.111472220212) scale(0.7807704757436973)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(581.73957667022 52.26443392423188) scale(0.9417550661888696)" fill="#fff699"/><path d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" transform="translate(150.9214575993463 63.458537052599034) scale(1.0594890282207583)" fill="#fff699"/>
+<ellipse cx="320" cy="315" rx="154" ry="26" fill="#091f36" opacity=".69"/>
+<g id="barrel" transform="translate(320 0)">
+<path d="M-133 147L-115 278C-111 335 111 335 115 278L133 147" fill="url(#pot)" stroke="#441837" stroke-width="9"/>
+<path d="M-116 249C-104 309 104 309 116 249L114 278C101 336-101 336-114 278Z" fill="#823449"/>
+<path d="M-115 270C-95 326 95 326 115 270" stroke="url(#rim)" stroke-width="15" fill="none"/>
+<g stroke-linejoin="round" fill="none">
+<path d="M-125 172L-96 276L-76 204L-45 295L0 214L45 295L76 204L96 276L125 172" stroke="#832842" stroke-width="13"/><path d="M-125 172L-96 276L-76 204L-45 295L0 214L45 295L76 204L96 276L125 172" stroke="#ffdc88" stroke-width="7"/>
+</g>
+<path d="M0 238L15 256L0 274L-15 256Z" fill="#79ece0" stroke="#91254a" stroke-width="4"/>
+<ellipse cy="157" rx="139" ry="68" fill="url(#rim)" stroke="#6c2639" stroke-width="7"/>
+<ellipse cy="143" rx="141" ry="64" fill="#ffbe50" stroke="#521c36" stroke-width="7"/>
+<ellipse cy="143" rx="129" ry="54" fill="url(#hide)" stroke="#fff3a9" stroke-width="7"/>
+<ellipse cy="143" rx="112" ry="43" fill="none" stroke="#e8a049" stroke-width="3" stroke-dasharray="8 7"/>
+<circle cx="-124" cy="182.85393258426967" r="5" fill="#842a36"/><circle cx="-93" cy="200.5766798805907" r="5" fill="#842a36"/><circle cx="-62" cy="209.70537408574188" r="5" fill="#842a36"/><circle cx="-31" cy="214.49099159328787" r="5" fill="#842a36"/><circle cx="0" cy="216" r="5" fill="#842a36"/><circle cx="31" cy="214.49099159328787" r="5" fill="#842a36"/><circle cx="62" cy="209.70537408574188" r="5" fill="#842a36"/><circle cx="93" cy="200.5766798805907" r="5" fill="#842a36"/><circle cx="124" cy="182.85393258426967" r="5" fill="#842a36"/>
+<g id="pulse"><ellipse cx="0" cy="143" rx="96" ry="38" stroke="#8b432c" stroke-width="6"/><ellipse cx="0" cy="143" rx="85" ry="29" stroke="#fffbc5" stroke-width="6"/></g>
+</g>
+<use href="#fly" transform="translate(105 135) rotate(-12) scale(.89)" color="#fa7662"/>
+<use href="#fly" transform="translate(535 135) rotate(12) scale(.89)" color="#59d5af"/>
+<g id="crewSticks"><use href="#stick" transform="translate(151 154) rotate(34)"/><use href="#stick" transform="translate(489 154) rotate(-34)"/></g>
+<g id="mySticks"><use href="#stick" transform="translate(219 231) rotate(46) scale(1.28)"/><use href="#stick" transform="translate(421 231) rotate(-46) scale(1.28)"/></g>
+</svg><button id="drum" data-label="drum" aria-describedby="status" disabled><svg aria-hidden="true" class="restLock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/></svg></button><span id="beat" hidden></span></div>
+<section id="panel">
+<div id="review" hidden><div class="row" id="rowA"><span dir="auto" data-text="crew"></span><div class="track"></div><button id="playA" data-label="playA"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg></button></div><div class="row" id="rowB"><span dir="auto" data-text="you"></span><div class="track"></div><button id="playB" data-label="playB"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg></button></div></div>
+<div class="actions">
+<button id="done"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l6 6L21 6"/></svg><span data-text="done"></span></button><button id="demo"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg><span data-text="demo"></span></button><button id="again"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7"/></svg><span data-text="again"></span></button><button id="new"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg><span data-text="new"></span></button><button id="stop"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></svg><span data-text="stop"></span></button><button id="resume"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg><span data-text="resume"></span></button>
+</div>
+<div id="speed"><span data-text="speed"></span><button id="normal"><span data-text="normal"></span></button><button id="slower"><span data-text="slower"></span></button></div>
+</section></main>
+<script>
+'use strict';
+(()=>{
+const dictionary={"en":{"drum.title":"Firefly Drum Crew","drum.watch":"Watch or listen to the drum crew.","drum.turn":"Your turn. Tap to start.","drum.done":"Done","drum.off":"Sound off","drum.rest":"Rest for one beat.","drum.early":"Tap {n} was early.","drum.late":"Tap {n} was late.","drum.extra":"Extra taps: {n}","drum.missing":"Missing taps: {n}","drum.fast":"Try a little faster.","drum.slow":"Try a little slower.","drum.shortGap":"The gap between taps {a} and {b} was too short.","drum.longGap":"The gap between taps {a} and {b} was too long.","drum.interrupted":"Your turn was interrupted. Try again.","drum.crew":"Drum crew","drum.you":"Your taps","drum.test":"Tap the drum to try it.","drum.demo":"Play the example","drum.new":"New rhythm","drum.again":"Try again","drum.free":"Lead the crew","drum.five":"5 beats · 3 taps","drum.seven":"7 beats · 4 taps","drum.normal":"Regular","drum.slower":"Slow","drum.on":"Sound on","drum.motion":"Reduce motion","drum.language":"Language","drum.drum":"Drum","drum.playing":"Tap the drum, then choose Done.","drum.same":"You matched the rhythm!","drum.retry":"Tap one at a time. Try again.","drum.echo":"The crew echoes your taps.","drum.playA":"Play the drum crew’s rhythm","drum.playB":"Play your taps","drum.stop":"Stop playback","drum.silent":"Audio unavailable. Play with sound off.","drum.temporary":"Practice here. Nothing is saved.","drum.blocked":"Can’t save here. Keep playing for now.","drum.old":"Another tab updated your progress. This tab isn’t saving right now. Reload to see what’s saved.","drum.age":"Ages 5–7","drum.category":"Creative play · Music and rhythm","drum.lead":"Watch the fireflies or listen. When the sticks change hands, tap the same rhythm on the drum.","drum.example":"Tap twice, wait for two beats, then tap once. Can you move the quick pair to the end?","drum.how":"Start with your first tap. Choose Done after your last one. Play both rows to hear where you paused.","drum.create":"Lead the crew to hear the fireflies play back your own rhythm.","drum.start":"Play now","drum.first":"Two quick taps at the start","drum.last":"Two quick taps at the end","drum.altA":"Two fireflies flank a golden drum. In both rows below it, dots on beats 1, 2 and 5 show two taps close together, then a long pause before the last tap.","drum.altB":"Two fireflies flank a golden drum. Both rows below it show a dot on beat 1, a long gap and two dots close together on beats 4 and 5.","drum.embed":"Embed this game","drum.copy":"Copy HTML","drum.copied":"HTML copied","drum.manual":"Select the code and copy it.","drum.wait":"Getting ready…","drum.skip":"Skip","drum.resume":"Replay the last turn","drum.settings":"Settings","drum.speed":"Example speed","drum.recap":"Tap {n} at {t} seconds.","drum.mode":"Choose a rhythm","drum.hit":"Tap the drum once.","drum.unsaved":"Another tab updated your progress. Your turn here wasn’t saved. Reload to see what was saved."},"es":{"drum.title":"Las luciérnagas del tambor","drum.watch":"Mira o escucha al grupo del tambor.","drum.turn":"Te toca. Da un golpe para empezar.","drum.done":"Listo","drum.off":"Sonido apagado","drum.rest":"Espera un pulso.","drum.early":"El golpe {n} llegó antes de tiempo.","drum.late":"El golpe {n} llegó tarde.","drum.extra":"Golpes de más: {n}","drum.missing":"Golpes que faltan: {n}","drum.fast":"Prueba un poco más rápido.","drum.slow":"Prueba un poco más despacio.","drum.shortGap":"La pausa entre los golpes {a} y {b} fue muy corta.","drum.longGap":"La pausa entre los golpes {a} y {b} fue muy larga.","drum.interrupted":"Tu turno se interrumpió. Inténtalo otra vez.","drum.crew":"Grupo del tambor","drum.you":"Tus golpes","drum.test":"Prueba a tocar el tambor.","drum.demo":"Reproducir el ejemplo","drum.new":"Nuevo ritmo","drum.again":"Volver a intentar","drum.free":"Guía al grupo","drum.five":"5 pulsos · 3 golpes","drum.seven":"7 pulsos · 4 golpes","drum.normal":"Normal","drum.slower":"Lento","drum.on":"Sonido encendido","drum.motion":"Reducir el movimiento","drum.language":"Idioma","drum.drum":"Tambor","drum.playing":"Toca el tambor y luego elige «Listo».","drum.same":"¡Tocaste el mismo ritmo!","drum.retry":"Da un golpe cada vez. Inténtalo otra vez.","drum.echo":"El grupo repite tus golpes.","drum.playA":"Reproducir el ritmo del grupo","drum.playB":"Reproducir tus golpes","drum.stop":"Detener reproducción","drum.silent":"El sonido no está disponible. Juega sin sonido.","drum.temporary":"Practica aquí. No se guarda nada.","drum.blocked":"Aquí no se puede guardar. Por ahora puedes seguir jugando.","drum.old":"Otra pestaña actualizó tu progreso. Esta pestaña no guarda cambios por ahora. Recarga la página para ver lo que se guardó.","drum.age":"De 5 a 7 años","drum.category":"Juego creativo · Música y ritmo","drum.lead":"Mira a las luciérnagas o escúchalas. Cuando pasen las baquetas, toca el mismo ritmo en el tambor.","drum.example":"Da dos golpes, deja pasar dos pulsos y da un golpe más. ¿Puedes poner los dos golpes seguidos al final?","drum.how":"El primer golpe marca el inicio. Después del último, elige «Listo». Reproduce las dos filas para oír dónde hiciste una pausa.","drum.create":"Guía al grupo y escucha cómo las luciérnagas repiten tu propio ritmo.","drum.start":"Jugar ahora","drum.first":"Dos golpes seguidos al inicio","drum.last":"Dos golpes seguidos al final","drum.altA":"Hay una luciérnaga a cada lado de un tambor dorado. En las dos filas de abajo, los puntos en los pulsos 1, 2 y 5 muestran dos golpes seguidos, una pausa larga y el último golpe.","drum.altB":"Hay una luciérnaga a cada lado de un tambor dorado. Las dos filas de abajo muestran un punto en el pulso 1, una pausa larga y dos puntos seguidos en los pulsos 4 y 5.","drum.embed":"Insertar este juego","drum.copy":"Copiar HTML","drum.copied":"HTML copiado","drum.manual":"Selecciona y copia el código.","drum.wait":"Preparando…","drum.skip":"Saltar","drum.resume":"Reproducir el último turno","drum.settings":"Ajustes","drum.speed":"Velocidad del ejemplo","drum.recap":"Golpe {n}, en el segundo {t}.","drum.mode":"Elige un ritmo","drum.hit":"Da un golpe al tambor.","drum.unsaved":"Otra pestaña actualizó tu progreso. El ritmo que tocaste aquí no se guardó. Recarga la página para ver lo que se guardó."},"pt-BR":{"drum.title":"Vagalumes do tambor","drum.watch":"Veja ou ouça a turma do tambor.","drum.turn":"Sua vez. Bata para começar.","drum.done":"Terminei","drum.off":"Som desligado","drum.rest":"Espere um tempo.","drum.early":"A batida {n} veio cedo.","drum.late":"A batida {n} veio tarde.","drum.extra":"Batidas a mais: {n}","drum.missing":"Batidas que faltaram: {n}","drum.fast":"Tente um pouco mais rápido.","drum.slow":"Tente um pouco mais devagar.","drum.shortGap":"A pausa entre as batidas {a} e {b} foi curta demais.","drum.longGap":"A pausa entre as batidas {a} e {b} foi longa demais.","drum.interrupted":"Sua vez foi interrompida. Tente de novo.","drum.crew":"Turma do tambor","drum.you":"Suas batidas","drum.test":"Bata no tambor para testar.","drum.demo":"Tocar o exemplo","drum.new":"Novo ritmo","drum.again":"Tentar de novo","drum.free":"Guie a turma","drum.five":"5 tempos · 3 batidas","drum.seven":"7 tempos · 4 batidas","drum.normal":"Normal","drum.slower":"Devagar","drum.on":"Som ligado","drum.motion":"Reduzir movimento","drum.language":"Idioma","drum.drum":"Tambor","drum.playing":"Toque o tambor e depois escolha «Terminei».","drum.same":"Você tocou o mesmo ritmo!","drum.retry":"Dê uma batida por vez. Tente de novo.","drum.echo":"A turma repete suas batidas.","drum.playA":"Tocar o ritmo da turma","drum.playB":"Tocar suas batidas","drum.stop":"Parar reprodução","drum.silent":"O áudio não está disponível. Jogue sem som.","drum.temporary":"Pratique aqui. Nada é salvo.","drum.blocked":"Não dá para salvar aqui. Por enquanto, pode continuar jogando.","drum.old":"Outra aba atualizou seu progresso. Esta aba não está salvando agora. Recarregue a página para ver o que foi salvo.","drum.age":"De 5 a 7 anos","drum.category":"Brincadeira criativa · Música e ritmo","drum.lead":"Veja ou escute os vagalumes. Quando eles passarem as baquetas, toque o mesmo ritmo no tambor.","drum.example":"Dê duas batidas, espere dois tempos e bata mais uma vez. Dá para pôr as duas batidas juntinhas no fim?","drum.how":"Comece com a primeira batida. Depois da última, escolha «Terminei». Toque as duas fileiras para ouvir onde você fez a pausa.","drum.create":"Guie a turma e ouça os vagalumes repetirem o ritmo que você criou.","drum.start":"Jogar agora","drum.first":"Duas batidas juntas no início","drum.last":"Duas batidas juntas no fim","drum.altA":"Há um vagalume de cada lado de um tambor dourado. Nas duas fileiras abaixo, os pontos nos tempos 1, 2 e 5 mostram duas batidas juntas, uma pausa longa e a última batida.","drum.altB":"Há um vagalume de cada lado de um tambor dourado. Nas duas fileiras abaixo, há um ponto no tempo 1, uma pausa longa e dois pontos próximos nos tempos 4 e 5.","drum.embed":"Incorporar este jogo","drum.copy":"Copiar HTML","drum.copied":"HTML copiado","drum.manual":"Selecione o código e copie.","drum.wait":"Preparando…","drum.skip":"Pular","drum.resume":"Reproduzir a última rodada","drum.settings":"Configurações","drum.speed":"Velocidade do exemplo","drum.recap":"Batida {n}, na marca de {t} s.","drum.mode":"Escolha um ritmo","drum.hit":"Bata uma vez no tambor.","drum.unsaved":"Outra aba atualizou seu progresso. O ritmo que você tocou aqui não foi salvo. Recarregue a página para ver o que foi salvo."},"fr":{"drum.title":"Les lucioles du tambour","drum.watch":"Regarde ou écoute la bande au tambour.","drum.turn":"À toi. Frappe le tambour pour commencer.","drum.done":"J’ai fini","drum.off":"Son coupé","drum.rest":"Attends un temps.","drum.early":"Le coup {n} est arrivé trop tôt.","drum.late":"Le coup {n} est arrivé trop tard.","drum.extra":"Coups en trop : {n}","drum.missing":"Coups manquants : {n}","drum.fast":"Essaie un peu plus vite.","drum.slow":"Essaie un peu plus lentement.","drum.shortGap":"La pause entre les coups {a} et {b} était trop courte.","drum.longGap":"La pause entre les coups {a} et {b} était trop longue.","drum.interrupted":"Ton tour a été interrompu. Réessaie.","drum.crew":"La bande au tambour","drum.you":"Tes coups","drum.test":"Frappe le tambour pour essayer.","drum.demo":"Jouer l’exemple","drum.new":"Nouveau rythme","drum.again":"Réessayer","drum.free":"Mène la bande","drum.five":"5 temps · 3 coups","drum.seven":"7 temps · 4 coups","drum.normal":"Normal","drum.slower":"Lent","drum.on":"Son activé","drum.motion":"Réduire les animations","drum.language":"Langue","drum.drum":"Tambour","drum.playing":"Joue du tambour, puis choisis « J’ai fini ».","drum.same":"Tu as joué le même rythme !","drum.retry":"Frappe un coup à la fois. Réessaie.","drum.echo":"La bande répète tes coups.","drum.playA":"Jouer le rythme de la bande","drum.playB":"Jouer tes coups","drum.stop":"Arrêter la lecture","drum.silent":"Le son est indisponible. Tu peux jouer sans son.","drum.temporary":"Entraîne-toi ici. Rien n’est enregistré.","drum.blocked":"Impossible d’enregistrer ici. Tu peux continuer à jouer pour l’instant.","drum.old":"Un autre onglet a mis à jour ta partie. Cet onglet n’enregistre plus tes changements pour le moment. Recharge la page pour voir ce qui a été enregistré.","drum.age":"De 5 à 7 ans","drum.category":"Jeu créatif · Musique et rythme","drum.lead":"Regarde les lucioles ou écoute-les. Quand les baguettes changent de mains, joue le même rythme sur le tambour.","drum.example":"Frappe deux fois, laisse passer deux temps, puis frappe une fois. Peux-tu mettre les deux coups rapprochés à la fin ?","drum.how":"Ton premier coup donne le départ. Après le dernier, choisis « J’ai fini ». Joue les deux lignes pour entendre où tu as fait une pause.","drum.create":"Mène la bande et écoute les lucioles rejouer le rythme que tu as inventé.","drum.start":"Jouer maintenant","drum.first":"Deux coups rapprochés au début","drum.last":"Deux coups rapprochés à la fin","drum.altA":"Deux lucioles entourent un tambour doré. Dans les deux lignes en dessous, les points aux temps 1, 2 et 5 montrent deux coups rapprochés, puis une longue pause avant le dernier coup.","drum.altB":"Deux lucioles entourent un tambour doré. Les deux lignes en dessous montrent un point au temps 1, une longue pause, puis deux points rapprochés aux temps 4 et 5.","drum.embed":"Intégrer ce jeu","drum.copy":"Copier le HTML","drum.copied":"HTML copié","drum.manual":"Sélectionne le code et copie-le.","drum.wait":"On se prépare…","drum.skip":"Passer","drum.resume":"Rejouer le dernier tour","drum.settings":"Réglages","drum.speed":"Vitesse de l’exemple","drum.recap":"Coup {n} à {t} s.","drum.mode":"Choisis un rythme","drum.hit":"Frappe une fois sur le tambour.","drum.unsaved":"Un autre onglet a mis à jour ta progression. Le rythme que tu as joué ici n’a pas été enregistré. Recharge la page pour voir ce qui a été enregistré."},"de":{"drum.title":"Die Glühwürmchen-Trommelbande","drum.watch":"Schau der Trommelbande zu oder hör ihr zu.","drum.turn":"Du bist dran. Trommle los!","drum.done":"Fertig","drum.off":"Ton aus","drum.rest":"Setz einen Takt­schlag aus.","drum.early":"Schlag {n} kam zu früh.","drum.late":"Schlag {n} kam zu spät.","drum.extra":"Schläge zu viel: {n}","drum.missing":"Fehlende Schläge: {n}","drum.fast":"Versuch es etwas schneller.","drum.slow":"Versuch es etwas langsamer.","drum.shortGap":"Die Pause zwischen Schlag {a} und {b} war zu kurz.","drum.longGap":"Die Pause zwischen Schlag {a} und {b} war zu lang.","drum.interrupted":"Deine Runde wurde unterbrochen. Versuch es noch mal.","drum.crew":"Trommelbande","drum.you":"Deine Schläge","drum.test":"Probier die Trommel aus.","drum.demo":"Beispiel abspielen","drum.new":"Neuer Rhythmus","drum.again":"Noch mal versuchen","drum.free":"Gib den Takt vor","drum.five":"5 Beats · 3 Schläge","drum.seven":"7 Beats · 4 Schläge","drum.normal":"Normal","drum.slower":"Langsam","drum.on":"Ton an","drum.motion":"Weniger Bewegung","drum.language":"Sprache","drum.drum":"Trommel","drum.playing":"Trommle und wähle dann „Fertig“.","drum.same":"Du hast den Rhythmus getroffen!","drum.retry":"Trommle einen Schlag nach dem anderen. Versuch es noch mal.","drum.echo":"Die Trommelbande spielt deine Schläge nach.","drum.playA":"Rhythmus der Trommelbande abspielen","drum.playB":"Deine Schläge abspielen","drum.stop":"Wiedergabe stoppen","drum.silent":"Ton nicht verfügbar. Du kannst ohne Ton spielen.","drum.temporary":"Übe hier. Es wird nichts gespeichert.","drum.blocked":"Hier kann nicht gespeichert werden. Du kannst erst mal weiterspielen.","drum.old":"Ein anderer Tab hat deinen Spielstand geändert. Dieser Tab speichert gerade keine Änderungen. Lade die Seite neu, um zu sehen, was gespeichert ist.","drum.age":"5–7 Jahre","drum.category":"Kreatives Spiel · Musik und Rhythmus","drum.lead":"Schau den Glühwürmchen zu oder hör ihnen zu. Wenn sie die Trommelstöcke weitergeben, trommle denselben Rhythmus.","drum.example":"Trommle zweimal, warte zwei Taktschläge und trommle einmal. Kannst du die zwei Schläge dicht hintereinander ans Ende setzen?","drum.how":"Mit deinem ersten Schlag geht’s los. Wähle nach dem letzten „Fertig“. Spiel beide Reihen ab und hör, wo du eine Pause gemacht hast.","drum.create":"Führe die Trommelbande an und hör zu, wie die Glühwürmchen deinen eigenen Rhythmus nachspielen.","drum.start":"Jetzt spielen","drum.first":"Zwei schnelle Schläge am Anfang","drum.last":"Zwei schnelle Schläge am Ende","drum.altA":"Zwei Glühwürmchen stehen neben einer goldenen Trommel, eins auf jeder Seite. In beiden Reihen darunter markieren Punkte die Taktschläge 1, 2 und 5: zwei kurze Schläge dicht hintereinander, dann eine lange Pause vor dem letzten Schlag.","drum.altB":"Zwei Glühwürmchen stehen neben einer goldenen Trommel, eins auf jeder Seite. Beide Reihen darunter zeigen einen Punkt auf Taktschlag 1, eine lange Pause und zwei Punkte dicht beieinander auf den Taktschlägen 4 und 5.","drum.embed":"Dieses Spiel einbetten","drum.copy":"HTML kopieren","drum.copied":"HTML kopiert","drum.manual":"Markiere und kopiere den Code.","drum.wait":"Gleich geht’s los…","drum.skip":"Überspringen","drum.resume":"Letzte Runde abspielen","drum.settings":"Einstellungen","drum.speed":"Tempo des Beispiels","drum.recap":"Schlag {n} nach {t} s.","drum.mode":"Wähle einen Rhythmus","drum.hit":"Schlag einmal auf die Trommel.","drum.unsaved":"Ein anderer Tab hat deinen Spielfortschritt aktualisiert. Dein Trommelrhythmus hier wurde nicht gespeichert. Lade die Seite neu, um zu sehen, was gespeichert wurde."},"ja":{"drum.title":"ほたるのたいこ隊","drum.watch":"たいこ隊を見たり、音を聞いたりしよう。","drum.turn":"きみの番。たいこをたたいて始めよう。","drum.done":"おしまい","drum.off":"音オフ","drum.rest":"1拍おやすみ。","drum.early":"{n}回目は早かったよ。","drum.late":"{n}回目は遅かったよ。","drum.extra":"多かった回数：{n}","drum.missing":"足りなかった回数：{n}","drum.fast":"もう少し速くたたいてみよう。","drum.slow":"もう少しゆっくりたたいてみよう。","drum.shortGap":"{a}回目と{b}回目の間が短すぎたよ。","drum.longGap":"{a}回目と{b}回目の間が長すぎたよ。","drum.interrupted":"とちゅうで止まったよ。もう一度やってみよう。","drum.crew":"たいこ隊","drum.you":"きみがたたいた音","drum.test":"たいこをたたいてみよう。","drum.demo":"お手本を再生","drum.new":"新しいリズム","drum.again":"もう一度","drum.free":"たいこ隊をリード","drum.five":"5拍・3回たたく","drum.seven":"7拍・4回たたく","drum.normal":"ふつう","drum.slower":"ゆっくり","drum.on":"音オン","drum.motion":"動きをへらす","drum.language":"言語","drum.drum":"たいこ","drum.playing":"たいこをたたいて、終わったら「おしまい」をえらぼう。","drum.same":"同じリズムでたたけたよ！","drum.retry":"1回ずつたたこう。もう一度やってみよう。","drum.echo":"たいこ隊がきみの音をまねするよ。","drum.playA":"たいこ隊のリズムを再生","drum.playB":"きみがたたいた音を再生","drum.stop":"再生を止める","drum.silent":"音が出ません。音なしで遊ぼう。","drum.temporary":"ここで練習できるよ。記録は残らないよ。","drum.blocked":"ここでは保存できないよ。今はそのまま遊べるよ。","drum.old":"別のタブでプレイの記録が更新されたよ。このタブでは今は保存できないよ。ページを読みこみ直すと、保存してある内容が見られるよ。","drum.age":"5〜7歳","drum.category":"創作あそび・音楽とリズム","drum.lead":"ほたるを見たり、音を聞いたりしよう。ばちがわたったら、同じリズムでたいこをたたこう。","drum.example":"2回たたいて、2拍休んで、1回たたこう。続けてたたく2回を最後にできるかな？","drum.how":"1回目をたたくと始まるよ。最後にたたいたら「おしまい」をえらぼう。2つの列を再生して、どこで休んだか聞こう。","drum.create":"自分のリズムでたいこ隊をリードしよう。ほたるがまねする音を聞いてみよう。","drum.start":"今すぐ遊ぶ","drum.first":"はじめに続けて2回","drum.last":"おわりに続けて2回","drum.altA":"金色のたいこの両側にほたるが1匹ずついる。下の2列はどちらも1拍目、2拍目、5拍目に点がある。続けて2回たたいて、長く休んでから最後に1回たたく。","drum.altB":"金色のたいこの両側にほたるが1匹ずついる。下の2列はどちらも1拍目に点があり、長い間が空いて、4拍目と5拍目に点が並ぶ。","drum.embed":"このゲームを埋め込む","drum.copy":"HTMLをコピー","drum.copied":"HTMLをコピーしました","drum.manual":"コードを選んでコピーしてね。","drum.wait":"じゅんび中…","drum.skip":"スキップ","drum.resume":"前の演奏をもう一度","drum.settings":"せってい","drum.speed":"お手本の速さ","drum.recap":"{n}回目は{t}秒のところ。","drum.mode":"リズムをえらぼう","drum.hit":"たいこを1回たたこう。","drum.unsaved":"別のタブでゲームの進み具合が更新されたよ。ここでたたいたリズムは保存されなかったよ。ページを読み込み直すと、保存された内容を見られるよ。"},"ko":{"drum.title":"반딧불이 북소리단","drum.watch":"북소리단을 보거나 소리를 들어요.","drum.turn":"이제 네 차례예요. 북을 두드려 시작해요.","drum.done":"다 했어요","drum.off":"소리 꺼짐","drum.rest":"한 박 쉬어요.","drum.early":"{n}번째 두드림이 빨랐어요.","drum.late":"{n}번째 두드림이 늦었어요.","drum.extra":"더 친 횟수: {n}","drum.missing":"모자란 횟수: {n}","drum.fast":"조금 더 빠르게 해 봐요.","drum.slow":"조금 더 천천히 해 봐요.","drum.shortGap":"{a}번째와 {b}번째 사이를 너무 짧게 쉬었어요.","drum.longGap":"{a}번째와 {b}번째 사이를 너무 길게 쉬었어요.","drum.interrupted":"차례가 중간에 멈췄어요. 다시 해 봐요.","drum.crew":"북소리단","drum.you":"내가 두드린 소리","drum.test":"북을 두드려 봐요.","drum.demo":"예시 재생","drum.new":"새 리듬","drum.again":"다시 해 보기","drum.free":"북소리단 이끌기","drum.five":"5박 · 3번 치기","drum.seven":"7박 · 4번 치기","drum.normal":"보통","drum.slower":"느리게","drum.on":"소리 켜짐","drum.motion":"움직임 줄이기","drum.language":"언어","drum.drum":"북","drum.playing":"북을 두드린 다음 ‘다 했어요’를 골라요.","drum.same":"같은 리듬으로 두드렸어요!","drum.retry":"한 번에 한 번씩 두드려요. 다시 해 봐요.","drum.echo":"북소리단이 네가 두드린 대로 따라 쳐요.","drum.playA":"북소리단 리듬 재생","drum.playB":"내가 두드린 소리 재생","drum.stop":"재생 멈추기","drum.silent":"소리를 낼 수 없어요. 소리 없이 놀아요.","drum.temporary":"여기서 연습해요. 기록은 저장되지 않아요.","drum.blocked":"여기서는 저장할 수 없어요. 일단 계속 놀 수 있어요.","drum.old":"다른 탭에서 진행 상황이 바뀌었어. 이 탭에서는 지금 저장되지 않아. 새로고침해서 저장된 내용을 확인해 봐.","drum.age":"5~7세","drum.category":"창작 놀이 · 음악과 리듬","drum.lead":"반딧불이를 보거나 소리를 들어요. 북채가 넘어오면 같은 리듬으로 북을 쳐요.","drum.example":"두 번 치고, 두 박 쉬고, 한 번 쳐요. 붙어 있는 두 번을 맨 뒤로 옮길 수 있나요?","drum.how":"첫 번째 두드림으로 시작해요. 마지막에 ‘다 했어요’를 골라요. 두 줄을 재생해 어디서 쉬었는지 들어요.","drum.create":"북소리단을 이끌어 봐요. 반딧불이가 내가 만든 리듬을 따라 쳐요.","drum.start":"지금 놀기","drum.first":"처음에 붙여서 두 번","drum.last":"마지막에 붙여서 두 번","drum.altA":"금빛 북 양쪽에 반딧불이가 한 마리씩 있어요. 아래 두 줄 모두 1, 2, 5번째 박에 점이 있어요. 두 번 연달아 치고 길게 쉰 뒤 마지막으로 한 번 쳐요.","drum.altB":"금빛 북 양쪽에 반딧불이가 한 마리씩 있어요. 아래 두 줄 모두 첫 박에 점이 있고, 긴 간격 뒤 4번째와 5번째 박에 점이 나란히 있어요.","drum.embed":"이 게임 삽입하기","drum.copy":"HTML 복사","drum.copied":"HTML을 복사했어요","drum.manual":"코드를 선택해 복사하세요.","drum.wait":"준비 중…","drum.skip":"건너뛰기","drum.resume":"지난 차례 다시 재생","drum.settings":"설정","drum.speed":"예시 속도","drum.recap":"{n}번째 두드림, {t}초 지점.","drum.mode":"리듬을 골라요","drum.hit":"북을 한 번 두드려요.","drum.unsaved":"다른 탭에서 게임 진행 상황이 바뀌었어. 여기서 연주한 리듬은 저장되지 않았어. 페이지를 새로고침하면 저장된 내용을 볼 수 있어."},"ar":{"drum.title":"فرقة اليراعات للطبول","drum.watch":"شاهد فرقة الطبول أو استمع إليها.","drum.turn":"حان دورك. اضرب الطبل لتبدأ.","drum.done":"تمّ","drum.off":"الصوت مكتوم","drum.rest":"توقّف لنبضة واحدة.","drum.early":"جاءت الضربة رقم {n} مبكرًا.","drum.late":"جاءت الضربة رقم {n} متأخرة.","drum.extra":"ضربات زائدة: {n}","drum.missing":"ضربات ناقصة: {n}","drum.fast":"جرّب أسرع قليلًا.","drum.slow":"جرّب أبطأ قليلًا.","drum.shortGap":"كانت الوقفة بين الضربتين {a} و{b} قصيرة جدًا.","drum.longGap":"كانت الوقفة بين الضربتين {a} و{b} طويلة جدًا.","drum.interrupted":"توقّف دورك في منتصف اللعب. جرّب مجددًا.","drum.crew":"فرقة الطبول","drum.you":"ضرباتك","drum.test":"جرّب ضرب الطبل.","drum.demo":"شغّل المثال","drum.new":"إيقاع جديد","drum.again":"جرّب مجددًا","drum.free":"قُد الفرقة","drum.five":"٥ نبضات · ٣ ضربات","drum.seven":"٧ نبضات · ٤ ضربات","drum.normal":"عادي","drum.slower":"بطيء","drum.on":"الصوت يعمل","drum.motion":"تقليل الحركة","drum.language":"اللغة","drum.drum":"الطبل","drum.playing":"اضرب الطبل، ثم اختر «تمّ».","drum.same":"لقد عزفت الإيقاع نفسه!","drum.retry":"اضرب ضربة واحدة كل مرة. جرّب مجددًا.","drum.echo":"تكرّر الفرقة ضرباتك.","drum.playA":"تشغيل إيقاع فرقة الطبول","drum.playB":"تشغيل ضرباتك","drum.stop":"إيقاف التشغيل","drum.silent":"الصوت غير متاح. يمكنك اللعب من دون صوت.","drum.temporary":"تدرّب هنا. لن يُحفَظ شيء.","drum.blocked":"لا يمكن الحفظ هنا. يمكنك مواصلة اللعب الآن.","drum.old":"حدّثت علامة تبويب أخرى تقدّمك. هذه الصفحة لا تحفظ التغييرات الآن. أعد تحميلها لترى ما حُفظ.","drum.age":"للأعمار من ٥ إلى ٧ سنوات","drum.category":"لعب إبداعي · موسيقى وإيقاع","drum.lead":"شاهد اليراعات أو استمع إليها. عندما تنتقل عصي الطبل، اعزف الإيقاع نفسه على الطبل.","drum.example":"اضرب مرتين، وانتظر نبضتين، ثم اضرب مرة. هل يمكنك وضع الضربتين المتقاربتين في النهاية؟","drum.how":"ابدأ بضربتك الأولى. بعد آخر ضربة اختر «تمّ». شغّل الصفّين لتسمع أين توقّفت.","drum.create":"قُد الفرقة لتسمع اليراعات تعيد عزف إيقاعك الخاص.","drum.start":"العب الآن","drum.first":"ضربتان متقاربتان في البداية","drum.last":"ضربتان متقاربتان في النهاية","drum.altA":"يراعة على كل جانب من طبل ذهبي. في الصفّين أسفله، تُظهر النقاط عند النبضات ١ و٢ و٥ ضربتين متقاربتين، ثم وقفة طويلة قبل الضربة الأخيرة.","drum.altB":"يراعة على كل جانب من طبل ذهبي. في الصفّين أسفله، تظهر نقطة عند النبضة ١، ثم وقفة طويلة ونقطتان متقاربتان عند النبضتين ٤ و٥.","drum.embed":"تضمين هذه اللعبة","drum.copy":"نسخ HTML","drum.copied":"تم نسخ HTML","drum.manual":"حدّد الرمز وانسخه.","drum.wait":"جارٍ الاستعداد…","drum.skip":"تخطّي","drum.resume":"إعادة تشغيل الدور السابق","drum.settings":"الإعدادات","drum.speed":"سرعة المثال","drum.recap":"الضربة رقم {n} عند علامة {t} ث.","drum.mode":"اختر إيقاعًا","drum.hit":"اضرب الطبل مرة واحدة.","drum.unsaved":"تم تحديث تقدّمك في علامة تبويب أخرى. لم يُحفَظ الإيقاع الذي عزفته هنا. أعد تحميل الصفحة لترى ما تمّ حفظه."},"hi":{"drum.title":"जुगनुओं की ढोल टोली","drum.watch":"ढोल टोली को देखो या सुनो।","drum.turn":"अब तुम्हारी बारी। एक थाप देकर शुरू करो।","drum.done":"हो गया","drum.off":"आवाज़ बंद","drum.rest":"एक मात्रा रुको।","drum.early":"थाप {n} जल्दी पड़ गई।","drum.late":"थाप {n} देर से पड़ी।","drum.extra":"ज़्यादा थापें: {n}","drum.missing":"कम पड़ी थापें: {n}","drum.fast":"थोड़ा तेज़ बजाकर देखो।","drum.slow":"थोड़ा धीरे बजाकर देखो।","drum.shortGap":"थाप {a} और {b} के बीच का ठहराव बहुत छोटा था।","drum.longGap":"थाप {a} और {b} के बीच का ठहराव बहुत लंबा था।","drum.interrupted":"तुम्हारी बारी बीच में रुक गई। फिर से कोशिश करो।","drum.crew":"ढोल टोली","drum.you":"तुम्हारी थापें","drum.test":"ढोल बजाकर देखो।","drum.demo":"उदाहरण चलाएँ","drum.new":"नई ताल","drum.again":"फिर कोशिश करो","drum.free":"टोली की अगुवाई करो","drum.five":"5 मात्राएँ · 3 थापें","drum.seven":"7 मात्राएँ · 4 थापें","drum.normal":"सामान्य","drum.slower":"धीमी","drum.on":"आवाज़ चालू","drum.motion":"हलचल कम करें","drum.language":"भाषा","drum.drum":"ढोल","drum.playing":"ढोल बजाओ, फिर «हो गया» चुनो।","drum.same":"तुमने वही ताल बजाई!","drum.retry":"एक बार में एक थाप दो। फिर कोशिश करो।","drum.echo":"टोली तुम्हारी थापें दोहराती है।","drum.playA":"ढोल टोली की ताल चलाएँ","drum.playB":"अपनी थापें चलाएँ","drum.stop":"बजना रोकें","drum.silent":"आवाज़ उपलब्ध नहीं है। बिना आवाज़ के खेलो।","drum.temporary":"यहाँ अभ्यास करो। कुछ भी सेव नहीं होगा।","drum.blocked":"यहाँ सेव नहीं कर सकते। अभी खेलते रहो।","drum.old":"दूसरे टैब में तुम्हारी प्रगति बदली है। इस टैब में अभी बदलाव सहेजे नहीं जा रहे हैं। जो सहेजा गया है, उसे देखने के लिए पेज फिर से लोड करो।","drum.age":"उम्र 5–7 साल","drum.category":"रचनात्मक खेल · संगीत और ताल","drum.lead":"जुगनुओं को देखो या सुनो। जब ढोल की छड़ियाँ तुम्हें मिलें, तो ढोल पर वही ताल बजाओ।","drum.example":"दो थापें दो, दो मात्राएँ रुको, फिर एक थाप दो। क्या पास-पास वाली दो थापें अंत में रख सकते हो?","drum.how":"पहली थाप से शुरू करो। आखिरी थाप के बाद «हो गया» चुनो। दोनों कतारें बजाकर सुनो कि तुम कहाँ रुके।","drum.create":"टोली की अगुवाई करो और सुनो कि जुगनू तुम्हारी बनाई ताल कैसे बजाते हैं।","drum.start":"अभी खेलो","drum.first":"शुरू में दो पास-पास की थापें","drum.last":"अंत में दो पास-पास की थापें","drum.altA":"सुनहरे ढोल के दोनों ओर एक-एक जुगनू है। नीचे की दोनों कतारों में मात्रा 1, 2 और 5 पर बिंदु हैं। पहले दो थापें पास-पास हैं, फिर लंबे ठहराव के बाद आखिरी थाप है।","drum.altB":"सुनहरे ढोल के दोनों ओर एक-एक जुगनू है। नीचे की दोनों कतारों में मात्रा 1 पर एक बिंदु है। लंबे ठहराव के बाद मात्रा 4 और 5 पर दो पास-पास के बिंदु हैं।","drum.embed":"यह गेम एम्बेड करें","drum.copy":"HTML कॉपी करें","drum.copied":"HTML कॉपी हो गया","drum.manual":"कोड चुनकर कॉपी करें।","drum.wait":"तैयारी हो रही है…","drum.skip":"छोड़ें","drum.resume":"पिछली बारी फिर सुनें","drum.settings":"सेटिंग्स","drum.speed":"उदाहरण की रफ़्तार","drum.recap":"थाप {n}, समय {t} सेकंड।","drum.mode":"एक ताल चुनो","drum.hit":"ढोल पर एक थाप दो।","drum.unsaved":"दूसरे टैब में तुम्हारे खेल की प्रगति अपडेट हुई। तुमने यहाँ जो ताल बजाई, वह सेव नहीं हुई। जो सेव हुआ है, उसे देखने के लिए पेज फिर से लोड करो।"},"zh":{"drum.title":"萤火鼓队","drum.watch":"看看鼓队怎么敲，或听听鼓声。","drum.turn":"轮到你了，敲一下开始。","drum.done":"敲完了","drum.off":"声音已关","drum.rest":"这一拍不敲。","drum.early":"第 {n} 下敲早了。","drum.late":"第 {n} 下敲晚了。","drum.extra":"多敲了 {n} 下","drum.missing":"少敲了 {n} 下","drum.fast":"试试敲快一点。","drum.slow":"试试敲慢一点。","drum.shortGap":"第 {a} 下和第 {b} 下之间停得太短了。","drum.longGap":"第 {a} 下和第 {b} 下之间停得太长了。","drum.interrupted":"这次中断了，再试一次。","drum.crew":"鼓队","drum.you":"你敲的节奏","drum.test":"敲敲鼓试试。","drum.demo":"播放示范","drum.new":"新节奏","drum.again":"再试一次","drum.free":"带鼓队领拍","drum.five":"5 拍 · 敲 3 下","drum.seven":"7 拍 · 敲 4 下","drum.normal":"常速","drum.slower":"慢速","drum.on":"声音已开","drum.motion":"减少动画","drum.language":"语言","drum.drum":"鼓","drum.playing":"敲鼓，然后选「敲完了」。","drum.same":"你敲出了同样的节奏！","drum.retry":"一次敲一下，再试一次。","drum.echo":"鼓队跟着你敲一遍。","drum.playA":"播放鼓队的节奏","drum.playB":"播放你敲的节奏","drum.stop":"停止播放","drum.silent":"声音不可用，可以静音玩。","drum.temporary":"在这里练习，记录不会保存。","drum.blocked":"这里无法保存，可以先继续玩。","drum.old":"另一页更新了进度。本页暂不保存。刷新可载入已保存的内容。","drum.age":"5–7 岁","drum.category":"创意游戏 · 音乐与节奏","drum.lead":"看看萤火虫怎么敲，或听听鼓声。鼓槌交到你手里时，敲出同样的节奏。","drum.example":"敲两下，空两拍，再敲一下。你能把挨着的两下移到最后吗？","drum.how":"敲第一下就开始。敲完最后一下，选「敲完了」。播放两行节奏，听听你在哪里停了一会儿。","drum.create":"给鼓队领拍，听萤火虫回敲你编的节奏。","drum.start":"开始玩","drum.first":"开头两下挨着","drum.last":"末尾两下挨着","drum.altA":"金色鼓的两边各有一只萤火虫。鼓下两行都在第 1、2、5 拍有圆点，表示先敲挨着的两下，停一会儿，再敲最后一下。","drum.altB":"金色鼓的两边各有一只萤火虫。鼓下两行都在第 1 拍有一个圆点，隔一段长停顿后，第 4、5 拍有两个挨着的圆点。","drum.embed":"嵌入此游戏","drum.copy":"复制 HTML","drum.copied":"已复制 HTML","drum.manual":"选中代码并复制。","drum.wait":"准备中…","drum.skip":"跳过","drum.resume":"重播上一轮","drum.settings":"设置","drum.speed":"示范速度","drum.recap":"第 {n} 下在第 {t} 秒。","drum.mode":"选个节奏","drum.hit":"敲一下鼓。","drum.unsaved":"另一页更新了进度。你这次敲的节奏没有保存。刷新可查看已保存的内容。"},"ru":{"drum.title":"Светлячки-барабанщики","drum.watch":"Смотри, как играет команда, или слушай её.","drum.turn":"Твой ход. Ударь в барабан, чтобы начать.","drum.done":"Готово","drum.off":"Звук выключен","drum.rest":"Пропусти одну долю.","drum.early":"Удар {n} прозвучал рано.","drum.late":"Удар {n} прозвучал поздно.","drum.extra":"Лишних ударов: {n}","drum.missing":"Пропущено ударов: {n}","drum.fast":"Попробуй чуть быстрее.","drum.slow":"Попробуй чуть медленнее.","drum.shortGap":"Пауза между ударами {a} и {b} была слишком короткой.","drum.longGap":"Пауза между ударами {a} и {b} была слишком длинной.","drum.interrupted":"Твой ход прервался. Попробуй ещё раз.","drum.crew":"Команда барабанщиков","drum.you":"Твои удары","drum.test":"Попробуй ударить в барабан.","drum.demo":"Послушать пример","drum.new":"Новый ритм","drum.again":"Попробовать ещё раз","drum.free":"Возглавь команду","drum.five":"5 долей · 3 удара","drum.seven":"7 долей · 4 удара","drum.normal":"Обычный","drum.slower":"Медленный","drum.on":"Звук включён","drum.motion":"Меньше движения","drum.language":"Язык","drum.drum":"Барабан","drum.playing":"Поиграй на барабане, потом выбери «Готово».","drum.same":"Ты повторил ритм!","drum.retry":"Бей по одному разу. Попробуй ещё раз.","drum.echo":"Команда повторяет твои удары.","drum.playA":"Воспроизвести ритм команды","drum.playB":"Воспроизвести твои удары","drum.stop":"Остановить воспроизведение","drum.silent":"Звук недоступен. Можно играть без звука.","drum.temporary":"Тренируйся здесь. Ничего не сохраняется.","drum.blocked":"Здесь не получается сохранить игру. Пока можно играть дальше.","drum.old":"В другой вкладке обновился ход игры. В этой вкладке изменения пока не сохраняются. Обнови страницу, чтобы увидеть, что уже сохранено.","drum.age":"5–7 лет","drum.category":"Творческая игра · Музыка и ритм","drum.lead":"Смотри на светлячков или слушай их. Когда палочки передадут тебе, повтори тот же ритм на барабане.","drum.example":"Ударь два раза, подожди две доли и ударь ещё раз. Получится поставить два близких удара в конец?","drum.how":"Первый удар даёт старт. После последнего выбери «Готово». Воспроизведи обе строки, чтобы услышать, где была пауза.","drum.create":"Возглавь команду и послушай, как светлячки повторят придуманный тобой ритм.","drum.start":"Играть сейчас","drum.first":"Два быстрых удара в начале","drum.last":"Два быстрых удара в конце","drum.altA":"По бокам золотого барабана два светлячка. В обеих строках под ним точки на долях 1, 2 и 5 показывают два близких удара, затем длинную паузу перед последним ударом.","drum.altB":"По бокам золотого барабана два светлячка. В обеих строках под ним одна точка на доле 1, длинная пауза и две точки рядом на долях 4 и 5.","drum.embed":"Встроить игру","drum.copy":"Копировать HTML","drum.copied":"HTML скопирован","drum.manual":"Выдели и скопируй код.","drum.wait":"Готовимся…","drum.skip":"Пропустить","drum.resume":"Воспроизвести прошлый ход","drum.settings":"Настройки","drum.speed":"Темп примера","drum.recap":"Удар {n} на отметке {t} с.","drum.mode":"Выбери ритм","drum.hit":"Ударь в барабан один раз.","drum.unsaved":"В другой вкладке обновился твой прогресс. Твой ритм здесь не сохранился. Обнови страницу, чтобы увидеть, что сохранилось."},"he":{"drum.title":"להקת הגחליליות המתופפות","drum.watch":"אפשר לצפות בלהקת המתופפים או להקשיב לה.","drum.turn":"תורך. תיפוף אחד ומתחילים.","drum.done":"סיימתי","drum.off":"הצליל כבוי","drum.rest":"מחכים פעימה אחת.","drum.early":"מכה {n} הגיעה מוקדם מדי.","drum.late":"מכה {n} הגיעה מאוחר מדי.","drum.extra":"מכות מיותרות: {n}","drum.missing":"מכות חסרות: {n}","drum.fast":"אפשר לנסות קצת יותר מהר.","drum.slow":"אפשר לנסות קצת יותר לאט.","drum.shortGap":"ההפסקה בין מכה {a} למכה {b} הייתה קצרה מדי.","drum.longGap":"ההפסקה בין מכה {a} למכה {b} הייתה ארוכה מדי.","drum.interrupted":"התור נקטע. אפשר לנסות שוב.","drum.crew":"להקת המתופפים","drum.you":"התיפוף שלך","drum.test":"אפשר לנסות לתופף על התוף.","drum.demo":"השמעת ההדגמה","drum.new":"קצב חדש","drum.again":"לנסות שוב","drum.free":"להוביל את הלהקה","drum.five":"5 פעימות · 3 מכות","drum.seven":"7 פעימות · 4 מכות","drum.normal":"רגיל","drum.slower":"איטי","drum.on":"הצליל פועל","drum.motion":"הפחתת תנועה","drum.language":"שפה","drum.drum":"תוף","drum.playing":"מתופפים על התוף ואז בוחרים ״סיימתי״.","drum.same":"התיפוף שלך תאם לקצב!","drum.retry":"מתופפים מכה אחת בכל פעם. אפשר לנסות שוב.","drum.echo":"הלהקה חוזרת על התיפוף שלך.","drum.playA":"השמעת הקצב של הלהקה","drum.playB":"השמעת התיפוף שלך","drum.stop":"עצירת ההשמעה","drum.silent":"הצליל אינו זמין. אפשר לשחק בשקט.","drum.temporary":"אפשר להתאמן כאן. שום דבר לא נשמר.","drum.blocked":"אי אפשר לשמור כאן. בינתיים אפשר להמשיך לשחק.","drum.old":"ההתקדמות שלך עודכנה בכרטיסייה אחרת. השינויים בכרטיסייה הזו לא נשמרים כרגע. רעננו את הדף כדי לראות מה נשמר.","drum.age":"לגילאי 5–7","drum.category":"משחק יצירתי · מוזיקה וקצב","drum.lead":"אפשר לצפות בגחליליות או להקשיב להן. כשהמקלות עוברים לידיים שלך, מתופפים באותו קצב.","drum.example":"מתופפים פעמיים, מחכים שתי פעימות ואז מתופפים פעם אחת. אפשר להעביר את שתי המכות הצמודות לסוף?","drum.how":"המכה הראשונה מתחילה את התור. אחרי המכה האחרונה בוחרים ״סיימתי״. משמיעים את שתי השורות כדי לשמוע איפה הייתה ההפסקה.","drum.create":"מובילים את הלהקה ומקשיבים לגחליליות מנגנות את הקצב שהמצאת.","drum.start":"לשחק עכשיו","drum.first":"שתי מכות צמודות בהתחלה","drum.last":"שתי מכות צמודות בסוף","drum.altA":"משני צידי תוף זהוב עומדות שתי גחליליות. בשתי השורות שמתחתיו יש נקודות בפעימות 1, 2 ו־5. הן מציינות שתי מכות צמודות, ואז הפסקה ארוכה לפני המכה האחרונה.","drum.altB":"משני צידי תוף זהוב עומדות שתי גחליליות. בשתי השורות שמתחתיו מופיעות נקודה בפעימה 1, הפסקה ארוכה ושתי נקודות צמודות בפעימות 4 ו־5.","drum.embed":"הטמעת המשחק","drum.copy":"העתקת HTML","drum.copied":"ה־HTML הועתק","drum.manual":"בוחרים את הקוד ומעתיקים אותו.","drum.wait":"מתכוננים…","drum.skip":"דילוג","drum.resume":"השמעה חוזרת של התור הקודם","drum.settings":"הגדרות","drum.speed":"מהירות ההדגמה","drum.recap":"מכה {n} בזמן {t} שנ׳.","drum.mode":"בחירת קצב","drum.hit":"תנו מכה אחת בתוף.","drum.unsaved":"ההתקדמות שלך עודכנה בלשונית אחרת. המקצב שתופפת כאן לא נשמר. אפשר לרענן את הדף כדי לראות מה נשמר."}};
+const $=id=>document.getElementById(id);
+const languages={en:'English',es:'Español','pt-BR':'Português (BR)',fr:'Français',de:'Deutsch',ja:'日本語',ko:'한국어',ar:'العربية',hi:'हिन्दी',zh:'中文',ru:'Русский',he:'עברית'};
+const url=new URL(location.href), embedded=window!==window.top;
+const normalize=s=>Object.keys(languages).find(k=>k.toLowerCase()===s?.toLowerCase());
+let lang=normalize(url.searchParams.get('lang'))||normalize(url.pathname.split('/')[1])||'en';
+const rtl=()=>['ar','he'].includes(lang);
+const isolated=v=>'\u2066'+v+'\u2069';
+function tr(key,vars={}){
+  const text=dictionary[lang]['drum.'+key].replace(/\{(\w+)\}/g,(_,k)=>vars[k]);
+  return rtl()?text.replace(/[0-9٠-٩]+(?:[.,–][0-9٠-٩]+)*/g,isolated):text;
+}
+function localize(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=rtl()?'rtl':'ltr';
+  document.title=tr('title');
+  for(const el of document.querySelectorAll('[data-text]'))el.textContent=tr(el.dataset.text);
+  for(const el of document.querySelectorAll('[data-label]'))el.setAttribute('aria-label',tr(el.dataset.label));
+  $('lang').value=lang;
+}
+for(const [key,name] of Object.entries(languages))$('lang').add(new Option(name,key));
+$('lang').onchange=()=>{
+  if(lang===$('lang').value)return;
+  lang=$('lang').value;
+  url.searchParams.set('lang',lang);
+  try{history.replaceState(null,'',url)}catch{}
+  renderLanguage();
+};
+
+// Offsets are zero based. Compare raw event intervals by cross multiplication.
+const phrases = {five:[], seven:[], free:[[]]};
+for(let i=1;i<4;i++) phrases.five.push([0,i,4]);
+for(let i=1;i<5;i++) for(let j=i+1;j<6;j++) phrases.seven.push([0,i,j,6]);
+
+function judge(notes,times) {
+  if(!notes.length) return {key:'echo'};
+  const n=times.length-notes.length;
+  if(n) return {key:n>0?'extra':'missing', n:Math.abs(n)};
+  if(times.some((t,i)=>i && t<=times[i-1])) return {key:'retry'};
+  const L=notes.at(-1), D=times.at(-1)-times[0];
+  if(D<640*L) return {key:'slow'};
+  if(D>960*L) return {key:'fast'};
+  const errors=notes.map((k,i)=>L*(times[i]-times[0])-k*D);
+  for(let i=1;i<notes.length-1;i++){
+    const e=errors[i];
+    if(4*Math.abs(e)>D) return {key:e<0?'early':'late',n:i+1};
+  }
+  for(let i=1;i<notes.length;i++){
+    const d=errors[i]-errors[i-1];
+    if(4*Math.abs(d)>D) return {key:d<0?'shortGap':'longGap',a:i,b:i+1};
+  }
+  return {key:'same'};
+}
+// Keep the original verdict. Only refine a timing hint when a single
+// interval differs from the recorded demonstration by over a quarter beat.
+function feedback(pattern,hits,beat){
+  const original=judge(pattern,hits);
+  if(!['early','late','shortGap','longGap'].includes(original.key))return original;
+  let gap;
+  for(let i=1;i<pattern.length;i++){
+    const delta=hits[i]-hits[i-1]-(pattern[i]-pattern[i-1])*beat;
+    if(4*Math.abs(delta)<=beat)continue;
+    if(gap)return original;
+    gap={key:delta<0?'shortGap':'longGap',a:i,b:i+1};
+  }
+  return gap||original;
+}
+
+const stage=$('stage'),drum=$('drum'),key='ehq.firefly-drum-crew.v1';
+let mode='five', index=0, speed=800, muted=false, still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let phase='trial', times=[], last=null, notice=embedded?'temporary':'', replay='';
+const notes=()=>phrases[mode][index], reviewing=()=>phase==='result'||phase==='playback';
+const live=()=>['turn','demo','playback'].includes(phase);
+const pressed=(id,b)=>$(id).setAttribute('aria-pressed',String(b));
+function warning(k){
+  notice=k;
+  $('notice').hidden=!k;
+  $('notice').classList.toggle('conflict',k==='old'||k==='unsaved');
+  const label=$('noticeText'),text=k?tr(k):'';
+  if(label.textContent!==text)label.textContent=text;
+}
+// One active question per imitation mode. Only New rhythm issues an ID.
+// A deterministic opening ID lets two empty tabs refer to the same question.
+const modes=['five','seven'];
+function question(index=0,id='opening'){
+  return {id,index,shows:0,answered:false};
+}
+const rounds={five:question(),seven:question()};
+let direct=false;
+function same(a,b){return a&&b&&a.id===b.id&&a.index===b.index}
+function rate(n){return n===960?900:n}
+function valid(s){
+  return s&&Object.hasOwn(phrases,s.mode)&&Number.isInteger(s.index)&&phrases[s.mode][s.index]&&[800,900].includes(rate(s.speed));
+}
+const database='ehq.firefly-drum-crew.v2';
+let revision='opening',attempt=0,connection,dirty=false,pending=0,channel;
+// revision fences progress. Preferences are independent fields, not turns.
+let progressMode=mode,waiting=null,sequence=0,submitting=0;
+function metadata(s){
+  return {revision:s.revision,attempt:s.attempt,rounds:s.rounds,settings:s.settings};
+}
+function model(){
+  return {settings:{mode,speed,muted,still},rounds:structuredClone(rounds),last,revision,attempt};
+}
+const empty=model();
+function migrate(){
+  const legacy=localStorage.getItem(key);
+  if(legacy===null)return null;
+  const next=structuredClone(empty);
+  next.revision=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+  let s;
+  try{s=JSON.parse(legacy)}catch{}
+  if(valid({...s?.settings,index:0})){
+    const a=s.settings;
+    next.settings={mode:a.mode,speed:rate(a.speed),muted:!!a.muted,still:!!a.still};
+  }
+  for(const m of modes){
+    const q=s?.rounds?.[m];
+    if(typeof q?.id==='string'&&q.id&&Number.isInteger(q.index)&&phrases[m][q.index]&&
+       Number.isSafeInteger(q.shows)&&q.shows>=0&&typeof q.answered==='boolean'){
+      next.rounds[m]={id:q.id,index:q.index,shows:q.shows,answered:q.answered,...(q.unknown?{unknown:true}:{})};
+    }else next.rounds[m].unknown=true;
+  }
+  const t=s?.last;
+  if(valid(t)&&Array.isArray(t.times)&&t.times.length&&t.times.every(Number.isFinite)){
+    const q=next.rounds[t.mode];
+    next.last={mode:t.mode,index:t.index,speed:rate(t.speed),times:t.times.slice()};
+    if(q){
+      if(q.unknown)q.index=t.index;
+      Object.assign(next.last,{id:t.id||q.id,first:false});
+      if(same(q,next.last)){
+        next.last.first=!q.unknown&&q.answered&&q.shows===1&&t.first===true;
+        q.answered=true;
+      }
+    }
+  }
+  return next;
+}
+function canResume(){
+  return last&&(last.mode==='free'||same(rounds[last.mode],last));
+}
+function applyPreferences(){
+  if(!waiting)return;
+  ({speed,muted,still}=waiting);waiting=null;
+}
+function observePreferences(s){
+  waiting=s.settings;
+  if(live())return;
+  applyPreferences();
+  renderSound();pressed('motion',still);document.body.classList.toggle('still',still);
+  pressed('normal',speed===800);pressed('slower',speed===900);
+}
+function install(s,conflict=false){
+  waiting=null;progressMode=s.settings.mode;
+  if(conflict){clearRun();holds.clear();direct=false}
+  ({mode,speed,muted,still}=s.settings);
+  ({last,revision,attempt}=s);
+  Object.assign(rounds,s.rounds);
+  phase='trial';times=[];
+  if(last?.mode===mode&&canResume()){phase='result';times=last.times.slice()}
+  else if(mode==='free')mode='five';
+  index=rounds[mode]?.index??0;
+  if(conflict)warning('old');
+  render(conflict&&phase==='result');
+}
+function dbMark(kind,fields){
+  performance.mark('firefly-db',{detail:{kind,at:performance.now(),...fields}});
+  performance.clearMarks('firefly-db');
+}
+// No external await between get, comparison and put. An answer consumes
+// one attempt. Demos on the same open attempt add to its persisted count.
+function transact(db,job){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('state','readwrite'),store=tx.objectStore('state');
+    const read=store.get('main');
+    let state,declined=false,changed=false;
+    const info={field:job?.field,value:job?.value,operation:job?.kind||'restore',expected:job?.expected};
+    tx.onabort=()=>{dbMark('abort',info);reject(tx.error||Error('storage'))};
+    tx.oncomplete=()=>{
+      dbMark(declined?'reject':changed?'commit':'restore',{...info,after:metadata(state||empty)});
+      resolve({state,declined});
+    };
+    read.onsuccess=()=>{
+      try{
+        const current=read.result||empty;
+        info.read=metadata(current);
+        dbMark('read',info);
+        if(!job){
+          state=read.result||migrate();
+          changed=!read.result&&!!state;
+        }else{
+          const {kind,expected,next,m,field,value}=job;
+          if(current.revision!==expected.revision||current.settings.mode!==expected.settings.mode||current.attempt!==expected.attempt||
+             modes.some(name=>!same(current.rounds[name],expected.rounds[name]))){
+            declined=true;state=current;return;
+          }
+          // A preference never copies a page's snapshot over a concurrent
+          // write. Progress writes also retain every stored preference.
+          if(kind==='settings'){
+            state={...current,settings:{...current.settings,[field]:value}};
+            changed=true;store.put(state,'main');return;
+          }
+          state=next;
+          state.settings={...current.settings,mode:m};
+          for(const name of modes){
+            if(kind==='new'&&name===m)continue;
+            const prior=current.rounds[name],q=state.rounds[name];
+            q.shows=prior.shows+Number((kind==='show'||kind==='showMode')&&name===m);
+            q.answered=prior.answered||(kind==='answer'&&name===m);
+            if(prior.unknown)q.unknown=true;
+          }
+          if(kind==='answer'){
+            const q=state.rounds[m];
+            if(q)state.last.first=state.last.first&&!q.unknown&&!current.rounds[m].answered&&q.shows===1;
+          }else state.last=current.last;
+          changed=true;
+        }
+        if(changed)store.put(state,'main');
+      }catch{tx.abort()}
+    };
+  });
+}
+function storageUnavailable(){
+  if(!notice)warning('blocked');
+}
+async function startStore(){
+  if(embedded)return;
+  try{
+    connection=await new Promise((resolve,reject)=>{
+      const req=indexedDB.open(database,1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('state');
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=req.onblocked=()=>reject(Error('storage'));
+    });
+    connection.onversionchange=()=>{connection.close();storageUnavailable()};
+    const {state}=await transact(connection);
+    if(state&&!dirty&&!generation)install(state);
+    // Only signal invalidation inside this origin. Never transmit a take.
+    if(typeof BroadcastChannel==='function'){
+      channel=new BroadcastChannel(database);
+      channel.onmessage=refresh;
+    }
+  }catch{storageUnavailable()}
+}
+// A foreign take must never replace the performance currently under review.
+function conflict(state){
+  waiting=null;
+  if(submitting||reviewing()){
+    if(submitting&&last&&last.mode!=='free')last.first=false;
+    warning(submitting?'unsaved':'old');
+    dbMark('retain',{after:metadata(state),unsaved:Boolean(submitting)});
+  }else{
+    install(state,true);dbMark('recover',{after:metadata(state)});
+  }
+}
+async function refresh(){
+  if(!connection||pending||notice)return;
+  const token=generation,base=revision,serial=sequence;
+  try{
+    const tx=connection.transaction('state');
+    const r=tx.objectStore('state').get('main');
+    r.onsuccess=()=>{
+      if(notice||!r.result||revision!==base||pending||sequence!==serial)return;
+      const s=r.result;
+      if(s.revision===base&&s.attempt===attempt&&s.settings.mode===progressMode&&
+         modes.every(name=>same(s.rounds[name],rounds[name]))){
+        observePreferences(s);
+        dbMark('preferences',{after:metadata(s),deferred:live()});
+      }else if(!live()&&token===generation){
+        conflict(s);
+      }
+    };
+    tx.onabort=storageUnavailable;
+  }catch{storageUnavailable()}
+}
+function save(kind,prior,field){
+  dirty=true;sequence++;
+  const m=mode,expected=metadata(model());
+  expected.settings.mode=progressMode;
+  if(kind!=='settings'){
+    if(kind==='show'&&progressMode!==m)kind='showMode';
+    progressMode=m;
+  }
+  if(prior)expected.rounds[m]=prior;
+  if(kind!=='show'&&kind!=='settings')revision=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+  if(kind==='answer')attempt++;
+  const next=model(),value=field?next.settings[field]:undefined;
+  if(waiting&&field)waiting[field]=value;
+  if(notice){
+    if(kind==='answer'){
+      if(notice==='old')warning('unsaved');
+      trace('memory',{first:last.first,mode:m,round:next.rounds[m]});
+    }
+    return;
+  }
+  pending++;
+  if(kind==='answer')submitting++;
+  writes=writes.then(async()=>{
+    if(notice)return;
+    const {state,declined}=await transact(connection,{kind,m,expected,next,field,value});
+    if(declined){
+      conflict(state);
+      return;
+    }
+    for(const name of modes){
+      const q=rounds[name],p=state.rounds[name];
+      if(same(q,p))q.shows=Math.max(q.shows,p.shows);
+    }
+    if(pending===1)observePreferences(state);
+    trace('commit',{operation:kind,field,mode:m,round:state.rounds[m],first:state.last?.first,revision:state.revision,attempt:state.attempt});
+    if(kind!=='show')channel?.postMessage(null);
+  }).catch(storageUnavailable).finally(()=>{
+    if(kind==='answer')submitting--;
+    if(--pending===0)refresh();
+  });
+}
+function trace(kind,fields={}){
+  performance.mark('firefly',{detail:{kind,phase,at:performance.now(),...fields}});
+  performance.clearMarks('firefly');
+}
+
+// Handmade drum skin: descending membrane modes and a short seeded brush attack.
+let audio=null, samples=[], active=new Set(), unlockTimer;
+function quiet(){
+  for(const src of active){src.onended=null;src.stop();src.disconnect()}
+  active.clear();
+}
+function unavailable(){
+  clearTimeout(unlockTimer);
+  quiet();muted=true;
+  if(audio){audio.onstatechange=null;audio.close().catch(()=>{});audio=null}
+  $('failure').hidden=false;
+  renderSound();
+}
+function synth(chime){
+  const sr=48000;
+  const x=new Float32Array(Math.floor(.43*sr)), pi=2*Math.PI;
+  let noise=37;
+  for(let i=0;i<x.length;i++){
+    const t=i/sr;
+    noise=noise*16807%2147483647;
+    x[i]=chime ? .22*Math.exp(-10*t)*(Math.sin(pi*784*t)+.65*Math.sin(pi*1175*t)):
+      .63*Math.exp(-14*t)*Math.sin(pi*(136*t+1.63*(1-Math.exp(-64*t))))+
+      .22*Math.exp(-24*t)*Math.sin(pi*286*t)+.18*Math.exp(-102*t)*(2*noise/2147483647-1);
+  }
+  return x;
+}
+const waves=[synth(false),synth(true)];
+function enable(){
+  if(muted||audio?.state==='running')return;
+  try{
+    if(!audio){
+      audio=new AudioContext({latencyHint:'interactive'});
+      samples=waves.map(wave=>{
+        const b=audio.createBuffer(1,wave.length,48000);
+        b.copyToChannel(wave,0);return b;
+      });
+    }
+    const a=audio;
+    const fail=()=>{if(a===audio)unavailable()};
+    clearTimeout(unlockTimer);
+    unlockTimer=setTimeout(()=>{if(a.state!=='running')fail()},160);
+    a.onstatechange=()=>{
+      if(a!==audio)return;
+      if(a.state==='running')clearTimeout(unlockTimer);
+      else if(live()){interrupt();fail()}
+    };
+    a.resume().catch(fail);
+  }catch{unavailable()}
+}
+function sound(chime=false,at=null){
+  if(muted||!audio)return null;
+  try{
+    const src=audio.createBufferSource();
+    src.buffer=samples[+chime];src.connect(audio.destination);
+    active.add(src);src.onended=()=>{src.disconnect();active.delete(src)};
+    const when=at??audio.currentTime;
+    src.start(when);
+    return {when,scheduled:performance.now(),state:audio.state};
+  }catch{unavailable();return null}
+}
+function renderSound(){
+  const s=$('sound');
+  s.firstElementChild.style.display=muted?'none':'block';
+  s.lastElementChild.style.display=muted?'block':'none';
+  s.setAttribute('aria-label',s.title=tr(muted?'off':'on'));
+  pressed('sound',muted);
+}
+
+function reviewTimes(row){
+  return row==='A'&&mode!=='free'?notes().map(k=>k*last.speed):times.map(t=>t-times[0]);
+}
+// A completed take is immutable. Translating a row must leave its active
+// dot, flash timer and audio queue alone.
+const drawnTake=new WeakMap();
+function drawRow(row){
+  const track=$('row'+row).querySelector('.track'), offsets=reviewTimes(row);
+  if(drawnTake.get(track)!==last||track.childElementCount!==offsets.length){
+    // Both rows share a zero point and a common seconds-to-pixels ratio.
+    const end=offsets.reduce((max,t)=>Math.max(max,t),0);
+    const span=reviewTimes(row==='A'?'B':'A').reduce((max,t)=>Math.max(max,t),end);
+    track.style.setProperty('--end',(span?100*end/span:0)+'%');
+    track.replaceChildren(...offsets.map(t=>{
+      const dot=document.createElement('i');
+      dot.className='dot';dot.style.left=(span?100*Math.max(0,t)/span:0)+'%';
+      return dot;
+    }));
+    drawnTake.set(track,last);
+  }
+  track.setAttribute('role','img');
+  track.setAttribute('aria-label',offsets.map((t,i)=>{
+    return tr('recap',{n:i+1,t:(t/1000).toLocaleString(lang,{maximumFractionDigits:4})});
+  }).join(' '));
+}
+// No tap-to-test in embeds. Only an existing handoff arms this frame.
+function canStrike(){
+  return phase==='turn'||(!embedded&&phase==='trial');
+}
+function status(){
+  if(embedded&&phase==='trial'){
+    $('status').textContent=[tr('demo'),tr('free')].join(' · ');
+    return;
+  }
+  const v=reviewing()?feedback(notes(),times,last.speed):{key:phase==='turn'?(times.length?'playing':'turn'):phase==='demo'?'watch':phase==='trial'?'test':'interrupted'};
+  $('status').textContent=tr(v.key,v);
+}
+function announceText(text){
+  const live=$('announce');
+  if(live.textContent!==text)live.textContent=text;
+}
+function render(announce=false){
+  document.body.dataset.phase=phase;
+  document.body.classList.toggle('still',still);
+  renderSound();pressed('motion',still);$('motion').title=tr('motion');
+  const playing=phase==='playback',turn=phase==='turn',trial=phase==='trial',result=phase==='result';
+  const demo=phase==='demo', free=mode==='free';
+  stage.dataset.owner=demo||playing?'crew':turn?'mine':'';
+  drum.disabled=!canStrike();
+  drum.classList.toggle('resting',embedded&&trial);
+  for(const id of Object.keys(phrases))pressed(id,mode===id);
+  for(const id of ['normal','slower'])pressed(id,speed===(id==='normal'?800:900));
+  $('speed').hidden=free||live();
+  $('done').hidden=!turn;$('done').disabled=!times.length;
+  $('demo').classList.toggle('primary',trial);
+  $('demo').hidden=free||demo||playing||turn&&times.length>0;
+  $('again').hidden=!result&&phase!=='interrupted'&&!(turn&&(times.length||free));
+  $('new').hidden=live()||free;
+  $('stop').hidden=!demo&&!playing;
+  $('resume').hidden=!canResume()||!trial;
+  $('review').hidden=!reviewing();
+  for(const id of ['A','B']){
+    $('play'+id).disabled=playing;
+    if(reviewing())drawRow(id);
+    else{
+      const track=$('row'+id).querySelector('.track');
+      track.replaceChildren();track.removeAttribute('aria-label');
+    }
+  }
+  status();
+  if(announce)announceText($('status').textContent);
+}
+function renderLanguage(){
+  // Only translate an existing announcement. The first hit changes state once. Other hits and beats remain silent.
+  const speaking=Boolean($('announce').textContent);
+  localize();
+  $('short').textContent=lang.slice(0,2).toUpperCase();
+  $('brand').href='https://www.edugamehq.com/'+(lang==='en'?'':lang.toLowerCase()+'/')+'games/firefly-drum-crew/';
+  warning(notice);
+  if(!$('beat').hidden)$('beat').textContent=tr(stage.dataset.beat);
+  render(speaking);
+}
+let generation=0, raf=0,flashTimer=0,turnStart=0,heartbeat=0,wall=0,queue=[],begin=0,finish=0,step=0;
+const holds=new Map();
+function clearBeat(){
+  clearTimeout(flashTimer);
+  delete stage.dataset.beat;$('beat').hidden=true;$('beat').textContent='';
+  document.querySelectorAll('.lit').forEach(dot=>dot.classList.remove('lit'));
+}
+function clearRun(cut=true,silence=true){
+  generation++;
+  cancelAnimationFrame(raf);raf=0;queue=[];clearBeat();
+  if(cut)quiet();
+  replay='';if(silence)announceText('');
+}
+function flash(hit,duration,info,scheduledSound){
+  clearBeat();
+  const kind=hit?'hit':'rest';
+  stage.dataset.beat=kind;
+  if(phase==='demo'){
+    $('beat').hidden=false;$('beat').textContent=tr(kind);
+  }
+  if(replay)$('row'+replay).querySelector('.track').children[info.index]?.classList.add('lit');
+  const paint=performance.now();
+  const scheduled=scheduledSound===undefined?(hit?sound():null):scheduledSound;
+  trace(kind,{...info,paint,audio:scheduled});
+  const token=generation;
+  flashTimer=setTimeout(()=>{if(token===generation)clearBeat()},duration);
+}
+function interrupt(){
+  holds.clear();
+  const activeTurn=phase==='demo'||phase==='turn';
+  clearRun(true,phase==='playback');
+  applyPreferences();
+  if(activeTurn){
+    times=[];phase='interrupted';render(true);trace('interrupt');
+  }else if(phase==='playback'){phase='result';render()}
+}
+function unstable(){
+  const now=performance.now(), delta=now-heartbeat;
+  return document.hidden||delta>250||delta<0||Math.abs(Date.now()-wall-delta)>350;
+}
+function schedule(){
+  heartbeat=performance.now();wall=Date.now();const token=generation;
+  raf=requestAnimationFrame(t=>{if(token===generation)frame(t)});
+}
+function handoff(){
+  direct=phase==='demo';
+  clearRun(true,false);
+  phase='turn';times=[];turnStart=performance.now();
+  render(true);
+  const audioTime=sound(true);
+  trace('handoff',{turnStart,audio:audioTime});
+  schedule();
+}
+// A short lookahead preserves close pairs on the audio clock. Draw each
+// beat on the first frame at its monotonic deadline, including silent rests.
+let anchor=null,scheduledIndex=0;
+function planSound(now){
+  if(muted||audio?.state!=='running'){anchor=null;return}
+  if(anchor===null)anchor=audio.currentTime+(begin-now)/1000;
+  scheduledIndex=Math.max(step,scheduledIndex);
+  while(scheduledIndex<queue.length&&begin+queue[scheduledIndex].offset-now<=95){
+    const cue=queue[scheduledIndex++];
+    if(cue.hit)cue.sound=sound(false,anchor+cue.offset/1000);
+  }
+}
+function frame(frameTime){
+  if(!live())return;
+  if(unstable())return interrupt();
+  const now=performance.now();
+  if(phase!=='turn'){
+    planSound(now);
+    while(step<queue.length&&now>=begin+queue[step].offset){
+      const {hit,offset,index}=queue[step++];
+      const due=begin+offset;
+      if(now-due>85)return interrupt();
+      flash(hit,phase==='demo'?speed*.65:220,{due,index,frameTime},queue[step-1].sound);
+    }
+    if(now>=finish){
+      if(phase==='demo')return handoff();
+      clearRun();phase='result';applyPreferences();render();return;
+    }
+  }
+  schedule();
+}
+function demo(fresh=false,prior){
+  if(mode==='free')return;
+  applyPreferences();
+  const q=rounds[mode];q.shows++;
+  save(fresh===true?'new':'show',prior);
+  clearRun();enable();times=[];phase='demo';render();
+  begin=performance.now()+240;step=0;anchor=null;scheduledIndex=0;
+  queue=Array.from({length:notes().at(-1)+1},(_,i)=>({offset:i*speed,hit:notes().includes(i),index:i}));
+  finish=begin+queue.length*speed;schedule();
+}
+function playback(row){
+  clearRun(row!=='echo',row!=='echo');enable();phase='playback';
+  replay=row==='echo'?'A':row;render(row==='echo');
+  begin=performance.now()+(row==='echo'?500:130);step=0;anchor=null;scheduledIndex=0;
+  queue=reviewTimes(replay).map((offset,index)=>({offset,index,hit:true}));
+  finish=begin+queue.at(-1).offset+460;
+  schedule();
+}
+// The compositor may route an outer scroll's next touch to the old frame.
+// Local hit tests alone cannot distinguish this from a real drum strike.
+// Sample the ancestor clip in this document's CSS pixels, never host data.
+let pendingInputs=Promise.resolve(), pendingMouse=null, lastContact=null;
+const waitingHits=new Set();
+function sampleClip(){
+  return new Promise(resolve=>{
+    const io=new IntersectionObserver(([entry])=>{
+      io.disconnect();
+      const r=entry.intersectionRect;
+      resolve([r.left,r.top,r.right,r.bottom]);
+    });
+    io.observe(document.documentElement);
+  });
+}
+async function verifyPoint(c){
+  const a=await sampleClip();
+  await new Promise(requestAnimationFrame);
+  const b=await sampleClip();
+  const inside=r=>c.x>=r[0]&&c.y>=r[1]&&c.x<r[2]&&c.y<r[3];
+  return {a,b,visible:inside(a)&&inside(b)};
+}
+function queueContact(c,action){
+  const check=verifyPoint(c);
+  const execute=async()=>{
+    const {a,b,visible}=await check;
+    const ref=lastContact;
+    let reason='';
+    if(!visible)reason='clipped';
+    else if(c.generation!==generation||phase!==c.phase||document.hidden||
+      c.w!==innerWidth||c.h!==innerHeight||c.sx!==scrollX||c.sy!==scrollY||
+      performance.now()-(c.released??c.stamp)>250||owner(document.elementFromPoint(c.x,c.y))!==c.el)reason='changed';
+    // In a single partially visible frame the old point can remain inside
+    // both clips. If the reported frame origin didn't move despite a shift
+    // of the top clip, check whether the corrected point is another button.
+    if(!reason&&c.el===drum&&ref&&ref.w===c.w&&ref.h===c.h&&ref.type===c.type&&
+      ref.origin===c.origin&&ref.clip[3]<c.h&&b[1]>ref.clip[1]){
+      const projected=owner(document.elementFromPoint(c.x,c.y+b[1]-ref.clip[1]));
+      if(projected&&projected!==drum)reason='stale-target';
+    }
+    trace('clip',{stamp:c.stamp,id:c.el.id,x:c.x,y:c.y,a,b,reason});
+    if(reason)return;
+    lastContact={w:c.w,h:c.h,type:c.type,origin:c.origin,clip:b};
+    action();
+  };
+  const result=pendingInputs.then(execute);
+  pendingInputs=result.catch(()=>{});
+  return result;
+}
+function strike(e,source){
+  if(!embedded||!window.IntersectionObserver)return accept(e,source);
+  const c=contacts.get(e.pointerId);
+  if(!c||c.el!==drum||drum.disabled)return;
+  // Unlock in the original gesture. A source is only created on acceptance.
+  enable();
+  waitingHits.add(c);
+  if(c.type==='mouse')pendingMouse=c;
+  queueContact(c,()=>{
+    if(c.aborted)return;
+    accept(e,source);
+    c.accepted=true;
+  }).finally(()=>{
+    waitingHits.delete(c);
+    if(pendingMouse===c)pendingMouse=null;
+  });
+}
+function keyStrike(e,c){
+  if(!waitingHits.size)return accept(e,e.key);
+  const turn=generation;
+  pendingInputs=pendingInputs.then(()=>{
+    if(turn===generation&&(!c||c.accepted))accept(e,e.key);
+  });
+}
+
+function accept(event,source){
+  const stamp=event.timeStamp, received=performance.now();
+  if(!canStrike())return;
+  if(phase==='turn'&&unstable())return interrupt();
+  if(!Number.isFinite(stamp)||stamp<0||stamp>received+2||received-stamp>250)return interrupt();
+  if(phase==='turn'){
+    if(stamp<turnStart)return;
+    times.push(stamp);
+  }
+  enable();
+  flash(true,235,{source,stamp,received,index:times.length-1});
+  if(phase==='turn'&&times.length===1){
+    status();announceText($('status').textContent);$('done').disabled=false;
+    $('demo').hidden=true;$('again').hidden=false;
+  }
+  // The canceled pointerdown suppresses normal mouse focus. Restore it
+  // only after the strike was accepted, without moving the viewport.
+  if(event.isTrusted&&event.type==='pointerdown'&&event.pointerType==='mouse'){
+    drum.focus({preventScroll:true});
+  }
+}
+function complete(e){
+  if(phase!=='turn'||!times.length)return;
+  if(unstable())return interrupt();
+  trace('done',{stamp:e.timeStamp,count:times.length});
+  clearRun(false,false);phase='result';
+  times=times.map(t=>t-times[0]);
+  last={mode,index,speed,times:times.slice()};
+  const q=rounds[mode];
+  if(q){
+    last.id=q.id;
+    last.first=direct&&!q.unknown&&!q.answered&&q.shows===1&&notice!=='old'&&notice!=='unsaved';
+    q.answered=true;
+  }
+  save('answer');
+  if(mode==='free')playback('echo');else{applyPreferences();render(true)}
+}
+drum.addEventListener('pointerdown',e=>{
+  if(!canStrike()||e.button!==0||holds.has(e.pointerId))return;
+  e.preventDefault();holds.set(e.pointerId,generation);
+  strike(e,e.pointerType+':'+e.pointerId);
+  if(drum.hasPointerCapture(e.pointerId)===false&&e.isTrusted)drum.setPointerCapture(e.pointerId);
+});
+addEventListener('keydown',e=>{
+  const mouse=pendingMouse?.generation===generation?pendingMouse:null;
+  if(drum.disabled||(!mouse&&![drum,document.body].includes(e.target)))return;
+  if(mouse&&e.target?.matches('select,input,textarea'))return;
+  if(![' ','Enter'].includes(e.key))return;
+  e.preventDefault();
+  if(!e.repeat&&!holds.has(e.key)){holds.set(e.key,generation);keyStrike(e,mouse)}
+});
+drum.addEventListener('click',e=>{
+  if(e.detail===0&&!e.pointerType)accept(e,'assist');
+});
+drum.oncontextmenu=e=>e.preventDefault();
+addEventListener('pointerup',e=>holds.delete(e.pointerId),true);
+addEventListener('keyup',e=>holds.delete(e.key),true);
+addEventListener('pointercancel',e=>{
+  const current=holds.get(e.pointerId)===generation;
+  holds.delete(e.pointerId);if(current)interrupt();
+},true);
+addEventListener('blur',interrupt);
+addEventListener('pagehide',interrupt);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
+document.addEventListener('freeze',interrupt);
+const actions={done:complete};
+actions.demo=demo;
+actions.again=()=>{applyPreferences();enable();handoff()};
+actions.stop=()=>{
+  if(phase==='demo')trial();
+  else{clearRun();phase='result';applyPreferences();render()}
+};
+function trial(){
+  clearRun();applyPreferences();times=[];phase='trial';render();
+}
+for(const id of Object.keys(phrases))actions[id]=()=>{
+  applyPreferences();
+  const changed=mode!==id;
+  mode=id;index=rounds[id]?.index??0;if(changed)save('mode');
+  if(id==='free'){enable();handoff()}else trial();
+};
+actions.new=()=>{
+  const n=phrases[mode].length,prior=rounds[mode];
+  index=(index+1+Math.floor(Math.random()*(n-1)))%n;
+  rounds[mode]=question(index,Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));
+  demo(true,prior);
+};
+for(const [id,value] of [['normal',800],['slower',900]])actions[id]=()=>{
+  if(speed!==value){speed=value;render();save('settings',null,'speed')}
+};
+actions.playA=()=>playback('A');
+actions.playB=()=>playback('B');
+actions.resume=()=>{
+  if(!canResume())return;
+  ({mode,index}=last);times=last.times.slice();
+  if(mode!==progressMode)save('mode');playback('B');
+};
+actions.motion=()=>{still=!still;render();save('settings',null,'still')};
+actions.sound=()=>{
+  muted=!muted;
+  if(muted){
+    quiet();anchor=null;scheduledIndex=step;
+    for(let i=step;i<queue.length;i++)delete queue[i].sound;
+  }
+  else{$('failure').hidden=true;enable()}
+  renderSound();save('settings',null,'muted');
+};
+
+for(const id of ['demo','done','again','stop'])$(id).classList.add('primary');
+renderLanguage();
+let writes=startStore().finally(()=>document.body.dataset.ready='true');
+if(!embedded){
+  addEventListener('focus',refresh);
+  addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+}
+
+// Commit a control on its own verified release. Chrome can omit the click
+// or retarget it using the outer document's scroll offset. The drum keeps
+// its own pointerdown timing, including simultaneous contacts.
+const contacts=new Map(),derived=new Map(),touches=new Set();
+const owner=node=>node?.closest?.('button,a');
+const ready=el=>el&&el.isConnected&&!el.disabled&&!el.hidden&&el.getClientRects().length>0;
+function armable(el){
+  return ready(el)||(el===$('done')&&phase==='turn'&&[...waitingHits].some(c=>c.generation===generation));
+}
+function cancelControls(){
+  for(const c of contacts.values())c.canceled=true;
+}
+function moved(c,e){return Math.hypot(e.clientX-c.x,e.clientY-c.y)>10}
+function remember(e){
+  derived.set(e.pointerId,{type:e.pointerType,stamp:e.timeStamp});
+  if(derived.size>24)derived.delete(derived.keys().next().value);
+}
+addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  derived.delete(e.pointerId);
+  if(contacts.has(e.pointerId))return;
+  if(contacts.size)cancelControls();
+  const el=owner(e.target);
+  const c={el,stamp:e.timeStamp,w:innerWidth,h:innerHeight,sx:scrollX,sy:scrollY,origin:e.screenY-e.clientY,x:e.clientX,y:e.clientY,generation,phase,mode,index,question:rounds[mode],
+    type:e.pointerType,canceled:!e.isPrimary||contacts.size>0||!armable(el)||el===drum};
+  contacts.set(e.pointerId,c);
+  if(!c.canceled&&e.isTrusted&&el!==drum&&el.hasPointerCapture(e.pointerId)===false){
+    try{el.setPointerCapture(e.pointerId)}catch{c.canceled=true}
+  }
+},true);
+addEventListener('pointermove',e=>{
+  const c=contacts.get(e.pointerId);
+  if(c&&moved(c,e))c.canceled=true;
+},true);
+addEventListener('pointercancel',e=>{
+  if(contacts.get(e.pointerId)?.el){contacts.get(e.pointerId).aborted=true;remember(e)}
+  contacts.delete(e.pointerId);
+},true);
+addEventListener('scroll',cancelControls,true);
+function dropContacts(){contacts.clear();touches.clear()}
+addEventListener('blur',dropContacts);
+addEventListener('pagehide',dropContacts);
+document.addEventListener('freeze',dropContacts);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dropContacts()});
+addEventListener('pointerup',e=>{
+  const c=contacts.get(e.pointerId);
+  contacts.delete(e.pointerId);
+  if(!c?.el)return;
+  remember(e);
+  const el=c.el;
+  if(c.canceled||e.button!==0||!e.isPrimary||e.pointerType!==c.type||moved(c,e)||
+     c.generation!==generation||c.phase!==phase||c.mode!==mode||c.index!==index||
+     c.question!==rounds[mode]||!armable(el)||document.hidden||
+     owner(e.target)!==el||owner(document.elementFromPoint(e.clientX,e.clientY))!==el)return;
+  if(embedded&&window.IntersectionObserver){
+    c.released=e.timeStamp;
+    queueContact(c,()=>{
+      if(ready(el)&&!c.canceled&&c.question===rounds[mode]&&c.mode===mode&&c.index===index&&
+        owner(document.elementFromPoint(e.clientX,e.clientY))===el)releaseControl(el,e);
+    });
+  }else releaseControl(el,e);
+},true);
+function releaseControl(el,e){
+  if(el===$('brand')){
+    if(e.isTrusted&&navigator.userActivation.isActive)
+      window.open(el.href,'_blank','noopener,noreferrer');
+  }else actions[el.id]?.(e);
+}
+// Stop compatibility mouse events at the source, including clicks that
+// would leave the frame. Do not cancel touchstart or block native scrolling.
+addEventListener('touchstart',e=>{
+  for(const t of e.changedTouches)if(owner(t.target))touches.add(t.identifier);
+  if(e.touches.length>1)cancelControls();
+},{capture:true,passive:true});
+addEventListener('touchend',e=>{
+  let ours=false;
+  for(const t of e.changedTouches)if(touches.delete(t.identifier))ours=true;
+  if(ours&&e.cancelable)e.preventDefault();
+  // A transferred touch stream can end without its last pointerup.
+  if(!e.touches.length){
+    for(const [id,c] of contacts)if(c.type==='touch')contacts.delete(id);
+    touches.clear();
+  }
+},{capture:true,passive:false});
+addEventListener('touchcancel',e=>{
+  for(const t of e.changedTouches)touches.delete(t.identifier);
+  cancelControls();
+},true);
+addEventListener('click',e=>{
+  const match=derived.get(e.pointerId);
+  if(match&&e.pointerType===match.type&&e.detail>0&&Math.abs(e.timeStamp-match.stamp)<750){
+    derived.delete(e.pointerId);
+    e.preventDefault();e.stopImmediatePropagation();return;
+  }
+  const el=owner(e.target);
+  if(el===$('brand')&&(!e.isTrusted||e.pointerType||e.detail>0))e.preventDefault();
+},true);
+for(const [id,activate] of Object.entries(actions)){
+  $(id).addEventListener('click',e=>{
+    // A physical pointer has its release path above. Keyboard and
+    // independent accessibility activations have no pointer contact.
+    if(!e.pointerType&&e.detail===0&&ready($(id)))activate(e);
+  });
+}
+
+// Own the button's Space sequence at keydown, before the browser can arm
+// a native click. No click debt: a separate assistive click stays valid.
+let spacePress=null;
+function cancelSpace(){spacePress=null}
+addEventListener('keydown',e=>{
+  if(e.defaultPrevented)return;
+  if(e.key==='Escape')cancelSpace();
+  const el=owner(e.target);
+  if(!el||!Object.hasOwn(actions,el.id))return;
+  if(e.key==='Enter'){
+    if(e.repeat)e.preventDefault();
+    return;
+  }
+  if(e.key!==' ')return;
+  const blocked=e.defaultPrevented||e.isComposing;
+  e.preventDefault();
+  if(e.repeat)return;
+  spacePress=!blocked&&ready(el)&&!document.hidden&&document.activeElement===el
+    ?{el,generation,phase,mode,index,question:rounds[mode]}:null;
+});
+addEventListener('keyup',e=>{
+  if(e.key!==' ')return;
+  const press=spacePress;
+  cancelSpace();
+  const el=owner(e.target);
+  if(!el||!Object.hasOwn(actions,el.id))return;
+  const blocked=e.defaultPrevented||e.isComposing;
+  e.preventDefault();
+  if(blocked||!press||press.el!==el||document.activeElement!==el||!ready(el)||document.hidden||
+     press.generation!==generation||press.phase!==phase||press.mode!==mode||
+     press.index!==index||press.question!==rounds[mode])return;
+  actions[el.id](e);
+});
+for(const type of ['blur','pagehide','pointercancel','touchcancel'])addEventListener(type,cancelSpace);
+addEventListener('focusout',e=>{if(e.target===spacePress?.el)cancelSpace()},true);
+document.addEventListener('freeze',cancelSpace);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelSpace()});
+
+})();
+</script></body></html>
