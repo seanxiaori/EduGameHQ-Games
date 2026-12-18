@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cloud Jam · EduGameHQ</title>
+<style>
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#fff9e9;color:#33252a;font:1rem system-ui}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.35rem}
+nav[hidden],p[hidden]{display:none}
+a,button{font:inherit}a{color:#204671}button{min-height:36px}
+iframe{display:block;width:100%;min-height:0;flex:1;border:0}
+</style>
+<nav><button id="start" type="button" hidden></button><button id="full" type="button" hidden></button>
+<a id="open" target="_blank" rel="noopener noreferrer" href="https://games.edugamehq.com/games/cloud-jam/r7.html?lang=en">Open game in a new tab</a>
+<a id="brand" target="_blank" rel="noopener noreferrer" href="https://www.edugamehq.com/games/cloud-jam/">EduGameHQ ↗</a></nav>
+<p id="notice"></p>
+<script>
+const labels = {"en": ["Cloud Jam Workshop", "Start", "Fullscreen", "Open game in a new tab", "Progress in an embedded game is lost when the page closes or reloads."], "zh": ["云端果酱坊", "开始", "全屏", "在新标签页打开游戏", "嵌入版在关闭或刷新页面后会清空进度。"], "es": ["Taller de mermeladas en las nubes", "Empezar", "Pantalla completa", "Abrir en otra pestaña", "Al cerrar o recargar la página se pierde el progreso de la partida insertada."], "pt-BR": ["Oficina de geleias nas nuvens", "Começar", "Tela cheia", "Abrir em outra aba", "Na versão incorporada, fechar ou recarregar a página apaga o progresso."], "fr": ["L’atelier des confitures dans les nuages", "Jouer", "Plein écran", "Ouvrir dans un autre onglet", "Fermer ou recharger la page efface la progression du jeu intégré."], "de": ["Wolken-Marmeladenküche", "Spielen", "Vollbild", "In neuem Tab öffnen", "Beim Schließen oder Neuladen der Seite geht der Spielstand im eingebetteten Spiel verloren."], "ja": ["雲のジャム工房", "スタート", "全画面", "新しいタブで遊ぶ", "埋め込み版ではページを閉じたり再読み込みしたりすると進み具合が消えます。"], "ko": ["구름 잼 공방", "시작", "전체 화면", "새 탭에서 열기", "삽입한 게임은 페이지를 닫거나 새로 고치면 진행 상황이 사라집니다."], "ar": ["ورشة المربى في السحاب", "ابدأ", "ملء الشاشة", "افتح في علامة تبويب جديدة", "يُفقد التقدّم في اللعبة المضمّنة عند إغلاق الصفحة أو إعادة تحميلها."], "hi": ["बादलों की जैम कार्यशाला", "शुरू करो", "पूरी स्क्रीन", "नए टैब में खोलें", "पेज बंद करने या फिर से लोड करने पर एम्बेड किए गए खेल की प्रगति मिट जाएगी।"], "ru": ["Облачная мастерская варенья", "Начать", "Во весь экран", "Открыть в новой вкладке", "Если закрыть или обновить страницу, прогресс во встроенной игре исчезнет."], "he": ["סדנת הריבות בעננים", "התחלה", "מסך מלא", "פתיחה בכרטיסייה חדשה", "סגירת הדף או טעינתו מחדש מוחקת את ההתקדמות במשחק המוטמע."]};
+const site = 'https://www.edugamehq.com';
+const game = 'https://games.edugamehq.com';
+const query = new URLSearchParams(location.search);
+const lang = Object.keys(labels).find(code => code.toLowerCase() === query.get('lang')?.toLowerCase()) || 'en';
+const [title, play, fullscreen, external, temporary] = labels[lang];
+const url = game + '/games/cloud-jam/r7.html?lang=' + lang;
+const start = document.getElementById('start');
+const full = document.getElementById('full');
+const open = document.getElementById('open');
+const brand = document.getElementById('brand');
+const notice = document.getElementById('notice');
+const nav = document.querySelector('nav');
+document.documentElement.lang = lang;
+document.documentElement.dir = ['ar','he'].includes(lang) ? 'rtl' : 'ltr';
+document.title = title + ' · EduGameHQ';
+open.href = url;
+open.textContent = external;
+brand.href = site + (lang === 'en' ? '' : '/' + lang.toLowerCase()) + '/games/cloud-jam/';
+start.textContent = play;
+full.textContent = fullscreen;
+const canStart = isSecureContext && typeof crypto.randomUUID === 'function';
+let frame;
+function load(temporaryRun) {
+  if (frame || !canStart) return;
+  frame = document.createElement('iframe');
+  frame.title = title;
+  frame.referrerPolicy = 'no-referrer';
+  if (temporaryRun) frame.setAttribute('sandbox','allow-scripts');
+  frame.src = url;
+  start.hidden = true;
+  nav.hidden = !temporaryRun;
+  notice.hidden = true;
+  full.hidden = !temporaryRun || !document.fullscreenEnabled;
+  document.body.append(frame);
+}
+full.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.body.requestFullscreen();
+  } catch {}
+});
+if (query.get('embed') === '1') {
+  notice.textContent = canStart ? temporary : external + ' · HTTPS';
+  start.hidden = !canStart;
+  start.addEventListener('click', () => load(true));
+} else if (location.origin === game && parent !== window && parent === top) {
+  addEventListener('message', event => {
+    const data = event.data;
+    if (!event.isTrusted || event.origin !== site || event.source !== parent ||
+        !data || Object.getPrototypeOf(data) !== Object.prototype ||
+        Object.keys(data).length !== 2 || data.type !== 'edugamehq-locale' ||
+        data.lang !== lang) return;
+    load(false);
+  });
+}
+</script>
+</html>
