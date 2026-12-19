@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mirror Harbor · EduGameHQ</title>
+<style>
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#071d39;color:#fff;font:1rem system-ui}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.35rem}
+nav[hidden],p[hidden]{display:none}
+a,button{font:inherit}a{color:#9fe2ff}button{min-height:36px}
+iframe{display:block;width:100%;min-height:0;flex:1;border:0}
+</style>
+<nav><button id="start" type="button" hidden></button><button id="full" type="button" hidden></button>
+<a id="open" target="_blank" rel="noopener noreferrer" href="https://games.edugamehq.com/games/mirror-harbor/r5.html?lang=en">Open game in a new tab</a>
+<a id="brand" target="_blank" rel="noopener noreferrer" href="https://www.edugamehq.com/games/mirror-harbor/">EduGameHQ ↗</a></nav>
+<p id="notice"></p>
+<script>
+const labels = {"en": ["Mirror Harbor", "Start", "Fullscreen", "Open game in a new tab", "Temporary play · No save"], "zh": ["镜光港", "开始", "全屏", "在新标签页打开游戏", "临时游玩 · 不存档"], "ja": ["かがみの港", "スタート", "全画面", "新しいタブで遊ぶ", "その場だけ・保存なし"], "ar": ["ميناء المرايا", "ابدأ", "ملء الشاشة", "افتح في علامة تبويب جديدة", "لعب مؤقت · بلا حفظ"], "he": ["נמל המראות", "התחלה", "מסך מלא", "פתיחה בכרטיסייה חדשה", "משחק זמני · ללא שמירה"], "hi": ["आईनों का बंदरगाह", "शुरू करो", "पूरी स्क्रीन", "नए टैब में खोलें", "अस्थायी खेल · सेव नहीं होगा"], "ru": ["Гавань зеркал", "Начать", "Во весь экран", "Открыть в новой вкладке", "Временная игра · Без сохранения"], "pt-BR": ["Porto dos Espelhos", "Começar", "Tela cheia", "Abrir em outra aba", "Partida temporária · Sem salvar"], "ko": ["거울 항구", "시작", "전체 화면", "새 탭에서 열기", "임시 플레이 · 저장 안 됨"], "fr": ["Port des miroirs", "Jouer", "Plein écran", "Ouvrir dans un autre onglet", "Partie temporaire · Sans sauvegarde"], "de": ["Spiegelhafen", "Spielen", "Vollbild", "In neuem Tab öffnen", "Vorübergehend · Ohne Speichern"], "es": ["Puerto de espejos", "Empezar", "Pantalla completa", "Abrir en otra pestaña", "Partida temporal · Sin guardar"]};
+const site = 'https://www.edugamehq.com';
+const game = 'https://games.edugamehq.com';
+const query = new URLSearchParams(location.search);
+const lang = Object.keys(labels).find(code => code.toLowerCase() === query.get('lang')?.toLowerCase()) || 'en';
+const [title, play, fullscreen, external, temporary] = labels[lang];
+const url = game + '/games/mirror-harbor/r5.html?lang=' + lang;
+const start = document.getElementById('start');
+const full = document.getElementById('full');
+const open = document.getElementById('open');
+const brand = document.getElementById('brand');
+const notice = document.getElementById('notice');
+const nav = document.querySelector('nav');
+document.documentElement.lang = lang;
+document.documentElement.dir = ['ar','he'].includes(lang) ? 'rtl' : 'ltr';
+document.title = title + ' · EduGameHQ';
+open.href = url;
+open.textContent = external;
+brand.href = site + (lang === 'en' ? '' : '/' + lang.toLowerCase()) + '/games/mirror-harbor/';
+start.textContent = play;
+full.textContent = fullscreen;
+const canStart = isSecureContext && typeof crypto.randomUUID === 'function';
+let frame;
+function load() {
+  if (frame || !canStart) return;
+  frame = document.createElement('iframe');
+  frame.title = title;
+  frame.referrerPolicy = 'no-referrer';
+  frame.setAttribute('sandbox','allow-scripts');
+  frame.src = url;
+  start.hidden = true;
+  notice.hidden = true;
+  full.hidden = !document.fullscreenEnabled;
+  document.body.append(frame);
+}
+full.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.body.requestFullscreen();
+  } catch {}
+});
+notice.textContent = canStart ? temporary : external + ' · HTTPS';
+start.hidden = !canStart;
+start.addEventListener('click', load);
+</script>
+</html>
